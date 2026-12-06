@@ -23,13 +23,29 @@
 
 ## 全体の流れ
 
-```
-打ち合わせ        要望一覧          要件            モック / 実装        資料
-文字起こし  ──▶  R-001…    ──▶  FR-001…   ──▶  画面設計書(YAML) ──▶  html モック / React   ──▶  slide html / pptx
-                 引用つき        受け入れ条件     点検 → 試験項目     画面ごとに要件番号を記録
-   │                │               │                │
-   └─ 人が確認 ─────┴─ 人が承認 ────┴─ 追跡の検査 ───┘     スキルの評価：skill-eval
-                                                         指示 md の点検：instruction-md-review
+```mermaid
+flowchart LR
+    T["打ち合わせ<br/>文字起こし"]
+    R["要望一覧<br/>R-001…<br/>引用つき"]
+    Q["要件<br/>FR-001…<br/>受け入れ条件"]
+    D["画面設計書（YAML）<br/>点検 → 試験項目"]
+    I["html モック / React<br/>画面ごとに要件番号を記録"]
+    P["資料<br/>slide html / pptx"]
+
+    T --> R --> Q --> D --> I --> P
+
+    H1{{"人が確認"}}
+    H2{{"人が承認"}}
+    TR(["追跡の検査<br/>traceability-check"])
+
+    T -.- H1 -.- R
+    R -.- H2 -.- Q
+    Q -.- TR -.- I
+
+    EV(["スキルの評価：skill-eval"])
+    IM(["指示 md の点検：instruction-md-review"])
+    I ~~~ EV
+    I ~~~ IM
 ```
 
 図で見る：[docs/flow.md](docs/flow.md)（成果物の流れ、追跡の検査と品質の確認、道具の置き場）。
