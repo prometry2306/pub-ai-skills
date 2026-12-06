@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料の核心「10選」</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #231f1b; --sub: #6b635a; --line: #ded8cc;
+    --accent: #c4552d; --accent-soft: #f6e3da;
+    --blue: #2f5d8a; --blue-soft: #e1ebf4;
+    --green: #3b7a57; --green-soft: #e0efe6;
+    --warn: #9b6a12; --warn-soft: #f7ebcf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --paper: #1d1a16; --ink: #f1ece3; --sub: #a39a8d; --line: #342f28;
+      --accent: #e8805a; --accent-soft: #3a241b;
+      --blue: #7fb0dd; --blue-soft: #1c2a38;
+      --green: #7fc59b; --green-soft: #1b2e23;
+      --warn: #e2b657; --warn-soft: #382d14;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide { position: absolute; inset: 0; background: var(--paper); padding: 48px 80px 64px;
+    display: none; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .slide.on { display: flex; }
+  h1, h2, h3, p, ul { margin: 0; }
+  .eyebrow { font-size: 16px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 16px; }
+  h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  p, li { font-size: 20px; line-height: 1.55; }
+  .sub { color: var(--sub); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; fill: #231f1b; }
+  b { font-weight: 800; }
+
+  .title { justify-content: center; }
+  .title h1 { font-size: 62px; line-height: 1.18; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 14px; }
+  .title .lead { font-size: 25px; color: var(--sub); line-height: 1.6; margin-bottom: 26px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 4px 0 20px; }
+  .chips { display: flex; gap: 12px; }
+  .chip { font-size: 20px; font-weight: 800; padding: 6px 22px; border-radius: 999px; }
+  .k1 { background: var(--blue-soft); color: var(--blue); } .k2 { background: var(--accent-soft); color: var(--accent); }
+  .k3 { background: var(--warn-soft); color: var(--warn); } .k4 { background: var(--green-soft); color: var(--green); }
+
+  .cols { display: grid; gap: 16px; min-height: 0; }
+  .cols.c2 { grid-template-columns: 1fr 1fr; }
+  .cols.c3 { grid-template-columns: repeat(3, 1fr); }
+  .cols.r3 { grid-template-rows: repeat(3, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; background: var(--bg); min-height: 0; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; }
+  .card.blue { background: var(--blue-soft); border-color: transparent; }
+  .card.green { background: var(--green-soft); border-color: transparent; }
+  .card.warn { background: var(--warn-soft); border-color: transparent; }
+  .card p { font-size: 19px; line-height: 1.5; }
+  .ic { font-size: 34px; line-height: 1.1; }
+  .note { border-left: 6px solid var(--warn); background: var(--warn-soft); border-radius: 0 12px 12px 0; padding: 12px 20px; font-size: 20px; line-height: 1.5; }
+
+  .flow1 { display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; font-size: 19px; font-weight: 800; }
+  .flow1 span { background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  .flow1 span.x { border-color: var(--accent); color: var(--accent); }
+  .flow1 b { color: var(--sub); }
+
+  .phases { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr 1.1fr; gap: 14px; flex: 1; min-height: 0; }
+  .ph { border-radius: 14px; padding: 16px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ph.k1 { background: var(--blue-soft); } .ph.k2 { background: var(--accent-soft); }
+  .ph.k3 { background: var(--warn-soft); } .ph.k4 { background: var(--green-soft); }
+  .phh { display: flex; flex-direction: column; margin-bottom: 4px; }
+  .phh b { font-size: 26px; } .phh span { font-size: 15px; color: var(--sub); font-weight: 700; }
+  .st { background: var(--paper); border-radius: 10px; padding: 12px 12px; font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .st i { font-style: normal; display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 800; flex: none; }
+
+  .dots { display: flex; gap: 6px; margin-bottom: 14px; position: absolute; top: 52px; right: 80px; }
+  .dots i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 800;
+    background: var(--line); color: var(--sub); }
+  .dots i.done { background: var(--green-soft); color: var(--green); }
+  .dots i.on { background: var(--accent); color: #fff; transform: scale(1.18); }
+
+  .steprow { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+  .card.prompt { background: #2b2622; color: #f6efe6; border-color: transparent; }
+  .card.prompt h3 { color: #f6efe6; font-size: 20px; }
+  .card.prompt pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-all; font: 21px/1.7 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; color: #f6efe6; }
+  .stepslide h2 { font-size: 34px; padding-right: 420px; }
+  .mini { padding-left: 1.2em; margin-top: 10px; } .mini li { font-size: 18px; line-height: 1.5; } .mini.big li { font-size: 22px; line-height: 1.8; }
+
+  .big7 .no { font-size: 38px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .big7 p { color: var(--ink); } .big7 .rec { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 17px; color: var(--sub); }
+  .jd { display: flex; flex-direction: column; gap: 2px; padding: 10px 18px; } .jd b { font-size: 21px; } .jd span { font-size: 18px; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; }
+  .cmp th { text-align: left; font-size: 17px; color: var(--sub); padding: 10px 16px; border-bottom: 2px solid var(--line); }
+  .cmp td { padding: 16px; border-bottom: 1px solid var(--line); height: 64px; }
+  .cmp td:not(:first-child) { background: var(--bg); width: 22%; border-left: 8px solid var(--paper); }
+  .stop p { color: var(--ink); }
+  .ck { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; }
+  .ck .box { font-size: 28px; line-height: 1; color: var(--green); } .ck b { font-size: 19px; } .ck p { font-size: 16px; line-height: 1.45; color: var(--sub); margin-top: 2px; }
+  .skgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+  .sk { position: relative; padding-top: 18px; } .sk i { font-style: normal; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 16px; }
+  .sk b { display: block; font-size: 20px; margin: 6px 0 4px; } .sk p { font-size: 16px; color: var(--sub); line-height: 1.45; }
+  .sum .no { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; } .sum p { color: var(--ink); }
+
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help, .back-top { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+
+  .steprow .card p { font-size: 22px; line-height: 1.6; }
+  .steprow .mini li { font-size: 20px; }
+
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 6px; }
+  .body > .cols[style*="flex:1"], .body > .phases, .body > .skgrid { flex: 1; }
+
+  .body .cols.c3 .card p, .body .cols.c2 .card p { font-size: 21px; }
+  .big7 h3, .body .cols.c3 .card h3 { font-size: 24px; }
+  .body .sub { font-size: 21px; margin-bottom: 14px; }
+
+  .ex { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 18px !important; color: var(--sub); }
+  .ex b { color: var(--ink); }
+
+  .ptop { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .ptop .chip { font-size: 20px; }
+  .caveat { position: absolute; left: 80px; bottom: 56px; font-size: 16px; color: var(--sub); }
+  .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px 30px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+  .pc { position: relative; border-radius: 14px; overflow: visible; display: flex; flex-direction: column; border: 1px solid var(--line); background: var(--bg); }
+  .pc .ph2 { padding: 10px 14px; border-radius: 13px 13px 0 0; display: flex; align-items: center; gap: 10px; font-size: 21px; font-weight: 800; }
+  .pc .ph2 i { font-style: normal; display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 16px; flex: none; }
+  .pc .pb { padding: 10px 14px 12px; font-size: 17px; line-height: 1.5; }
+  .pc .pb small { display: block; font-size: 14px; color: var(--sub); font-weight: 700; margin-bottom: 2px; }
+  .pc.g1 .ph2 { background: var(--blue-soft); color: var(--blue); } .pc.g2 .ph2 { background: var(--accent-soft); color: var(--accent); }
+  .pc.g3 .ph2 { background: var(--warn-soft); color: var(--warn); } .pc.g4 .ph2 { background: var(--green-soft); color: var(--green); }
+  .pc:not(:nth-child(4n))::after { content: "▶"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%); color: var(--sub); font-size: 18px; }
+  .legend { display: flex; gap: 18px; font-size: 16px; color: var(--sub); margin-top: 10px; }
+  .legend span::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .legend .l1::before { background: var(--blue); } .legend .l2::before { background: var(--accent); } .legend .l3::before { background: var(--warn); } .legend .l4::before { background: var(--green); }
+
+  .dv { display: grid; grid-template-columns: 150px 1.35fr 1fr .9fr 1.1fr; gap: 10px; flex: 1; min-height: 0; grid-auto-rows: 1fr; align-items: stretch; }
+  .dvh { font-size: 15px; font-weight: 800; color: var(--sub); padding: 0 6px; align-self: end; }
+  .dv .cell { border-radius: 12px; padding: 10px 12px; font-size: 16px; line-height: 1.5; background: var(--bg); }
+  .dv .cell ul { padding-left: 1.1em; } .dv .cell li { font-size: 16px; line-height: 1.5; }
+  .dv .ph3 { border-radius: 12px; padding: 10px 12px; font-weight: 800; font-size: 20px; display: flex; flex-direction: column; justify-content: center; gap: 4px; }
+  .dv .ph3 i { font-style: normal; font-size: 15px; opacity: .8; }
+  .dv .cl { background: var(--blue-soft); } .dv .hu { background: var(--accent-soft); } .dv .ex { background: var(--green-soft); }
+  .g1b { background: var(--blue-soft); color: var(--blue); } .g2b { background: var(--accent-soft); color: var(--accent); } .g3b { background: var(--warn-soft); color: var(--warn); } .g4b { background: var(--green-soft); color: var(--green); }
+  .dvhead { display: grid; grid-template-columns: 150px 1.35fr 1fr .9fr 1.1fr; gap: 10px; margin-bottom: 6px; }
+  .dvwrap { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+
+  .ol { padding-left: 1.3em; margin-top: 8px; } .ol li { font-size: 19px; line-height: 1.5; margin-bottom: 6px; }
+  .nogo { background: var(--accent-soft); border-color: transparent; }
+  .nogo h3 { color: var(--accent); }
+  .rgrp { display: flex; flex-direction: column; gap: 14px; }
+
+  .ho { display: grid; grid-template-columns: 300px 1fr 1.2fr; gap: 12px; align-items: stretch; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+  .ho .pair { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; background: var(--blue-soft); border-radius: 12px; padding: 10px 14px; }
+  .ho .pair b { color: var(--accent); }
+  .ho .c { border-radius: 12px; padding: 10px 14px; background: var(--bg); font-size: 17px; line-height: 1.45; display: flex; flex-direction: column; justify-content: center; }
+  .ho .c small { font-size: 13px; color: var(--sub); font-weight: 700; }
+  .ho .warnc { background: var(--warn-soft); }
+
+  .tpl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+  .tpl .t { border-radius: 14px; padding: 14px 18px; background: #2b2622; color: #f6efe6; }
+  .tpl .t b { display: block; font-size: 21px; color: #ffcf9e; margin-bottom: 6px; } .tpl .t p { font-size: 18px; line-height: 1.55; color: #f6efe6; } .tpl .t ul { padding-left: 1.1em; } .tpl .t li { font-size: 17px; line-height: 1.5; color: #f6efe6; }
+
+  .stairs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; align-items: end; flex: 1; min-height: 0; }
+  .stairs .s { border-radius: 14px; padding: 14px 14px; display: flex; flex-direction: column; gap: 6px; }
+  .stairs .s b { font-size: 22px; } .stairs .s i { font-style: normal; font-size: 14px; font-weight: 800; opacity: .75; } .stairs .s p { font-size: 17px; line-height: 1.5; color: var(--ink); }
+  .stairs .s1 { background: var(--blue-soft); color: var(--blue); min-height: 200px; } .stairs .s2 { background: var(--blue-soft); color: var(--blue); min-height: 250px; }
+  .stairs .s3 { background: var(--green-soft); color: var(--green); min-height: 300px; } .stairs .s4 { background: var(--green-soft); color: var(--green); min-height: 350px; } .stairs .s5 { background: var(--warn-soft); color: var(--warn); min-height: 400px; }
+
+.rk{display:grid;grid-template-columns:1fr auto;gap:28px;flex:1;min-height:0;align-items:start}
+.imgbox{background:#fff;border-radius:12px;padding:10px;border:1px solid var(--line);align-self:start}
+.imgbox img{display:block}
+.imgbox small{display:block;margin-top:6px;font-size:12px;color:#777;text-align:center}
+.stack{display:flex;flex-direction:column;gap:12px}
+.row{display:grid;gap:12px}
+.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}
+.pill{font-size:20px;font-weight:800;padding:12px 18px;border-radius:12px;display:flex;gap:12px;align-items:center}
+.pill i{font-style:normal;display:inline-grid;place-items:center;min-width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--paper);font-size:17px;flex:none}
+.pill span{font-weight:500;font-size:19px;color:var(--sub)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:6px 16px;font-size:21px;line-height:1.5;align-items:center}
+.kv b{color:var(--accent)}
+.rank{font-size:15px}
+.bm{display:inline-block;margin-left:10px;font-size:15px;color:var(--sub);font-weight:700}
+.del{text-decoration:line-through;text-decoration-thickness:3px;color:var(--sub)}
+.mx{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:10px}
+.mx .card{padding:14px 18px}
+.mx b{font-size:24px;display:block}
+.mx span{font-size:18px;color:var(--sub)}
+.ov{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;flex:1;min-height:0;grid-template-rows:1fr 1fr}
+.ov .card{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
+.ov .n{font-size:30px;font-weight:800;line-height:1}
+.ov b{font-size:20px;line-height:1.3}
+.ov span{font-size:16px;color:var(--sub);line-height:1.4}
+.rs .stack{gap:12px;min-width:0}
+.rs .rk,.rs .stack{min-width:0}
+.rs .pill{font-size:27px;padding:16px 22px;border-radius:16px}
+.rs .pill span{font-size:21px}
+.rs .pill i{min-width:40px;height:40px;font-size:20px}
+.rs .card{padding:14px 22px}
+.rs .card h3{font-size:30px;margin-bottom:8px}
+.rs .card p{font-size:23px!important;line-height:1.5}
+.rs .kv{font-size:24px;gap:2px 14px;grid-template-columns:64px 1fr;line-height:1.35}
+.rs .ex{margin-top:6px!important;padding-top:6px!important}
+.rs .mx{gap:14px}.rs .mx .card{padding:22px 26px}
+.rs .mx b{font-size:32px;margin-bottom:6px}.rs .mx span{font-size:24px}
+.rs .note{font-size:26px;padding:20px 26px}
+.rs .ex{font-size:20px!important}
+.rs .row.g2 .card{padding:10px 18px}
+.rs .row.g2 .card h3{font-size:24px;margin-bottom:2px}
+.rs .row.g2 .card p{font-size:20px!important;line-height:1.4}
+.rs .sub{font-size:26px;margin-bottom:20px}
+.ov b{font-size:24px}.ov span{font-size:19px}.ov .n{font-size:34px}
+.rs .kv .ar{grid-column:2;font-style:normal;font-size:21px;font-weight:800;color:var(--accent);padding-left:6px}
+.title .body{justify-content:center}
+.src{position:absolute;left:80px;bottom:44px;font-size:13px;color:var(--sub)}
+
+</style>
+</head>
+<body>
+<a class="back-top" href="../index.html" style="position:fixed;top:8px;left:12px;z-index:100;font:13px/1.4 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#231f1b;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)">← 調査結果&amp;Tips</a>
+<div id="viewport">
+<div id="stage">
+
+<section class="slide title">
+  <h1>資料の核心「10選」</h1>
+  <div class="body">
+<div class="bar"></div>
+<p class="lead">資料づくりの教え。<br>10 項目を、図とあわせて整理しました。</p>
+<div class="chips"><span class="chip k1">設計</span><span class="chip k2">構造</span><span class="chip k3">グラフ</span><span class="chip k4">見せ方</span></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">10 項目の全体像</div>
+  <h2>10 項目</h2>
+  <div class="body">
+<div class="ov"><div class="card k4"><div class="n">1位</div><b>強調には、序列がある</b><span>面 > 線 > 文字</span></div><div class="card k2"><div class="n">2位</div><b>構造は、6つから選べ</b><span>順序・比較・分類・問題解決・因果・ピラミッド</span></div><div class="card k1"><div class="n">3位</div><b>見出しは、縦に読め</b><span>つまり？／なぜ？／だから</span></div><div class="card k1"><div class="n">4位</div><b>これは死にスライドだな</b><span>メッセージ → 事実とグラフ → 見た目</span></div><div class="card k3"><div class="n">5位</div><b>グラフだけ貼るな</b><span>「だから何」まで書く</span></div><div class="card k3"><div class="n">6位</div><b>グラフは、6つ削れ</b><span>削るほど、1本が前に出る</span></div><div class="card k2"><div class="n">7位</div><b>斜めの線に、乗せろ</b><span>左上に主張、右下に示唆</span></div><div class="card k3"><div class="n">8位</div><b>グラフは、7つから選べ</b><span>見せたいことで選ぶ</span></div><div class="card k2"><div class="n">9位</div><b>箇条書きは、句点なし</b><span>1黒ポチ1文、50字以内</span></div><div class="card k1"><div class="n">10位</div><b>その資料、Howだらけ</b><span>Goal から逆算する4ステップ</span></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">1位</div>
+  <h2>強調には、序列がある</h2>
+  <div class="body">
+<p class="sub">覚え方は、面 ＞ 線 ＞ 文字。</p>
+<div class="rk"><div class="stack"><div class="pill k1"><i>面</i>塗りつぶし<span>最も強い</span></div>
+<div class="pill k2"><i>線</i>枠で囲む<span>その次に強い</span></div>
+<div class="pill k4"><i>文</i>太字・色<span>最も弱い</span></div>
+<div class="note">全部を強調せず、最も言いたいところだけを、最も強い方法で強調する。</div></div><div class="imgbox"><img src="img_third/01_rank1.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">2位</div>
+  <h2>構造は、6つから選べ</h2>
+  <div class="body">
+<p class="sub">ダラダラ文章も、黒ポチ羅列も、伝わらない。</p>
+<div class="rk"><div class="stack"><div class="row g2"><div class="card blue"><h3>順序</h3><p>時系列やプロセスがある？</p></div><div class="card blue"><h3>比較</h3><p>2つを並べて、差を見せたい？</p></div><div class="card blue"><h3>分類</h3><p>カテゴリーに分けたい？</p></div><div class="card accent"><h3>問題解決</h3><p>困っている → こうする → こうなる？</p></div><div class="card accent"><h3>因果</h3><p>これがあるから、こうなった？</p></div><div class="card accent"><h3>ピラミッド</h3><p>結論はこれ、根拠は3つ？</p></div></div></div><div class="imgbox"><img src="img_third/02_rank2.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">3位</div>
+  <h2>見出しは、縦に読め</h2>
+  <div class="body">
+<p class="sub">上へ「つまり？」、下へ「なぜ？」、間に「だから」。</p>
+<div class="rk"><div class="stack"><div class="kv"><b>p.1</b><span>新しく参入する市場は、1つに絞る</span><i class="ar">↓ なぜなら</i><b>p.2</b><span>3つの候補で、伸びているのは1つだけ</span><i class="ar">↓ しかも</i><b>p.3</b><span>その市場なら、自社の強みが効く</span><i class="ar">↓ だから</i><b>p.4</b><span>来期の投資は、この1つに集める</span></div>
+<p class="ex">例は架空。各ページの見出しだけを縦に読み、話が通じるかを確かめる。</p></div><div class="imgbox"><img src="img_third/03_rank3.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">4位</div>
+  <h2>これは死にスライドだな</h2>
+  <div class="body">
+<p class="sub">作る順番が逆だった。正しくは、この順。</p>
+<div class="rk"><div class="stack"><div class="pill k1"><i>1</i>メッセージを決める<span>何を伝えたいか。これが一番大事</span></div>
+<div class="pill k2"><i>2</i>事実とグラフを並べる<span>並べるだけで終わらせない</span></div>
+<div class="pill k4"><i>3</i>見た目を整える<span>整えるのは、最後でいい</span></div></div><div class="imgbox"><img src="img_third/04_rank4.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">5位</div>
+  <h2>グラフだけ貼るな</h2>
+  <div class="body">
+<p class="sub">「だから何」まで書く。グラフは、主張の証拠品。</p>
+<div class="rk"><div class="stack"><div class="card blue"><h3>主張</h3><p>出店より、既存店の立て直しが先だ</p></div>
+<div class="card"><h3>証拠</h3><p>既存店の売上（2023年＝100）の棒グラフ。2023年 100、2024年 91、2025年 80。「2023年比 ▲20%」と添える。</p></div>
+<p class="ex">数値は、架空の例。</p></div><div class="imgbox"><img src="img_third/05_rank5.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">6位</div>
+  <h2>グラフは、6つ削れ</h2>
+  <div class="body">
+<p class="sub">削るほど、言いたい1本が前に出る。</p>
+<div class="rk"><div class="stack"><div class="card accent"><h3>削る</h3><p><span class="del">凡例</span>　<span class="del">目盛線</span>　<span class="del">枠</span>　<span class="del">影</span>　<span class="del">余計な桁</span>　<span class="del">色の数</span></p></div>
+<div class="card green"><h3>残す</h3><p>言いたい1本だけ。見出し「新規チャネルの受注が、9月に既存店を抜いた」の折れ線グラフで、新規チャネル（4月 42 → 9月 118）だけを強い青で太く、ほかは灰色にする。</p></div></div><div class="imgbox"><img src="img_third/06_rank6.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">7位</div>
+  <h2>斜めの線に、乗せろ</h2>
+  <div class="body">
+<p class="sub">大事なものは、目が通る左上と右下に置く。</p>
+<div class="rk"><div class="stack"><div class="mx">
+<div class="card blue"><b>左上：主張</b><span>見出しに1文で</span></div>
+<div class="card"><b style="color:var(--sub)">右上：流されやすい</b><span>目には入るが、残らない</span></div>
+<div class="card"><b style="color:var(--sub)">左下：一番見られない</b><span>確かめる人だけが見る</span></div>
+<div class="card blue"><b>右下：示唆</b><span>次の一手を置く</span></div></div></div><div class="imgbox"><img src="img_third/07_rank7.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">8位</div>
+  <h2>グラフは、7つから選べ</h2>
+  <div class="body">
+<p class="sub">なんとなくで選んだグラフは、何も伝えない。</p>
+<div class="rk"><div class="stack"><div class="row g2"><div class="card"><h3>棒</h3><p>カテゴリーの差を見せる</p></div><div class="card"><h3>折れ線</h3><p>時系列の変化を語る</p></div><div class="card"><h3>円</h3><p>全体に占める割合を伝える</p></div><div class="card"><h3>滝</h3><p>増減のプロセスを語る</p></div><div class="card"><h3>ファネル</h3><p>段階ごとの離脱を見せる</p></div><div class="card"><h3>バブル</h3><p>3つの軸を1枚で見せる</p></div><div class="card"><h3>ヒートマップ</h3><p>濃淡を一目で見せる</p></div></div></div><div class="imgbox"><img src="img_third/08_rank8.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">9位</div>
+  <h2>箇条書きは、句点なし</h2>
+  <div class="body">
+<p class="sub">箇条書きは、1文でまとめるもの。</p>
+<div class="rk"><div class="stack"><div class="card"><h3>例（架空）</h3><p>・既存店の売上は、2年で2割減った<br>・新店の売上は、計画に届いていない<br>・出店より、既存店の立て直しが先だ</p></div>
+<div class="pill k2"><i>1</i>句点（。）は、つけない</div>
+<div class="pill k1"><i>2</i>1つの黒ポチに、1文だけ</div>
+<div class="pill k4"><i>3</i>1文は、50字以内</div></div><div class="imgbox"><img src="img_third/09_rank9.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide rs">
+  <div class="eyebrow">10位</div>
+  <h2>その資料、Howだらけ</h2>
+  <div class="body">
+<p class="sub">Goal から逆算し、4ステップで設計する。</p>
+<div class="rk"><div class="stack"><div class="pill k1" style="background:var(--blue);color:#fff">Goal<span style="color:#fff">相手に、どうなってほしいか</span></div>
+<div class="pill k4"><i>1</i>What（主張）<span>言いたいことを決める</span></div>
+<div class="pill k4"><i>2</i>Why（理由）<span>なぜそれが言いたいのか</span></div>
+<div class="pill k4"><i>3</i>Story（順番）<span>どういう順番で伝えるか</span></div>
+<div class="pill k2"><i>4</i>How（手段）<span>解決策は、単なる手段</span></div></div><div class="imgbox"><img src="img_third/10_rank10.png" alt=""></div></div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">まとめ</div>
+  <h2>4つの分類で、使い方をそろえる</h2>
+  <div class="body">
+<div class="cols c3">
+<div class="card blue sum"><div class="no">設計</div><h3>10・4・3 位</h3><p>先に Goal と主張を決める。見た目は最後。見出しだけを縦に読んで、話の筋を確かめる。</p></div>
+<div class="card accent sum"><div class="no">構造</div><h3>2・9・7 位</h3><p>型を選び、箇条書きは短く。置く位置にも意味がある。</p></div>
+<div class="card warn sum"><div class="no">グラフ・見せ方</div><h3>8・5・6・1 位</h3><p>種類は意図で選び、主張とセットで出す。余計なものは削り、強調には順番をつける。</p></div>
+</div>
+<div class="note" style="margin-top:18px">Claude にスライドを作らせるときは、「Goal と主張を先に決め、見出しだけの構成を作ってから、中身を作る」と指示する。</div>
+  </div>
+  <div class="foot"><span>資料の核心「10選」</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → ／ クリック：移動　F：全画面　P：印刷</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

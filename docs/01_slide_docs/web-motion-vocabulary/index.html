@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web 画面の動きの名前 33：AI への指示に使う早見表</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--hl:#fff8e6}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3{line-height:1.4;margin:1.8em 0 .6em}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--line);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 10px}
+.chip{font:inherit;font-size:.86rem;padding:6px 13px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--fg);cursor:pointer}
+.chip:hover{border-color:var(--accent)}
+.chip[aria-pressed=true]{background:var(--fg);border-color:var(--fg);color:#fff}
+.tools input{margin-left:auto;min-width:220px;font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td.n{color:var(--muted);width:46px}
+td.sc span{font-size:.8rem;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:0 7px;white-space:nowrap}
+td.ex{color:var(--muted);font-size:.88rem;cursor:pointer;min-width:220px}td.ex:hover{color:var(--fg)}
+tr.hl td{background:var(--hl)}
+code[data-c]{cursor:pointer}
+.count{color:var(--muted);font-size:.88rem;margin:0 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:0 0 1em}
+.card{border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+.card h3{margin:0 0 2px;font-size:1rem}.card p{margin:0 0 6px;color:var(--muted);font-size:.88rem}
+.card code{display:inline-block;margin:2px 4px 2px 0}
+.copied{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--fg);color:#fff;padding:6px 16px;border-radius:999px;font-size:.85rem;opacity:0;transition:opacity .2s;pointer-events:none}
+.copied.on{opacity:1}
+@media (max-width:640px){td.sc,th.sc{display:none}.tools input{margin-left:0;width:100%}}
+
+td.g{width:210px}td.g img{display:block;width:200px;max-width:100%;border:1px solid var(--line);border-radius:6px;background:#fff}
+td.nm b{display:block}td.nm small{color:var(--muted)}
+td.n2{color:var(--muted);font-size:.86rem}
+.rules th{white-space:normal}
+@media (max-width:640px){td.g{width:130px}td.g img{width:120px}td.hide-s,th.hide-s{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../index.html">← 資料とスライドのノウハウ</a></nav>
+<main>
+<h1 id="top">Web 画面の動きの名前 33：AI への指示に使う早見表</h1>
+<p>AI に Web サイトや画面を作らせるとき、「いい感じに」「ダイナミックに」と頼むと、結果は毎回ぶれます。<strong>動きに名前（英語の用語）を付けて指示する</strong>と、意図が安定して伝わります。このページは、33 種の動きを、実際の動き（GIF）と一緒に整理したものです。</p>
+<blockquote>
+<p>「実装の勘所」「守ること」と、共通ルールは、AI に実装させるときの目安として加えたものです。ブラウザ対応状況は、採用前に確認してください。</p>
+</blockquote>
+
+<h2 id="how">指示の書き方</h2>
+<ul>
+<li>動きの名前と、置き場所をセットで書きます。例：<code>カード一覧に hover lift、FAQ に accordion、実績の数字に count-up を付けて</code></li>
+<li>1 画面に使う「見せ場」は 1〜2 種に絞ります。全部に付けると、何が重要か分からなくなります。</li>
+<li>業務アプリでは、演出よりも<strong>状態を伝える動き</strong>（spinner、progress bar、skeleton、toast、checkmark）を優先します。</li>
+</ul>
+
+<h2 id="purpose">目的から名前を探す</h2>
+<div class="tablewrap"><table><thead><tr><th>伝えたいこと</th><th>候補</th></tr></thead><tbody>
+<tr><td>押せると伝える</td><td>hover lift / animated underline / magnetic button</td></tr>
+<tr><td>補足を出す</td><td>tooltip / modal / accordion / dropdown menu</td></tr>
+<tr><td>実績・信頼感</td><td>count-up / marquee</td></tr>
+<tr><td>読ませる・物語にする</td><td>scroll reveal / scrollytelling / text reveal / typewriter effect</td></tr>
+<tr><td>高級感・奥行き</td><td>parallax scrolling / 3D tilt effect / aurora background / cursor spotlight</td></tr>
+<tr><td>回遊・導線</td><td>sticky header / smooth scroll / page transition</td></tr>
+<tr><td>操作に反応する</td><td>button press / toggle / like</td></tr>
+<tr><td>待っていると伝える</td><td>spinner / progress bar / skeleton</td></tr>
+<tr><td>結果を知らせる</td><td>toast notification / checkmark / swipe</td></tr>
+</tbody></table></div>
+
+<h2 id="g-0">基本の 12 個（ウェブサイト）</h2><h3>1. カーソルを乗せる</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_hover-lift.gif" alt="ホバーリフト の動き"></td><td class="nm"><b>ホバーリフト</b><small>hover lift</small></td><td>乗せるとカードが浮く。押せる合図に</td><td class="hide-s n2"><code>transform: translateY</code> ＋影の変化</td><td class="hide-s n2">キーボード focus でも同じ見た目にする</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_animated-underline.gif" alt="下線が伸びる の動き"></td><td class="nm"><b>下線が伸びる</b><small>animated underline</small></td><td>リンクの下線が左からすっと伸びる</td><td class="hide-s n2">疑似要素の <code>scaleX</code>（<code>transform-origin: left</code>）</td><td class="hide-s n2">現在地の表示と区別する</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_tooltip.gif" alt="ツールチップ の動き"></td><td class="nm"><b>ツールチップ</b><small>tooltip</small></td><td>乗せると小さな吹き出し。補足に</td><td class="hide-s n2"><code>role=&quot;tooltip&quot;</code> と <code>aria-describedby</code></td><td class="hide-s n2">focus でも出す。重要情報は入れない</td></tr></tbody></table></div><h3>2. 押して開く</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_dropdown-menu.gif" alt="ドロップダウン の動き"></td><td class="nm"><b>ドロップダウン</b><small>dropdown menu</small></td><td>押すとメニューが下に開く</td><td class="hide-s n2">ボタンに <code>aria-expanded</code>、Esc で閉じる</td><td class="hide-s n2">外側クリックで閉じる</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_accordion.gif" alt="アコーディオン の動き"></td><td class="nm"><b>アコーディオン</b><small>accordion</small></td><td>押すと下に開く。よくある質問に</td><td class="hide-s n2"><code>&lt;details&gt;</code>、または <code>aria-expanded</code> ＋ <code>aria-controls</code></td><td class="hide-s n2">高さ変更は <code>grid-template-rows: 0fr→1fr</code> が軽い</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_modal.gif" alt="モーダル の動き"></td><td class="nm"><b>モーダル</b><small>modal</small></td><td>中央に窓が出て、うしろが暗くなる</td><td class="hide-s n2"><code>&lt;dialog&gt;</code> を使う</td><td class="hide-s n2">focus を閉じ込め、閉じたら元の位置へ戻す</td></tr></tbody></table></div><h3>3. スクロールすると</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_scroll-reveal.gif" alt="スクロールリビール の動き"></td><td class="nm"><b>スクロールリビール</b><small>scroll reveal</small></td><td>画面に入ると、ふわっと出る</td><td class="hide-s n2"><code>IntersectionObserver</code> か <code>animation-timeline: view()</code></td><td class="hide-s n2">全セクションに付けない</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_sticky-header.gif" alt="スティッキーヘッダー の動き"></td><td class="nm"><b>スティッキーヘッダー</b><small>sticky header</small></td><td>スクロールしても、上に貼りつく</td><td class="hide-s n2"><code>position: sticky</code></td><td class="hide-s n2">高さを小さくし、アンカー移動に <code>scroll-margin-top</code></td></tr><tr><td class="g"><img loading="lazy" src="gif/u_smooth-scroll.gif" alt="スムーズスクロール の動き"></td><td class="nm"><b>スムーズスクロール</b><small>smooth scroll</small></td><td>目次を押すと、するっとその場所へ</td><td class="hide-s n2"><code>scroll-behavior: smooth</code></td><td class="hide-s n2">reduced motion では即時移動にする</td></tr></tbody></table></div><h3>4. 文字と数字</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_count-up.gif" alt="カウントアップ の動き"></td><td class="nm"><b>カウントアップ</b><small>count-up</small></td><td>数字が駆け上がる。実績の数字に</td><td class="hide-s n2"><code>requestAnimationFrame</code></td><td class="hide-s n2">最終値を <code>aria-label</code> に持たせる</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_marquee.gif" alt="マーキー の動き"></td><td class="nm"><b>マーキー</b><small>marquee</small></td><td>横に流れ続ける。ロゴや声の帯に</td><td class="hide-s n2"><code>translateX</code> の keyframes、内容を複製</td><td class="hide-s n2">ホバーで一時停止。複製側は <code>aria-hidden</code></td></tr><tr><td class="g"><img loading="lazy" src="gif/u_typewriter-effect.gif" alt="タイプライター の動き"></td><td class="nm"><b>タイプライター</b><small>typewriter effect</small></td><td>1文字ずつ打たれる。見出しや AI の返事に</td><td class="hide-s n2"><code>steps()</code> か文字列の逐次描画</td><td class="hide-s n2">全文を支援技術に渡す。長文には使わない</td></tr></tbody></table></div><h2 id="g-1">プロっぽい 12 個（ウェブサイト）</h2><h3>5. スクロールで見せる</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_parallax-scrolling.gif" alt="パララックス の動き"></td><td class="nm"><b>パララックス</b><small>parallax scrolling</small></td><td>奥と手前がちがう速さで動く</td><td class="hide-s n2">スクロール連動の <code>transform</code></td><td class="hide-s n2"><code>background-attachment: fixed</code> をモバイルで使わない</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_scrollytelling.gif" alt="スクロールテリング の動き"></td><td class="nm"><b>スクロールテリング</b><small>scrollytelling</small></td><td>読み進めると、横のグラフや絵が替わる</td><td class="hide-s n2"><code>sticky</code> ＋ 段落ごとの <code>IntersectionObserver</code></td><td class="hide-s n2">図を替えても文章だけで意味が通ること</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_stacking-cards.gif" alt="カードスタック の動き"></td><td class="nm"><b>カードスタック</b><small>stacking cards</small></td><td>次のカードがせり上がって重なる</td><td class="hide-s n2"><code>position: sticky</code> と段ごとの <code>top</code></td><td class="hide-s n2">枚数は3〜5枚まで</td></tr></tbody></table></div><h3>6. 文字と線で描く</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_text-reveal.gif" alt="テキストリビール の動き"></td><td class="nm"><b>テキストリビール</b><small>text reveal</small></td><td>文字が1行ずつ、下からせり上がる</td><td class="hide-s n2">行をマスク（<code>overflow: hidden</code>）して <code>translateY</code></td><td class="hide-s n2">見出しなど短い文だけに使う</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_text-scramble.gif" alt="テキストスクランブル の動き"></td><td class="nm"><b>テキストスクランブル</b><small>text scramble</small></td><td>ばらばらの文字が、そろって言葉に</td><td class="hide-s n2">JS で文字を置き換える</td><td class="hide-s n2">最終文を <code>aria-label</code> に持たせる。表示時間は1秒前後</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_svg-line-drawing.gif" alt="ラインドロー の動き"></td><td class="nm"><b>ラインドロー</b><small>SVG line drawing</small></td><td>線が順に描かれる。図やロゴに</td><td class="hide-s n2"><code>stroke-dasharray</code> / <code>stroke-dashoffset</code>（<code>pathLength=&quot;1&quot;</code>）</td><td class="hide-s n2">描き終えた状態が最終形</td></tr></tbody></table></div><h3>7. カーソルで見せる</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_3d-tilt-effect.gif" alt="3Dチルト の動き"></td><td class="nm"><b>3Dチルト</b><small>3D tilt effect</small></td><td>カーソルに合わせてカードが傾く</td><td class="hide-s n2"><code>perspective</code> ＋ <code>rotateX/Y</code></td><td class="hide-s n2">タッチ端末では無効にする。傾きは数度まで</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_magnetic-button.gif" alt="マグネットボタン の動き"></td><td class="nm"><b>マグネットボタン</b><small>magnetic button</small></td><td>ボタンがカーソルに吸い寄せられる</td><td class="hide-s n2">ポインタ位置から <code>translate</code></td><td class="hide-s n2"><code>(pointer: fine)</code> のときだけ。クリック領域は動かさない</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_cursor-spotlight.gif" alt="カーソルスポットライト の動き"></td><td class="nm"><b>カーソルスポットライト</b><small>cursor spotlight</small></td><td>カーソルのまわりだけ光る</td><td class="hide-s n2"><code>radial-gradient</code> ＋ CSS 変数 <code>--x</code> <code>--y</code></td><td class="hide-s n2">暗い背景で使い、文字のコントラストを保つ</td></tr></tbody></table></div><h3>8. つなぐ・仕上げる</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/u_background-color-change.gif" alt="背景色の切り替え の動き"></td><td class="nm"><b>背景色の切り替え</b><small>background color change</small></td><td>次の節に入ると、地の色が替わる</td><td class="hide-s n2"><code>IntersectionObserver</code> で <code>data-theme</code> を切替</td><td class="hide-s n2">切替後も文字のコントラストを満たす</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_page-transition.gif" alt="ページトランジション の動き"></td><td class="nm"><b>ページトランジション</b><small>page transition</small></td><td>幕が上がるように、次のページへ</td><td class="hide-s n2">View Transitions API</td><td class="hide-s n2">非対応ブラウザは通常遷移にする</td></tr><tr><td class="g"><img loading="lazy" src="gif/u_aurora-background.gif" alt="オーロラ背景 の動き"></td><td class="nm"><b>オーロラ背景</b><small>aurora background</small></td><td>ぼかした色がゆっくり動く背景</td><td class="hide-s n2">ぼかしたグラデーションの <code>transform</code> 移動</td><td class="hide-s n2">面積を絞る。低性能端末で重くなる</td></tr></tbody></table></div><h2 id="g-2">追加: アプリの小さな動き 9選</h2><h3>押したときの動き</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明・数値の目安</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/m_button-press.gif" alt="ボタンプレス の動き"></td><td class="nm"><b>ボタンプレス</b><small>button press</small></td><td>押すと少し縮んで戻る<br><span class="n2">93%に縮めてすぐ戻す</span></td><td class="hide-s n2"><code>:active</code> で <code>transform: scale(.93)</code> ＋短い transition</td><td class="hide-s n2">無効状態のボタンには付けない</td></tr><tr><td class="g"><img loading="lazy" src="gif/m_toggle.gif" alt="トグル の動き"></td><td class="nm"><b>トグル</b><small>toggle</small></td><td>つまみが滑って色が変わる<br><span class="n2">0.3秒で切り替える</span></td><td class="hide-s n2"><code>role=&quot;switch&quot;</code> ＋ <code>aria-checked</code>、つまみは <code>translateX</code></td><td class="hide-s n2">色だけでなく ON/OFF の文字・位置でも区別する</td></tr><tr><td class="g"><img loading="lazy" src="gif/m_like.gif" alt="いいね の動き"></td><td class="nm"><b>いいね</b><small>like</small></td><td>ハートがはじけて色がつく<br><span class="n2">1.3倍にふくらんで戻る</span></td><td class="hide-s n2"><code>aria-pressed</code> ＋ <code>scale(1.3)</code> の短い keyframes</td><td class="hide-s n2">件数の変化を <code>aria-live</code> か状態で伝える</td></tr></tbody></table></div><h3>待つあいだの動き</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明・数値の目安</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/m_spinner.gif" alt="スピナー の動き"></td><td class="nm"><b>スピナー</b><small>spinner</small></td><td>円の一部が回り続ける<br><span class="n2">1周0.8秒</span></td><td class="hide-s n2">枠線の一部だけ色を変えて <code>rotate</code></td><td class="hide-s n2">文言（「読み込み中」）を併記。reduced motion では遅くする</td></tr><tr><td class="g"><img loading="lazy" src="gif/m_progress-bar.gif" alt="プログレスバー の動き"></td><td class="nm"><b>プログレスバー</b><small>progress bar</small></td><td>進み具合を棒と数字で見せる<br><span class="n2">0から100%まで</span></td><td class="hide-s n2"><code>&lt;progress&gt;</code> か <code>role=&quot;progressbar&quot;</code> ＋ <code>aria-valuenow</code>、幅は <code>transform: scaleX</code></td><td class="hide-s n2">数字も出す。割合が不明なときは spinner を使う</td></tr><tr><td class="g"><img loading="lazy" src="gif/m_skeleton.gif" alt="スケルトン の動き"></td><td class="nm"><b>スケルトン</b><small>skeleton</small></td><td>中身の形を先に灰色で見せる<br><span class="n2">光の帯が約1秒で通る</span></td><td class="hide-s n2">灰色のブロックに <code>background-position</code> の移動</td><td class="hide-s n2">実際のレイアウトと形を合わせる。reduced motion では光の帯を止める</td></tr></tbody></table></div><h3>知らせる動き</h3><div class="tablewrap"><table><thead><tr><th>動き</th><th>名前</th><th>説明・数値の目安</th><th class="hide-s">実装の勘所</th><th class="hide-s">守ること</th></tr></thead><tbody><tr><td class="g"><img loading="lazy" src="gif/m_toast.gif" alt="トースト通知 の動き"></td><td class="nm"><b>トースト通知</b><small>toast</small></td><td>上から滑りこみ自然に消える<br><span class="n2">3秒たったら引っこむ</span></td><td class="hide-s n2"><code>role=&quot;status&quot;</code>（失敗は <code>role=&quot;alert&quot;</code>）、<code>transform</code> ＋ <code>opacity</code></td><td class="hide-s n2">重要・失敗の通知は自動で消さない。ホバー/focus 中は消さない</td></tr><tr><td class="g"><img loading="lazy" src="gif/m_checkmark.gif" alt="チェックマーク の動き"></td><td class="nm"><b>チェックマーク</b><small>checkmark</small></td><td>円を描いてから印で完了<br><span class="n2">線を0.3秒で描く</span></td><td class="hide-s n2">SVG の <code>stroke-dashoffset</code>（SVG line drawing と同じ手法）</td><td class="hide-s n2">「完了しました」の文言を併記する</td></tr><tr><td class="g"><img loading="lazy" src="gif/m_swipe.gif" alt="スワイプ の動き"></td><td class="nm"><b>スワイプ</b><small>swipe</small></td><td>横に払うと奥のボタンが出る<br><span class="n2">幅の40%で止める</span></td><td class="hide-s n2"><code>touch-action</code> ＋ pointer events、<code>translateX</code></td><td class="hide-s n2">同じ操作をボタン・メニューでも行えること。業務画面では誤操作に注意</td></tr></tbody></table></div>
+
+<h2 id="rules">共通ルール（どの動きにも適用）</h2>
+<div class="tablewrap"><table class="rules"><thead><tr><th>ルール</th><th>理由</th></tr></thead><tbody><tr><td><code>prefers-reduced-motion: reduce</code> のときは動きを止めるか最小にする</td><td>酔いや不快感を避ける。必須扱い</td></tr><tr><td>アニメーションさせるのは <code>transform</code> と <code>opacity</code> を基本にする</td><td>幅・高さ・位置の変更はレイアウト再計算で重くなる</td></tr><tr><td>動かす時間は 150〜400ms、ページ全体の演出でも 1秒以内</td><td>長いと操作を待たせる</td></tr><tr><td>画面あたりの「見せ場」は1〜2種に絞る</td><td>全部に付けると、何が重要か分からなくなる</td></tr><tr><td>hover 前提の動きは、タッチ端末と focus で代替する</td><td>ホバーできない利用者が情報を失う</td></tr><tr><td>動きがなくても情報と操作が成立する</td><td>動きは補助であって、唯一の手段にしない</td></tr><tr><td>自動で動き続けるもの（marquee・aurora）は止められるか、控えめにする</td><td>注意を奪い、読みの妨げになる</td></tr></tbody></table></div>
+
+<h2 id="skill">スキルとして使う</h2>
+<p>この早見表の内容を、AI に覚えさせて使えるスキル <code>web-motion-vocabulary</code> にまとめています。「動きの名前」と「置き場所」を指示に入れる手順と、アクセシビリティ・性能の共通ルールを、AI が毎回守るようになります。</p>
+
+<h3>スキルがすること</h3>
+<ul>
+<li>「いい感じに動かして」のような曖昧な依頼を、動きの名前と置き場所に置き換えて、復唱します。</li>
+<li>33 種の動きから、目的に合うものを 1〜3 個に絞ります。</li>
+<li>実装の勘所に沿って作り、共通ルール（<code>prefers-reduced-motion</code> への対応など）を満たしているか確認します。</li>
+<li>最後に、使った動きの一覧（場所・名前・目的・reduced motion 時の挙動）を表で報告します。</li>
+</ul>
+
+<h3>入れ方</h3>
+<ol>
+<li><a href="SKILL.md" download>SKILL.md</a> をダウンロードします。</li>
+<li>プロジェクトの <code>.claude/skills/web-motion-vocabulary/</code> に、<code>SKILL.md</code> として置きます。</li>
+<li>Claude Code を開き直すと、スキルとして認識されます。</li>
+</ol>
+<pre><code>mkdir -p .claude/skills/web-motion-vocabulary
+mv ~/Downloads/SKILL.md .claude/skills/web-motion-vocabulary/SKILL.md</code></pre>
+
+<h3>使い方の例</h3>
+<div class="tablewrap"><table><thead><tr><th>場面</th><th>指示の例</th></tr></thead><tbody>
+<tr><td>動きを指定して作る</td><td><code>商品カードに hover lift、FAQ に accordion を付けて</code></td></tr>
+<tr><td>候補から選びたい</td><td><code>トップに高級感を出したい。動きの候補を出して</code></td></tr>
+<tr><td>既存の動きを見直す</td><td><code>この画面の動きを reduced motion の観点で見直して</code></td></tr>
+<tr><td>業務アプリの待ち・完了表示</td><td><code>保存の完了に toast と checkmark、読み込み中に skeleton を付けて</code></td></tr>
+</tbody></table></div>
+
+<h3>向いている場面・向かない場面</h3>
+<ul>
+<li>向いている：画面に動きを足す、動きの候補を出す、既存の動きを種類と制約の面から見直す。</li>
+<li>向かない：配色・文字組・レイアウトなど、静的な見た目の設計。画面項目や仕様の点検。動画・Lottie・3D など、Web 画面の動き以外の演出。</li>
+</ul>
+<p>見た目の方向性が決まっていないときは、先に、デザイン全般を扱うスキル（<code>frontend-design</code> など）を使い、そのあとで、このスキルで動きを足します。</p>
+</main>
+</div>
+</body>
+</html>
