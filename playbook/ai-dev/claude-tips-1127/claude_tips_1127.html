@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Tips：Anthropic の公開リポジトリ 7 選</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a> ・ <a href="index.html">← 一覧へ</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">要点</a></li><li><a href="#1-7">1. 7 つのリポジトリ</a><ul><li><a href="#_2">個別メモ</a></li><li><a href="#_3">使う前に</a></li></ul></li><li><a href="#2-claude-code-playground1">2. claude-code-playground（①）の中身</a><ul><li><a href="#_4">確認した範囲</a></li><li><a href="#mod-3">設定の例ではなく、mod 3 つだけ</a></li><li><a href="#mods">mods とは</a></li><li><a href="#3-mod">3 つの mod の比較</a></li><li><a href="#_5">参考になる点</a></li><li><a href="#_6">注意点</a></li><li><a href="#_7">試すなら</a></li></ul></li></ul></details>
+<main>
+<h1 id="claude-tipsanthropic-7">Claude Tips：Anthropic の公開リポジトリ 7 選</h1>
+<p>作成日：2026-11-27 ／ 7 つの実在確認：2026-12-04</p>
+<p>X で話題になった「Anthropic が GitHub に置いている 7 つのリポジトリ」の投稿を、GitHub の公開 API と README で確認して、整理したノートです。</p>
+<h2 id="_1">要点</h2>
+<ul>
+<li><strong>7 つとも実在し、公開されています</strong>（<code>anthropics</code> アカウント。アーカイブされたものはない）。</li>
+<li>②〜⑦は、名前と紹介のとおりの内容でした。①（<code>claude-code-playground</code>）だけは、「設定の実例集」と受け取られやすいのに対し、実体は「mod 3 つ」でした（2 章）。</li>
+<li>「空のチャットから始めず、コピーして始める」なら、目的に合うものは、次のとおりです。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>やりたいこと</th>
+<th>始めるリポジトリ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Word・PDF・スライド・表計算などを、Claude に作らせたい</td>
+<td>② <code>skills</code></td>
+</tr>
+<tr>
+<td>公式のプラグインを探して入れたい</td>
+<td>③ <code>claude-plugins-official</code></td>
+</tr>
+<tr>
+<td>自分用のエージェントを、立ち上げて動かしたい</td>
+<td>④ <code>launch-your-agent</code></td>
+</tr>
+<tr>
+<td>営業・財務・法務などの仕事を、Claude Cowork に任せたい</td>
+<td>⑤ <code>knowledge-work-plugins</code></td>
+</tr>
+<tr>
+<td>動くアプリを、丸ごとコピーして始めたい</td>
+<td>⑥ <code>claude-quickstarts</code></td>
+</tr>
+<tr>
+<td>プロンプトの書き方を、手を動かして学びたい</td>
+<td>⑦ <code>prompt-eng-interactive-tutorial</code></td>
+</tr>
+<tr>
+<td>mod（画面に UI を足す仕組み）の実例を見たい</td>
+<td>① <code>claude-code-playground</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-7">1. 7 つのリポジトリ</h2>
+<p>確認方法：GitHub の公開 API（リポジトリの情報、フォルダの一覧）と、README を読んで、内容を書きました。リポジトリを手元に取り込んだり、動かしたりはしていません。スター数、更新日は、2026-12-04 時点です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>No.</th>
+<th>リポジトリ</th>
+<th>内容</th>
+<th>スター</th>
+<th>ライセンス</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td><code>claude-code-playground</code></td>
+<td>Anthropic の開発者向け広報チームが共有する「遊び場」。実体は、Claude Code の mod の例 3 つ（2 章）。フック・CLAUDE.md・settings.json の実例は、まだない</td>
+<td>1,528</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>②</td>
+<td><code>skills</code></td>
+<td>スキル 19 個の公開リポジトリ。Word・PDF・スライド・表計算を作る <code>docx</code>、<code>pdf</code>、<code>pptx</code>、<code>xlsx</code> を含む</td>
+<td>204,137</td>
+<td>多くは Apache-2.0（README の記載）</td>
+</tr>
+<tr>
+<td>③</td>
+<td><code>claude-plugins-official</code></td>
+<td>公式のプラグイン集。<code>plugins/</code> に 43、<code>external_plugins/</code> に 14 がある。外部連携には、Telegram から Claude Code に話しかける <code>telegram</code> も含まれる</td>
+<td>49,100</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>④</td>
+<td><code>launch-your-agent</code></td>
+<td>やりたいことを聞き取り、自分用のエージェントを立ち上げて、必要なら定期実行まで進めるスキル。API キーは自分のものを使う。参考実装で、保守はされていない</td>
+<td>1,606</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>⑤</td>
+<td><code>knowledge-work-plugins</code></td>
+<td>営業・マーケ・財務・法務などの仕事を、Claude Cowork に任せるプラグイン集（約 18 のフォルダ）</td>
+<td>37,593</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>⑥</td>
+<td><code>claude-quickstarts</code></td>
+<td>動くアプリの雛形集（10 のフォルダ）。サポート対応の <code>customer-support-agent</code>、財務データ分析の <code>financial-data-analyst</code> を含む</td>
+<td>22,053</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>⑦</td>
+<td><code>prompt-eng-interactive-tutorial</code></td>
+<td>Anthropic 自身が作った、プロンプトエンジニアリングの対話型の講座</td>
+<td>40,199</td>
+<td>表示なし</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_2">個別メモ</h3>
+<p><strong>② skills</strong>
+- 19 個のスキル：<code>algorithmic-art</code>、<code>brand-guidelines</code>、<code>canvas-design</code>、<code>claude-api</code>、<code>doc-coauthoring</code>、<code>docx</code>、<code>frontend-design</code>、<code>internal-comms</code>、<code>mcp-builder</code>、<code>pdf</code>、<code>pptx</code>、<code>skill-creator</code>、<code>slack-gif-creator</code>、<code>theme-factory</code>、<code>web-artifacts-builder</code>、<code>webapp-testing</code>、<code>xlsx</code> など。
+- README は、多くのスキルを Apache 2.0 としています。文書の作成・編集のスキルは、別枠で同梱している、と書かれています。使う前に、ライセンスの記載を確かめてください。</p>
+<p><strong>③ claude-plugins-official</strong>
+- <code>plugins/</code> の中身の例：<code>code-review</code>、<code>feature-dev</code>、<code>commit-commands</code>、<code>hookify</code>、<code>plugin-dev</code>、<code>security-guidance</code>、<code>skill-creator</code>、<code>ralph-loop</code>、各言語の LSP（<code>typescript-lsp</code>、<code>pyright-lsp</code> など）。
+- <code>external_plugins/</code> の中身：<code>asana</code>、<code>context7</code>、<code>discord</code>、<code>firebase</code>、<code>github</code>、<code>gitlab</code>、<code>imessage</code>、<code>linear</code>、<code>playwright</code>、<code>serena</code>、<code>telegram</code>、<code>terraform</code> など。
+- <code>telegram</code> は、Telegram の bot を MCP サーバーとして Claude Code につなぎます。bot にメッセージを送ると、サーバーが Claude Code のセッションへ転送します（README の記載）。</p>
+<p><strong>④ launch-your-agent</strong>
+- 対象：Claude Managed Agents の上で、何か作りたい、技術者の創業者向けのスキル。
+- 使い方：リポジトリを取り込んで、フォルダ内で <code>claude</code> を起動し、<code>/launch-your-agent</code> を入力します。
+- API キー：<strong>自分のアカウントのものを使い</strong>、途中で作成し、ローカルの <code>.env</code> に入れます（チャットには入れません）。費用は「数セント」と書かれています。
+- 定期実行：成果物に、「タスクが繰り返すなら、定期実行（scheduled deployment）」が含まれます。
+- 注意：README は、「参考実装。保守されておらず、貢献も受け付けない」と明記しています。手順を説明しながら進めるため、目的専用のエージェントより、トークンを多く使うとも書かれています。</p>
+<p><strong>⑤ knowledge-work-plugins</strong>
+- 主に、Claude Cowork で使う、知識労働者向けのプラグイン集。
+- フォルダの例：<code>sales</code>、<code>marketing</code>、<code>finance</code>、<code>legal</code>、<code>human-resources</code>、<code>customer-support</code>、<code>product-management</code>、<code>engineering</code>、<code>data</code>、<code>design</code>、<code>operations</code>、<code>productivity</code>。</p>
+<p><strong>⑥ claude-quickstarts</strong>
+- 10 のフォルダ：<code>agents</code>、<code>autonomous-coding</code>、<code>browser-toolset</code>、<code>browser-use-demo</code>、<code>computer-toolset</code>、<code>computer-use-best-practices</code>、<code>computer-use-demo</code>、<code>customer-support-agent</code>、<code>financial-data-analyst</code>、<code>managed-agents</code>。</p>
+<p><strong>⑦ prompt-eng-interactive-tutorial</strong>
+- フォルダは <code>Anthropic 1P</code>（Anthropic の API 用）と <code>AmazonBedrock</code>（Amazon Bedrock 用）の 2 つ。</p>
+<h3 id="_3">使う前に</h3>
+<ul>
+<li>確認できたのは、フォルダの構成と README までです。各リポジトリの中身が、手元で動くかは、確かめていません。</li>
+<li>保守の状況は、さまざまです。④は「保守されていない」と明記されています。最終 push は、②③⑤が 2026-12 初め、⑥が 2026-11-06、④が 2026-09-23、⑦が 2026-08-28 でした。</li>
+<li>社内の運用ルールまで知りたい場合は、Anthropic のベストプラクティスをまとめた記事が参考になる、と紹介されています。この記事は、確認していません。</li>
+</ul>
+<h2 id="2-claude-code-playground1">2. claude-code-playground（①）の中身</h2>
+<p>①は、名前から「Anthropic の設定の実例集」と受け取られやすい一方で、中身が違うので、詳しく確認しました。</p>
+<h3 id="_4">確認した範囲</h3>
+<ul>
+<li>対象：<a href="https://github.com/anthropics/claude-code-playground（Apache-2.0、作成">https://github.com/anthropics/claude-code-playground（Apache-2.0、作成</a> 2026-09-25）</li>
+<li>確認日：2026-11-27。main の最新コミットは <code>569c528</code>（2026-10-01、PR #1「Add three example mods」）。2026-12-04 の再確認でも、コミットは増えていません（コミットは 3 つ）。スターは、828 から 1,528 に増えています。</li>
+<li>確認方法：GitHub の公開 API とファイルを読んだ。README 3 本とマーケットプレイス定義、<code>token-weather.mjs</code> の全文、<code>blast-radius.mjs</code> の冒頭 150 行を読んだ。<code>replay-theater.mjs</code> と <code>blast-radius.mjs</code> の残りは未読。</li>
+<li>ローカルへのクローンや、mod の実行はしていない。</li>
+</ul>
+<h3 id="mod-3">設定の例ではなく、mod 3 つだけ</h3>
+<p>「フック・CLAUDE.md・settings.json の例」が置いてあるように見えますが、中身は次のとおりです。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ディレクトリ</th>
+<th>実際の中身</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude-code/hooks/</code></td>
+<td>README のみ。「Coming soon」と書かれている（<code>CLAUDE.md</code> を読んで、フックにしたほうが確実なルールを指摘する仕組み）</td>
+</tr>
+<tr>
+<td><code>claude-code/claude-md/</code></td>
+<td>README のみ。実例のファイルはない</td>
+</tr>
+<tr>
+<td><code>claude-code/settings/</code></td>
+<td>README のみ。実例のファイルはない</td>
+</tr>
+<tr>
+<td><code>claude-code/workflows/</code></td>
+<td>README のみ</td>
+</tr>
+<tr>
+<td><code>skills/</code>、<code>demos/</code>、<code>launch-demos/</code></td>
+<td>いずれも README のみ</td>
+</tr>
+<tr>
+<td><strong><code>claude-code/mods/</code></strong></td>
+<td><strong>実体はここだけ。mod 3 つ（blast-radius、replay-theater、token-weather）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>README は「Anthropic DevRel（開発者向け広報チーム）が共有する、遊び場」で、公式製品ではありません。保証・サポートはなく、外部からの貢献は受け付けていません。「ここにあるのは『私たちはこうした』であって、『こうすべき』ではない」と明記しています。</li>
+<li>リポジトリ直下の <code>CLAUDE.md</code>（1.1 KB）は、このリポジトリ自身の運用ルールで、設定の例ではありません。</li>
+</ul>
+<h3 id="mods">mods とは</h3>
+<ul>
+<li>Claude Code 2.1.287 以降で、既定で読み込まれるプラグインの一種（README の記載）。<code>hooks.json</code> に <code>.mjs</code> のモジュールを登録し、<strong>ツール呼び出しを止める・記録する</strong>、<strong>画面に独自の UI（ペイン、プロンプト上の帯）を描く</strong>ことができます。</li>
+<li>試し方（1 セッションだけ）：<code>claude --plugin-dir ./token-weather</code>。インストールは、<code>claude plugin marketplace add ./</code> のあと <code>claude plugin install &lt;名前&gt;@claude-code-playground-mods --scope user</code>。</li>
+</ul>
+<h3 id="3-mod">3 つの mod の比較</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>mod</th>
+<th>何をするか</th>
+<th>使うフック／UI</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>blast-radius</strong></td>
+<td>危険な Bash（<code>rm -r</code>、<code>git reset --hard</code>、<code>git clean</code>、強制 push、マイグレーション）を止め、影響範囲（消えるファイル、失うコミットなど）を見せて、Proceed／Cancel を選ばせる</td>
+<td><code>tool.call</code> で保留、<code>ui.render</code>（Pane／AbovePrompt）、<code>$.process.run</code></td>
+</tr>
+<tr>
+<td><strong>token-weather</strong></td>
+<td>コンテキストの使用率を、天気（Clear〜Compact soon）とトークン数、直近 12 ターンの棒で、プロンプトの上に表示する</td>
+<td><code>session.start</code>、<code>turn.complete</code>、<code>$.session.usage()</code></td>
+</tr>
+<tr>
+<td><strong>replay-theater</strong></td>
+<td>直近のターンで Claude が行ったファイル編集を、1 つずつ diff で見直す（<code>/replay</code>）</td>
+<td><code>tool.call</code> で記録のみ（必ず通す）、<code>turn.complete</code>、スラッシュコマンド、Pane</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_5">参考になる点</h3>
+<ol>
+<li><strong>token-weather</strong>：<code>$.session.usage()</code> で、ステータスラインと同じ数値（トークン数、ウィンドウ、割合）が取れる。最小（約 130 行）で読みやすく、mod の見本として、最初に読む価値がある。</li>
+<li><strong>blast-radius の設計</strong>
+   - フックの自前処理は 10 秒までだが、<code>$</code> の呼び出し中は数えない。そこで <code>sleep 0.25</code> を繰り返して、ボタンの答えを待つ。
+   - ペインが置けない狭い端末では、プロンプト上の帯に切り替える。
+   - Enter で誤って実行しないよう、Cancel を初期フォーカスにする。
+   - パスは引数で渡し、シェルに解釈させない。先頭が <code>-</code> のファイル名は <code>./</code> を付けて、<code>find</code> の動作と誤認させない。
+   - エラー・中断・10 分の無応答は、すべて拒否にする（安全側に倒す）。</li>
+<li><strong>README の書式（<code>_template/README.md</code>）</strong>：「何を示すか」「デモ」「どう作ったか（モデル、プロンプト、<strong>うまくいかなかったこと</strong>）」「実行方法」「制約」「依存関係」の順。「うまくいかなかったこと」が最も役に立つ、と明記している。自分の Skill や資料の README の書式に流用できる。</li>
+<li><strong>公開前チェックリスト（<code>_template/PREFLIGHT.md</code>）</strong>：社内コード名、内部 URL、顧客データ、秘密情報、商標、依存ライセンス、著作権表記（<code>Copyright &lt;year&gt;</code> と <code>SPDX-License-Identifier</code>）、クリーンな環境での再現を確認する。資料を公開する前の点検項目として使える。</li>
+<li><strong>公開の手順</strong>：非公開の原本リポジトリを正とし、手作業で公開側に反映する。自動で公開する仕組み（CI、ボット、定期実行）は作らない、と明記している。</li>
+<li><strong>限界を正直に書く</strong>：blast-radius の README は、捕まえられないもの（<code>$(...)</code>、<code>eval</code>、<code>bash -c</code>、<code>xargs rm</code>、<code>find -delete</code>、<code>timeout 5 rm</code> などのラッパー）を列挙し、「安全網であって、権限の仕組みではない。確実に止めるなら、権限ルールを使う」と書いている。</li>
+</ol>
+<h3 id="_6">注意点</h3>
+<ul>
+<li><strong>既存のフックとの相互作用（未検証）</strong>：Bash の実行前に、別のフックがコマンドを書き換える環境では、blast-radius がコマンド文字列で危険かどうかを判定するため、書き換え後の文字列が判定に合うかは、実際に試さないと分かりません。</li>
+<li><strong>プロンプト上の帯は、1 つの mod しか使えない</strong>：token-weather と replay-theater、狭い端末の blast-radius は、同じ帯を取り合います。blast-radius は、帯を取られると Proceed／Cancel が出ず、10 分後に拒否になります。</li>
+<li><strong>replay-theater</strong>：拒否した編集や、失敗した編集も、記録に残ります（呼び出し時点で記録するため）。MultiEdit 対応は未検証です。</li>
+<li><strong>動作保証なし</strong>：作者の検証は 2.1.280 まで（<code>plugin validate</code> は 2.1.285）。blast-radius の修正後は、テストのみで、実際のセッションでは再確認されていません。</li>
+<li><strong>インストール前に確認する</strong>：mod は端末上でコードを実行します。使う前に、<code>.mjs</code> を読んでから入れてください（README も、レビューを勧めています）。</li>
+</ul>
+<h3 id="_7">試すなら</h3>
+<ul>
+<li><code>claude --plugin-dir</code> で、token-weather だけを 1 セッション試す（影響が最も小さい）。</li>
+<li>blast-radius を、使い捨てのリポジトリで試し、既存の書き換えフックとの相互作用を確認する。</li>
+<li>未読の <code>replay-theater.mjs</code> と、<code>blast-radius.mjs</code> の残りを読む。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

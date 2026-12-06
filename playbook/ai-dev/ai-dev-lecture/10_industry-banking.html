@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>銀行業界に固有のハードル</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1-2026">1. 前提：2026年時点の規制環境</a></li><li><a href="#2-5">2. 銀行固有のハードル（5分類）</a><ul><li><a href="#k1">K1｜規制・監査に由来するもの</a></li><li><a href="#k2">K2｜システム構造に由来するもの</a></li><li><a href="#k3">K3｜データに由来するもの</a></li><li><a href="#k4">K4｜組織・人材に由来するもの</a></li><li><a href="#k5">K5｜業務特性に由来するもの</a></li></ul></li><li><a href="#3">3. 逆に、銀行が有利な点（診断設計への示唆）</a></li><li><a href="#4">4. 支援設計への織り込み</a><ul><li><a href="#4-1">4-1. 適用範囲の切り分けを最初に行う</a></li><li><a href="#4-2">4-2. 「コードを書かせる」前に「設計書を点検させる」</a></li><li><a href="#4-3-fisc14">4-3. FISC第14版の変更管理強化を、逆手に取る</a></li><li><a href="#4-4-3">4-4. 3線に対する説明材料を支援側が用意する</a></li></ul></li><li><a href="#5">5. 診断チェック項目（銀行版の追加分）</a></li><li><a href="#6">6. 足切り条件（案）</a></li><li><a href="#7">7. 未確定・要検討</a></li><li><a href="#_2">参照</a></li></ul></details>
+<main>
+<h1 id="_1">銀行業界に固有のハードル</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="09_pillar5-privacy-constraints.html">09_pillar5-privacy-constraints.md</a> の<strong>業種別オーバーレイ</strong>。汎用の制約に、銀行固有の上乗せを加えたもの</li>
+<li>状態：<strong>ドラフト（未検証）</strong>。規制の記述は公開情報に基づく整理であり、<strong>個別行への適用判断は当該行のコンプライアンス部門の確認が必要</strong></li>
+<li>注意：業態差が大きい（メガバンク／地銀／信金・信組／ネット専業）。以下は伝統的な預金取扱金融機関を想定</li>
+</ul>
+<hr />
+<h2 id="1-2026">1. 前提：2026年時点の規制環境</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>文書</th>
+<th>位置づけ</th>
+<th>AI駆動開発への影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>金融庁 AIディスカッションペーパー 第1.1版</strong>（2026年3月3日公表）</td>
+<td><strong>規制文書ではなく初期的な論点整理</strong>と金融庁が明記。業界共通の目線を作るための対話の基盤</td>
+<td>2025年を「AIエージェント元年」と位置づけ、<strong>権限管理</strong>を強調。顧客向けAIについて設計・事前検証／顧客説明／記録・モニタリング／全社ガバナンスの4観点を整理</td>
+</tr>
+<tr>
+<td><strong>FISC 安全対策基準・解説書 第14版</strong>（2026年3月）</td>
+<td>法令ではないが、検査・監査で参照される<strong>事実上の標準</strong>。「守らない」選択が実質できない</td>
+<td>AI・生成AIの安全対策を大幅更新（機密データの学習利用防止、全社的なAI利活用ガバナンス）。併せて<strong>変更管理・本番リリース時の相互牽制・リリース承認フローを強化</strong></td>
+</tr>
+<tr>
+<td><strong>令和8年改正個人情報保護法</strong>（2026年7月17日公布）</td>
+<td>一般法。詳細は <a href="09_pillar5-privacy-constraints.html">09</a></td>
+<td>統計特例による利活用拡大と、課徴金による執行強化</td>
+</tr>
+<tr>
+<td>金融分野の個人情報保護ガイドライン、監督指針、システムリスク管理態勢</td>
+<td>上乗せ規制</td>
+<td>一般事業会社より一段厳しい取扱いが求められる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最も重要な含意：</strong> FISC第14版は、AI利活用の記述を拡充する一方で<strong>変更管理とリリース承認の厳格化も同時に進めた</strong>。つまり銀行は「AIを使ってよい」と「変更は今まで以上に慎重に」を同時に要求されている。<strong>この2つの要求の衝突が、銀行におけるAI駆動開発の構造的な難所</strong>である。</p>
+<hr />
+<h2 id="2-5">2. 銀行固有のハードル（5分類）</h2>
+<h3 id="k1">K1｜規制・監査に由来するもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>なぜ銀行で深刻か</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K1-1</td>
+<td><strong>変更管理・リリース承認の厳格化と、AI駆動開発の反復速度の衝突</strong></td>
+<td>高速に小さく回すことが前提のAI駆動開発と、1件ごとに申請・相互牽制・承認を求める統制が正面から衝突する。<strong>最大の構造的矛盾</strong></td>
+</tr>
+<tr>
+<td>K1-2</td>
+<td>監査での説明責任</td>
+<td>「なぜこのコードが入ったか」を事後に説明できなければならない。AIが生成した経緯・採否の判断根拠を残す仕組みが要る</td>
+</tr>
+<tr>
+<td>K1-3</td>
+<td><strong>3線防御（1線＝現場／2線＝リスク管理／3線＝内部監査）の承認</strong></td>
+<td>AI導入は2線・3線の承認を要するが、<strong>2線・3線にAIを評価できる人材がいない</strong>。監査できないものは承認されない、という詰まり方をする</td>
+</tr>
+<tr>
+<td>K1-4</td>
+<td>外部委託先管理の枠組み</td>
+<td>AI事業者を委託先としてどう管理するか。さらに<strong>エージェントが外部API・MCPサーバーを自律的に呼ぶと、データ経路が事前に確定せず</strong>、再委託承認の前提が崩れる（<a href="09_pillar5-privacy-constraints.html">09</a> H3-3の銀行版）</td>
+</tr>
+<tr>
+<td>K1-5</td>
+<td>検査・考査対応</td>
+<td>金融庁検査・日銀考査での説明資料が別途必要。導入そのものより説明の工数が上回ることがある</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="k2">K2｜システム構造に由来するもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K2-1</td>
+<td><strong>勘定系のレガシー</strong>（メインフレーム、COBOL/PL/I、独自フレームワーク）</td>
+<td>学習データが少なく、AIの生成品質が落ちる。加えて自行独自の作りが多く、汎用知識が効かない</td>
+</tr>
+<tr>
+<td>K2-2</td>
+<td><strong>リリース枠の制約</strong></td>
+<td>月次・四半期など、リリース機会が固定されている。AIで開発が速くなっても<strong>出口が詰まっていれば効果が出ない</strong></td>
+</tr>
+<tr>
+<td>K2-3</td>
+<td>影響範囲と誤差許容度</td>
+<td>1円の差異が事故。テストの網羅性要求が他業種と桁違い</td>
+</tr>
+<tr>
+<td>K2-4</td>
+<td><strong>多層のベンダー構造</strong>（元請け→2次→3次）</td>
+<td>内製化を前提とするAI駆動開発と相性が悪い。加えて<strong>生産性向上の利益を誰が得るのか</strong>という利害構造の問題が生じ、現場の推進力が働きにくい</td>
+</tr>
+<tr>
+<td>K2-5</td>
+<td><strong>共同利用型システム</strong>（地銀の共同センター等）</td>
+<td>単独行の判断で変更できない領域がある。裁量の範囲を最初に切り分ける必要がある</td>
+</tr>
+<tr>
+<td>K2-6</td>
+<td>レガシーとモダンの二層構造</td>
+<td>チャネル系・情報系はモダン、勘定系はレガシー。<strong>適用可能な範囲が分断されており、一律の導入計画が立たない</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="k3">K3｜データに由来するもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K3-1</td>
+<td>本番データの持ち出しが極めて厳格</td>
+<td>マスキング後でも、金額分布や取引パターンから推測可能性が指摘されうる</td>
+</tr>
+<tr>
+<td>K3-2</td>
+<td><strong>ファイアウォール規制（非公開情報の部門間共有制限）</strong></td>
+<td><strong>銀行固有で見落とされやすい</strong>。AIが部門横断でファイルを参照すると、部門間で遮断すべき法人顧客の非公開情報に触れる恐れがある。エージェントの探索範囲を部門境界で切る設計が必須になる</td>
+</tr>
+<tr>
+<td>K3-3</td>
+<td>AML／反社関連データ</td>
+<td>取扱いに追加の制約。検知ロジック自体が秘匿対象</td>
+</tr>
+<tr>
+<td>K3-4</td>
+<td>与信・審査ロジックの説明可能性</td>
+<td>公平性・差別の観点から、判断根拠の説明が求められる領域</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="k4">K4｜組織・人材に由来するもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K4-1</td>
+<td><strong>情報システム部門が発注管理中心でコードを書かない</strong></td>
+<td><a href="07_pillar3-code-judgment.html">07_pillar3-code-judgment.md</a> の柱3（コード判断）の<strong>担い手が行内に存在しない</strong>。診断対象がベンダー側になり、契約関係の整理が要る</td>
+</tr>
+<tr>
+<td>K4-2</td>
+<td>ジョブローテーション（2〜3年）</td>
+<td>技術が個人にも組織にも蓄積しない。フェーズ4（内製化）のオーナー確保が難しい</td>
+</tr>
+<tr>
+<td>K4-3</td>
+<td>稟議・決裁の階層が深い</td>
+<td>前例作りの1件目に半年以上かかることがある</td>
+</tr>
+<tr>
+<td>K4-4</td>
+<td>減点主義</td>
+<td>誰も最初の1件を通す動機を持たない（<a href="09_pillar5-privacy-constraints.html">09</a> H4-1が最も強く出る業種）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="k5">K5｜業務特性に由来するもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>K5-1</td>
+<td>顧客向けAIの説明義務</td>
+<td>AIディスカッションペーパー1.1版の4観点（設計・事前検証／顧客説明／記録・モニタリング／全社ガバナンス）への対応</td>
+</tr>
+<tr>
+<td>K5-2</td>
+<td>誤りの許容度がほぼゼロ</td>
+<td>「まず試して直す」が通用しない領域が広い</td>
+</tr>
+<tr>
+<td>K5-3</td>
+<td>レピュテーションリスク</td>
+<td>1件の事故が全社的な利用停止に直結する</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3">3. 逆に、銀行が有利な点（<strong>診断設計への示唆</strong>）</h2>
+<p>制約だけを見ると悲観的になるが、AI駆動開発の<strong>前提条件</strong>については銀行は他業種より整っていることが多い。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>柱</th>
+<th>銀行での傾向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="05_pillar1-doc-spec.html">柱1 成果物</a></td>
+<td><strong>有利</strong>。ドキュメント文化が強く、設計書は必ず存在する。網羅性（A-1）は高く出やすい</td>
+</tr>
+<tr>
+<td><a href="06_pillar2-requirements.html">柱2 要件整理</a></td>
+<td><strong>定着度Eは高いが、習熟度Pが低い</strong>傾向。工程は制度として回っているが、中身が形式化していることがある</td>
+</tr>
+<tr>
+<td><a href="08_pillar4-verification-base.html">柱4 検証基盤</a></td>
+<td><strong>有利</strong>。テスト網羅性の要求が高く、テスト資産が存在する</td>
+</tr>
+<tr>
+<td><a href="07_pillar3-code-judgment.html">柱3 コード判断</a></td>
+<td><strong>不利</strong>。K4-1のとおり担い手が行内にいない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>仮説：銀行は <a href="06_pillar2-requirements.html">06</a> の4象限で「①属人型」ではなく「③形骸化型」に出やすい。</strong></p>
+<p>これが正しければ、診断設計上の含意は明確になる。</p>
+<ul>
+<li>書類上の診断（成果物の有無）では <strong>E3・良好</strong> と出てしまい、実態を捉えられない</li>
+<li><strong>実技課題（習熟度の測定）を省略できない</strong>。むしろ銀行こそ必須</li>
+<li>改善の打ち手はテンプレート整備ではなく<strong>判断力の育成</strong>。ここを取り違えると、既に十分ある様式をさらに増やして終わる</li>
+</ul>
+<hr />
+<h2 id="4">4. 支援設計への織り込み</h2>
+<h3 id="4-1">4-1. 適用範囲の切り分けを最初に行う</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>領域</th>
+<th>適用可否</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>勘定系（共同センター利用分を含む）</td>
+<td>当面<strong>対象外</strong>とする。K2-1・K2-5</td>
+</tr>
+<tr>
+<td>周辺系・チャネル系</td>
+<td>条件付きで対象</td>
+</tr>
+<tr>
+<td><strong>情報系・内部業務システム（帳票、集計、社内ツール）</strong></td>
+<td><strong>最初の適用先として最適</strong>。影響範囲が限定的で、前例作りに向く</td>
+</tr>
+<tr>
+<td>顧客向けAI機能</td>
+<td><strong>対象外</strong>。「AI駆動開発」と「AI機能の開発」の混同を避ける（<a href="04_assessment-pillars.html">04</a> 5章）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-2">4-2. 「コードを書かせる」前に「設計書を点検させる」</h3>
+<p><a href="09_pillar5-privacy-constraints.html">09</a> 6-1 の方針（個人データに触れない工程から入る）は、銀行ではさらに強く効く。</p>
+<ul>
+<li><strong>AIが書いたコード</strong>を本番に入れる話は、K1-1・K1-3 に正面から当たる</li>
+<li><strong>AIが点検した設計書</strong>であれば、成果物は人間が承認した設計書のままであり、監査上の説明がはるかに容易</li>
+<li>前例作りの1件目としてはこちらの方が現実的</li>
+</ul>
+<h3 id="4-3-fisc14">4-3. FISC第14版の変更管理強化を、逆手に取る</h3>
+<p>第14版はリリース承認・相互牽制の記録を強く求めている。これは<strong>手作業では負担が増える一方</strong>である。</p>
+<ul>
+<li>ハーネス側で<strong>変更の経緯・判断根拠・承認記録を自動で残す</strong>設計にすれば、AI駆動開発の導入が<strong>監査対応コストを下げる</strong>方向に働く</li>
+<li>「速く作るため」ではなく「<strong>説明できる形で作るため</strong>」という提案の立て方ができる。銀行に対してはこちらの訴求の方が通りやすい</li>
+<li>権限設計（<a href="02_support-plan.html">02</a> フェーズ2の関所）を、統制の代替ではなく<strong>統制の実装手段</strong>として位置づける</li>
+</ul>
+<h3 id="4-4-3">4-4. 3線に対する説明材料を支援側が用意する</h3>
+<p>K1-3（2線・3線にAIを評価できる人材がいない）は、クライアント側では解けない。<strong>2線・3線向けの説明資料と評価観点をこちらが用意すること自体が、有償の支援メニューになりうる。</strong></p>
+<hr />
+<h2 id="5">5. 診断チェック項目（銀行版の追加分）</h2>
+<p><a href="04_assessment-pillars.html">04_assessment-pillars.md</a> の柱5・柱6チェックリストに上乗せする。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>確認事項</th>
+<th>判定の目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BK-1</td>
+<td>FISC安全対策基準の適用方針と、自行の対応版（第何版準拠か）</td>
+<td>旧版準拠ならAI関連記述が未反映</td>
+</tr>
+<tr>
+<td>BK-2</td>
+<td>AI導入の承認者は3線のどこか。2線・3線に評価できる人材がいるか</td>
+<td>不在なら4-4の支援が必須</td>
+</tr>
+<tr>
+<td>BK-3</td>
+<td>本番リリースの頻度と申請リードタイム</td>
+<td>四半期に1回なら、効果測定の設計を変える必要がある</td>
+</tr>
+<tr>
+<td>BK-4</td>
+<td>勘定系／周辺系／情報系の切り分けと、それぞれの裁量範囲</td>
+<td>共同システム依存が高いと対象が情報系に限られる</td>
+</tr>
+<tr>
+<td>BK-5</td>
+<td>内製比率（行内でコードを書く人員の有無）</td>
+<td>ほぼゼロなら柱3の診断対象がベンダーになる</td>
+</tr>
+<tr>
+<td>BK-6</td>
+<td>ファイアウォール規制の対象部門を跨ぐか</td>
+<td>跨ぐならエージェントの探索範囲を部門境界で制限する設計が必須</td>
+</tr>
+<tr>
+<td>BK-7</td>
+<td>生成AI利用に関する行内規程の有無と最終改定日</td>
+<td>2026年3月（FISC第14版・AIDP1.1版）より前なら未反映の可能性</td>
+</tr>
+<tr>
+<td>BK-8</td>
+<td>ベンダー構造（何次請けまであるか）と、生産性向上の利益配分の考え方</td>
+<td>整理されていないと現場の推進力が働かない</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6">6. 足切り条件（案）</h2>
+<ul>
+<li><strong>BK-4 で対象が共同システムのみ</strong>で、自行に変更裁量がない → 支援不能。情報系に絞れるかを先に確認する</li>
+<li><strong>BK-2 で承認ルートが特定できない</strong> → 稟議が往復し続け、着手できない</li>
+<li><strong>BK-5 で内製比率がほぼゼロ</strong>かつベンダーを巻き込めない → 柱3の改善余地がなく、伴走の成果が出ない</li>
+</ul>
+<hr />
+<h2 id="7">7. 未確定・要検討</h2>
+<ul>
+<li>業態別（メガ／地銀／信金・信組／ネット専業）で、上記のどれが効き、どれが効かないかの切り分け</li>
+<li>ベンダー側を診断・支援対象に含める場合の契約形態（銀行が発注者、ベンダーが対象という三者関係）</li>
+<li>保険・証券への横展開可否（FISC基準は金融機関全般が対象だが、業務特性が異なる）</li>
+<li>4-3の「監査対応コストを下げる」という訴求を裏付ける<strong>定量的な根拠</strong>の作り方（現状は仮説）</li>
+<li>AIディスカッションペーパーの改訂追随（1.0版→1.1版が約1年。次版で方針が変わる可能性を織り込む）</li>
+</ul>
+<hr />
+<h2 id="_2">参照</h2>
+<ul>
+<li><a href="https://www.fsa.go.jp/news/r7/sonota/20260303/aidp_version1.1.pdf">AIディスカッションペーパー（第1.1版）｜金融庁</a></li>
+<li><a href="https://gxo.co.jp/column/fsa-ai-discussion-paper-1-1-financial-genai-20260625">金融庁AIディスカッションペーパー(第1.1版)を読み解く｜GXO</a></li>
+<li><a href="https://www.pwc.com/jp/ja/knowledge/column/ai-governance/ai-discussion-paper.html">金融庁AIディスカッションペーパー1.1版の概要と内部監査への示唆｜PwC Japan</a></li>
+<li><a href="https://www.fisc.or.jp/topics/007222.php">「金融機関等コンピュータシステムの安全対策基準・解説書」（第14版）｜FISC</a></li>
+<li><a href="https://www.ricksoft.jp/lp/solution/201_0055.html">FISCガイドライン第14版の概要｜リックソフト</a></li>
+<li><a href="https://www.fisc.or.jp/document/public/file/ai_opinion_20240924.pdf">金融機関によるAIの業務への利活用に関する安全対策の観点からの考察｜FISC</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

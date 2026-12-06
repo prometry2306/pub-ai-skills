@@ -1,0 +1,11 @@
+{
+  "name": "support-desk-elicitation",
+  "prompt": "requirements-elicitation スキルの SKILL.md（skills/requirements-elicitation/SKILL.md）に従い、次の文字起こしから要望一覧を作り、{out} に書いてください。文字起こし：{inputs}。完成の前に、SKILL.md の check.py を実行し、指摘 0 件にしてください。書いてよいのは {out} だけです。",
+  "inputs": ["examples/support-desk/01_transcript.md"],
+  "out": "要望一覧.md",
+  "checks": ["python3 skills/requirements-elicitation/check.py {out} {inputs}"],
+  "count_regex": "^\\|\\s*R-\\d{3}\\s*\\|",
+  "allowed_tools": "Read,Write,Edit,Glob,Grep,Bash(python3 skills/requirements-elicitation/check.py *),Bash(skills/requirements-elicitation/check.py *)",
+  "max_budget_usd": 3,
+  "n": 3
+}

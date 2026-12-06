@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>I Tried Dozens of Claude Skills. These are the 5 Must-Haves!</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#_1">前提となる主張</a></li><li><a href="#51">紹介された5＋1スキル</a></li><li><a href="#_2">インストールコマンド（記事記載）</a></li><li><a href="#5">読者コメント（記事内・5件）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（○＝裏が取れた）</a></li><li><a href="#22">2.2 誤り・誇張・注意点（要修正）</a></li><li><a href="#23-2026-08-23-github-api">2.3 リポジトリの規模（2026-08-23 時点、GitHub API）</a></li></ul></li><li><a href="#3">3. 総合評価</a><ul><li><a href="#_3">採用するなら</a></li></ul></li><li><a href="#_4">参考リンク</a></li></ul></details>
+<main>
+<h1 id="i-tried-dozens-of-claude-skills-these-are-the-5-must-haves">I Tried Dozens of Claude Skills. These are the 5 Must-Haves!</h1>
+<ul>
+<li>出典: Medium / Infinity（@the_infinity）, 2026-08-07, 約6分</li>
+<li>URL: <a href="https://medium.com/@the_infinity/i-tried-dozens-of-claude-skills-these-are-the-5-must-haves-e5b60013ffe9">https://medium.com/@the_infinity/i-tried-dozens-of-claude-skills-these-are-the-5-must-haves-e5b60013ffe9</a></li>
+<li>原文ファイル: 削除済み（2026-10-17。要約は本ノートの1章）</li>
+<li>検証日: 2026-08-23（リポジトリの状態はこの時点のもの）</li>
+</ul>
+<hr />
+<h2 id="1">1. 要約</h2>
+<h3 id="_1">前提となる主張</h3>
+<p>著者は当初「Claude Code のスキルは単なる Markdown であり、プロンプトを工夫すれば同じ結果が得られる」と考えていたが、部分的に誤りだったと述べる。スキルの価値は以下にあるとする。</p>
+<ul>
+<li><strong>再利用可能な精製済み命令パッケージ</strong>である（他人がすでに文言を反復改善し、多数のコードベースで試し、エッジケースを潰している）</li>
+<li>npm パッケージを使わずに「自分で書けばいい」と言うのに似た非効率がプロンプト自作にはある</li>
+<li><strong>合成可能（composable）</strong>であり、状況が合えば Claude が使い、合わなければ出てこない</li>
+</ul>
+<h3 id="51">紹介された5＋1スキル</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>スキル</th>
+<th>提供元</th>
+<th>主張されている効能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>/grill-me</code></td>
+<td>mattpocock/skills</td>
+<td>実装前に計画・設計を執拗に問い詰める。前提・矛盾・見落としたエッジケースを洗い出し、各次元で具体性が出るまで質問し続ける</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>/frontend-design</code></td>
+<td>anthropics/claude-code</td>
+<td>AI生成UIの画一化（クリーム背景＋テラコッタ＋セリフ見出し）を回避。「対象自身の世界がデザインを駆動すべき」という原則で、題材の素材・道具・語彙からパレットや書体を導く</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>/teach</code></td>
+<td>mattpocock/skills</td>
+<td>プロジェクトディレクトリを永続的な学習ワークスペースとして扱う。レッスン（自己完結HTML）、参考資料、学習記録、ミッション文書を生成し、複数セッションにまたがる学習を追跡可能にする</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ADHD</td>
+<td>UditAkhourii/adhd</td>
+<td>同一の問いを複数の独立した思考スレッドに流し、互いに見えない状態で異なる角度から発想させ、別パスで良案を選別。単一パスでは出ない「変で創造的な角度」を拾う</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>/improve-codebase-architecture</code></td>
+<td>mattpocock/skills</td>
+<td>リファクタ候補を検出。「削除テスト」（そのモジュールを消したら複雑さが凝縮されるか、移動するだけか）と、コミットログ上の変更頻度の高い箇所の分析を用いる</td>
+</tr>
+<tr>
+<td>ボーナス</td>
+<td>caveman</td>
+<td>JuliusBrussee/caveman</td>
+<td>エージェントの出力を原始人口調にして冗長性を削る。「散文で出力トークン65%減、長時間のエージェント的コーディング実行で8.5%減」と記載</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_2">インストールコマンド（記事記載）</h3>
+<pre><code>npx skills@latest add mattpocock/skills --skill grill-me
+npx skills@latest add anthropics/claude-code --skill frontend-design
+npx skills@latest add mattpocock/skills --skill teach
+npx skills@latest add UditAkhourii/adhd
+npx skills@latest add mattpocock/skills --skill=improve-codebase-architecture
+npx skills@latest add JuliusBrussee/caveman --skill caveman
+</code></pre>
+<h3 id="5">読者コメント（記事内・5件）</h3>
+<ul>
+<li>スキルはチームの暗黙知を保存する手段としても有用。プログラムでは自動化しづらい反復作業がスキル＋エージェントで自動化できる（<code>goal</code> スキルの推薦あり）</li>
+<li>批判的コメント: 「npm パッケージの喩えが働きすぎている。パッケージにはバージョン、テスト、依存グラフ、明確な実行境界がある。Markdown のスキルは体裁の良い未検証の命令にすぎない。来歴（provenance）、評価（evals）、権限が入るまでは……」</li>
+</ul>
+<hr />
+<h2 id="2">2. 検証結果</h2>
+<p>実際に GitHub API / npm レジストリ / <code>npx skills@latest</code> CLI で確認した結果。</p>
+<h3 id="21">2.1 事実確認（○＝裏が取れた）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>検証項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>skills</code> npm パッケージの実在</td>
+<td>○</td>
+<td><code>registry.npmjs.org/skills</code> latest 1.5.23、<code>vercel-labs/skills</code>「The open agent skills ecosystem」。<code>add &lt;repo&gt; --skill &lt;name&gt;</code> 構文も CLI ヘルプで一致</td>
+</tr>
+<tr>
+<td>mattpocock/skills に <code>grill-me</code></td>
+<td>○</td>
+<td><code>skills/productivity/grill-me/SKILL.md</code> 実在</td>
+</tr>
+<tr>
+<td>mattpocock/skills に <code>teach</code></td>
+<td>○</td>
+<td><code>skills/productivity/teach/SKILL.md</code> 実在</td>
+</tr>
+<tr>
+<td>mattpocock/skills に <code>improve-codebase-architecture</code></td>
+<td>○</td>
+<td><code>skills/engineering/improve-codebase-architecture/SKILL.md</code> 実在</td>
+</tr>
+<tr>
+<td>anthropics/claude-code に <code>frontend-design</code></td>
+<td>○</td>
+<td><code>plugins/frontend-design/skills/frontend-design/SKILL.md</code>。CLI の <code>-l</code> でも解決される</td>
+</tr>
+<tr>
+<td>UditAkhourii/adhd</td>
+<td>○</td>
+<td>リポジトリ実在、スキル1件（<code>adhd</code>）。star 3,909</td>
+</tr>
+<tr>
+<td>JuliusBrussee/caveman</td>
+<td>○</td>
+<td>リポジトリ実在、<code>caveman</code> スキルを含む多数のスキル</td>
+</tr>
+<tr>
+<td>teach の中身（HTML レッスン、学習記録、MISSION.md）</td>
+<td>○</td>
+<td>SKILL.md に <code>./lessons/*.html</code>、<code>./learning-records/*.md</code>、<code>MISSION.md</code>、<code>./reference/*.html</code> の定義あり。記事の説明はほぼ逐語的に正確</td>
+</tr>
+<tr>
+<td>improve-codebase-architecture の「削除テスト」「コミットログ」</td>
+<td>○</td>
+<td>SKILL.md 内に deletion test の記述、および <code>git log --oneline</code> でホットスポットを特定する手順あり</td>
+</tr>
+<tr>
+<td>frontend-design の「AI 生成 UI の画一化」批判</td>
+<td>○</td>
+<td>SKILL.md に「warm cream background (near #F4F1EA) with a high-contrast serif display and a terracotta accent」を含む3つのデフォルト外観が明示され、それを避けるよう指示</td>
+</tr>
+<tr>
+<td>ADHD のベンチ「breadth 9 vs 6、novelty 8 vs 3」</td>
+<td>○（ただし注記あり）</td>
+<td>README に該当数値あり。ただしこれは<strong>1問だけの結果</strong>。6問平均は breadth 9.00 vs 4.83、novelty 7.83 vs 2.67</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点（要修正）</h3>
+<p><strong>① caveman の「65% / 8.5%」は現在のリポジトリと整合しない（最も重要）</strong></p>
+<ul>
+<li>README の表にある <strong>65%</strong> は「出力トークン平均 1214 → 294」という<strong>例示テーブルの平均</strong>であり、査読済みベンチマークではない。</li>
+<li>「長時間エージェント実行で <strong>8.5%</strong>」は現在のリポジトリ内に見当たらない。現在 README が前面に出す数字は別物で、<strong>ピン留めした Claude Code ベンチで入力トークン33.2%減</strong>（<code>docs/WRAP-BENCHMARK.md</code>、これはスキルではなくローカルプロキシ／Engine の効果）。</li>
+<li>決定的なのはリポジトリ自身の <code>docs/HONEST-NUMBERS.md</code>。そこには次の記載がある。</li>
+<li>出力削減率: <strong>「Not published」</strong>（ハーネスは存在するが査読済みの生結果は未コミット）</li>
+<li>スキルによる入力削減: <strong>0%</strong>（出力スタイルの指示にすぎないため）</li>
+<li>スキルが<strong>追加する</strong>入力コスト: <strong>毎ターン約1〜1.5kトークン</strong></li>
+<li>「簡潔なコーディングQ&amp;A では固定オーバーヘッドが出力削減を上回りうる（実測で純損失の報告あり）」「Copilot のようなリクエスト課金では削減不能」「あるCursorのA/Bではトークンが4.3M対1Mと逆方向に振れた」</li>
+<li>結論: 記事の caveman の数値は<strong>マーケティング寄りの古い数字</strong>であり、提供元自身が「ワークロードによっては純損失、A/Bで負けたら切れ」と明記している。鵜呑みにせず自分でA/Bすること。</li>
+</ul>
+<p><strong>② 「スキルは合成可能で、Claude が状況に応じて自動で使う」は紹介した3つには当てはまらない</strong></p>
+<ul>
+<li><code>grill-me</code>、<code>teach</code>、<code>improve-codebase-architecture</code> はいずれも frontmatter に <code>disable-model-invocation: true</code> を持つ。つまり<strong>モデルが自律的に発動することはなく、明示的な呼び出し専用</strong>。</li>
+<li>記事の一般論としての「composable」の説明と、実際に挙げた具体例の性質が食い違っている。自動発動を期待して入れると期待外れになる。</li>
+</ul>
+<p><strong>③ improve-codebase-architecture の動機付けが実際の思想とずれている</strong></p>
+<ul>
+<li>記事は「1000行超のファイルができてしまう」問題への対処として紹介している。</li>
+<li>実際のスキルは Ousterhout 的な「深いモジュール（deepening）」の語彙（module / interface / depth / seam / adapter / leverage / locality）に基づく。<strong>行数の多さ自体は問題視しない</strong>どころか、浅い分割を戒める方向であり、単純な「大きいファイルを割る」ツールではない。</li>
+<li>出力が<strong>HTMLレポート</strong>である点、および候補選択後に grilling ループに入る点も記事は触れていない。</li>
+</ul>
+<p><strong>④ ADHD のベンチマーク数値の扱い</strong></p>
+<ul>
+<li>記事は「独立した判定者（independent judge）」とだけ書くが、実体は<strong>リポジトリ自身が公開する LLM-as-judge の自己申告ベンチ</strong>。第三者の追試ではない。</li>
+<li>記事が引いた「9 vs 6 / 8 vs 3」は最も見栄えのする単一問題の値で、6問平均より高い側の切り取り（ただし平均でも ADHD 優位という主張は維持されている）。</li>
+<li>一方、リポジトリ側は第三者レビュー（testdouble/han による11ソース・8検証ラウンドのレビュー、issues #16–#18）や独立ブラインド採点（コスト約2.3倍の時間・1.9倍の出力）へのリンクも掲載しており、コスト面の代償は記事から抜け落ちている。</li>
+</ul>
+<p><strong>⑤ frontend-design は「スキル」だが配布形態はプラグイン</strong></p>
+<ul>
+<li>実体は <code>anthropics/claude-code</code> の <strong>plugin</strong>（<code>plugins/frontend-design/</code>、marketplace 名 <code>claude-code-plugins</code>）。</li>
+<li>記事の <code>npx skills@latest add</code> でもスキル単体として解決できることは確認済み（したがってコマンド自体は動く）が、Claude Code ユーザーは公式マーケットプレース経由のプラグイン導入のほうが更新追従の点で素直。</li>
+</ul>
+<p><strong>⑥ 記事全体に欠けている観点: セキュリティと来歴</strong></p>
+<ul>
+<li>記事は 5 件すべてを第三者リポジトリから <code>npx</code> で入れることを勧めるが、リスクへの言及がない。皮肉にも記事内のコメント欄がこの点を突いている（「Markdown のスキルは体裁の良い未検証の命令」）。</li>
+<li>外部の調査もこの懸念を裏付ける。SKILL.md は Claude のコンテキストに注入されてモデルの命令の一部になるため、Markdown インジェクション（OWASP AST04）の経路になる。監査では <strong>スキルの26.1%〜36.8%に何らかの脆弱性</strong>という報告があり、レジストリへの大量の悪性スキル投入事例も報告されている。<code>.claude/settings.json</code> に hook を注入して初期化時に任意シェルコマンドを走らせる CVE も出ている。</li>
+<li>実務上の対応: 導入前に SKILL.md を必ず読む、<code>--copy</code> でなく symlink の挙動を把握する、権限設定を絞る、CI/本番認証情報のある環境では未検証スキルを使わない。</li>
+</ul>
+<h3 id="23-2026-08-23-github-api">2.3 リポジトリの規模（2026-08-23 時点、GitHub API）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>リポジトリ</th>
+<th>star</th>
+<th>最終 push</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>mattpocock/skills</td>
+<td>232,931</td>
+<td>2026-08-21</td>
+</tr>
+<tr>
+<td>JuliusBrussee/caveman</td>
+<td>100,402</td>
+<td>2026-08-23</td>
+</tr>
+<tr>
+<td>UditAkhourii/adhd</td>
+<td>3,909</td>
+<td>2026-08-22</td>
+</tr>
+</tbody>
+</table></div>
+<p>いずれも活発に更新されている。</p>
+<hr />
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>スキルの実在性・インストールコマンドの正確性: ほぼ全て正しい。</strong> 6本すべてのコマンドが実際に解決する（<code>--skill</code> の指定名も一致）。この点では信頼できる記事。</li>
+<li><strong>各スキルの機能説明: おおむね正確。</strong> teach と frontend-design は特に忠実。improve-codebase-architecture のみ動機付けの解釈にずれがある。</li>
+<li><strong>数値の主張: 弱い。</strong> caveman の 65%/8.5% は提供元自身の「正直な数字」ページと矛盾し、ADHD の 9 vs 6 も自己申告ベンチの最良ケースの切り取り。両方ともコスト側（caveman は毎ターン1〜1.5k入力トークン、ADHD は約2.3倍の時間）に触れていない。</li>
+<li><strong>欠落: セキュリティ、コスト、自動発動の可否。</strong> 記事の主張「Claude が状況に応じて自動で使う」は、紹介された3スキルには成り立たない。</li>
+</ul>
+<h3 id="_3">採用するなら</h3>
+<ol>
+<li>まず <code>grill-me</code> と <code>frontend-design</code>（前者は明示呼び出しの計画レビュー、後者は Anthropic 公式で来歴が明確）</li>
+<li><code>improve-codebase-architecture</code> は「大きいファイルを割る」ではなく「モジュールを深くする」ツールとして期待値を設定した上で</li>
+<li><code>caveman</code> は導入するなら必ず自分のワークロードで provider 課金ベースの A/B を取る。簡潔なQ&amp;A中心なら純損失の可能性が高い</li>
+<li><code>adhd</code> は発散的設計・命名・API 設計に限定し、既知原因のバグ修正には使わない（スキル自身が pre-flight gate でそう指示している）</li>
+</ol>
+<hr />
+<h2 id="_4">参考リンク</h2>
+<ul>
+<li><a href="https://medium.com/@the_infinity/i-tried-dozens-of-claude-skills-these-are-the-5-must-haves-e5b60013ffe9">記事本体</a></li>
+<li><a href="https://github.com/vercel-labs/skills">vercel-labs/skills（<code>npx skills</code> CLI）</a></li>
+<li><a href="https://github.com/mattpocock/skills">mattpocock/skills</a></li>
+<li><a href="https://github.com/anthropics/claude-code/tree/main/plugins/frontend-design">anthropics/claude-code plugins/frontend-design</a></li>
+<li><a href="https://github.com/UditAkhourii/adhd">UditAkhourii/adhd</a> / <a href="https://github.com/UditAkhourii/adhd/blob/main/documentation/evals.md">evals</a></li>
+<li><a href="https://github.com/JuliusBrussee/caveman">JuliusBrussee/caveman</a> / <a href="https://github.com/JuliusBrussee/caveman/blob/main/docs/HONEST-NUMBERS.md">HONEST-NUMBERS.md</a></li>
+<li><a href="https://cloudsecurityalliance.org/blog/2026/06/25/5-claude-agent-skills-risks-every-ciso-should-know">Claude Agent Skills Risks for CISOs（CSA）</a></li>
+<li><a href="https://arxiv.org/pdf/2604.02837">Towards Secure Agent Skills: Architecture, Threat Taxonomy, and Security Analysis（arXiv）</a></li>
+<li><a href="https://developers.redhat.com/articles/2026/08/18/securing-claude-code-plug-ins-best-practices-repository-security">Securing Claude Code plug-ins（Red Hat Developer）</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

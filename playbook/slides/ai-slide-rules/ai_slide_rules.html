@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI にスライドを作らせるときの決まり（整理と精査）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="index.html">← 一覧へ</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 取得した内容</a><ul><li><a href="#15">決まり（全 15 項目）</a></li></ul></li><li><a href="#2">2. 精査</a><ul><li><a href="#_1">精査の結論</a></li></ul></li><li><a href="#3">3. このリポジトリの資料づくりへの当てはめ</a></li><li><a href="#4">4. 次の候補</a></li></ul></details>
+<main>
+<h1 id="ai">AI にスライドを作らせるときの決まり（整理と精査）</h1>
+<ul>
+<li>更新日：2026-12-05</li>
+</ul>
+<h2 id="1">1. 取得した内容</h2>
+<p>出典：X の投稿（投稿者と URL は記録しておらず、確認できていない）。決まりは、短い項目として、自分の言葉で書き直して並べている。</p>
+<p>投稿者の前提：画像 1 枚のスライドにせず、<strong>PowerPoint の図形と文字で組む</strong>（後から普通に直せる）。画像生成は、図解の絵だけに使う。</p>
+<h3 id="15">決まり（全 15 項目）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>決まり</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>画像 1 枚にしない。PowerPoint の図形と文字で組み、画像生成は図解の絵だけに使う</td>
+</tr>
+<tr>
+<td>2</td>
+<td>先に見出しだけの構成を作ってから、中身を作る</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1 枚ごとに、言いたいことを 1 文で書き、合う形（業務フロー図・工程表・滝グラフ・表など）を選ぶ</td>
+</tr>
+<tr>
+<td>4</td>
+<td>同じ形を、全体の 2 割を超えて使わない</td>
+</tr>
+<tr>
+<td>5</td>
+<td>文字は 1 枚 220 字まで、表のページは 400 字まで</td>
+</tr>
+<tr>
+<td>6</td>
+<td>表紙と区切りのページ以外は、図・写真・ロゴ・グラフのどれかを 1 つ入れる</td>
+</tr>
+<tr>
+<td>7</td>
+<td>文字と表だけのページは、3 枚続けない</td>
+</tr>
+<tr>
+<td>8</td>
+<td>番号を 01・02 のように、0 で埋めない</td>
+</tr>
+<tr>
+<td>9</td>
+<td>左の縦線や仕切り線を引かない</td>
+</tr>
+<tr>
+<td>10</td>
+<td>見出しのすぐ下に、見出しの言い換えを 1 行書かない</td>
+</tr>
+<tr>
+<td>11</td>
+<td>強調のためのカギカッコを付けない</td>
+</tr>
+<tr>
+<td>12</td>
+<td>大きい数字のカードを、横に並べるだけのページは作らない</td>
+</tr>
+<tr>
+<td>13</td>
+<td>画面は本物のスクショ、ツールは本物のロゴを使う。箱と線で画面の絵を描かない（素材は、事前にスキルのフォルダにまとめ、毎回入れない）</td>
+</tr>
+<tr>
+<td>14</td>
+<td>作り終えたら、はみ出しと文字数を確かめて、指摘が 0 件になるまで直す</td>
+</tr>
+<tr>
+<td>15</td>
+<td>直しを言われたら、同じ直しが要らなくなるように、この一覧に 1 行足す</td>
+</tr>
+</tbody>
+</table></div>
+<p>投稿本文の短い版（8 項目）は、上の 5、6、7、8、9、10、12、13、14 と同じ内容。</p>
+<h2 id="2">2. 精査</h2>
+<p>「測れるか」「根拠があるか」「このリポジトリの資料づくりに合うか」で見た。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>種類</th>
+<th>判断</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>前提</td>
+<td>条件つき</td>
+<td>PowerPoint 前提。このリポジトリのスライドは HTML なので、「図形と文字で組む（画像 1 枚にしない）」の部分だけが当てはまる</td>
+</tr>
+<tr>
+<td>2</td>
+<td>工程</td>
+<td>採用</td>
+<td>先に見出しだけを並べ、縦に読んで通るかを確かめる方法。直前にメモした「見出しは、縦に読め」と同じ考え方で、両者が補強し合う</td>
+</tr>
+<tr>
+<td>3</td>
+<td>工程</td>
+<td>採用</td>
+<td>1 枚 1 メッセージ。形の選択肢は、「構造は 6 つから選べ」と重なる</td>
+</tr>
+<tr>
+<td>4</td>
+<td>測れる</td>
+<td>採用（目安）</td>
+<td>全体の 2 割は、投稿者の経験値で、根拠は示されていない。数え方は明確なので、運用で調整できる</td>
+</tr>
+<tr>
+<td>5</td>
+<td>測れる</td>
+<td>採用（要調整）</td>
+<td>220 字、400 字は経験値。日本語のスライドとして妥当な範囲だが、根拠はない。このリポジトリの既存スライドで、数えて確かめる価値がある</td>
+</tr>
+<tr>
+<td>6</td>
+<td>測れる</td>
+<td>採用</td>
+<td>「図がないページ」を機械的に数えられる</td>
+</tr>
+<tr>
+<td>7</td>
+<td>測れる</td>
+<td>採用</td>
+<td>連続数で判定できる</td>
+</tr>
+<tr>
+<td>8</td>
+<td>好み＋事故防止</td>
+<td>条件つき</td>
+<td>目次の「01・02」を直した経緯は、投稿の返信に書かれている。AI が付けがちな癖を消す意図。好みの面が強い</td>
+</tr>
+<tr>
+<td>9</td>
+<td>好み</td>
+<td>保留</td>
+<td>「AI っぽい見た目」を避ける狙い。根拠はなく、デザインの方針による</td>
+</tr>
+<tr>
+<td>10</td>
+<td>好み</td>
+<td>保留</td>
+<td>同上。冗長さを避ける意味では、採用してよい</td>
+</tr>
+<tr>
+<td>11</td>
+<td>好み</td>
+<td>保留</td>
+<td>文体の好み。日本語の公式資料では、カギカッコ強調を許す例も多い</td>
+</tr>
+<tr>
+<td>12</td>
+<td>好み＋構造</td>
+<td>採用</td>
+<td>数字カードだけのページは、情報が薄くなりやすい。ただし、ダッシュボード用途では例外がある</td>
+</tr>
+<tr>
+<td>13</td>
+<td>事実</td>
+<td>採用</td>
+<td>本物のスクショとロゴを使う、絵を描かない。素材を先に一か所にまとめる手順も有効</td>
+</tr>
+<tr>
+<td>14</td>
+<td>測れる</td>
+<td><strong>最優先で採用</strong></td>
+<td>はみ出しと文字数を機械的に数え、0 件になるまで直す。今回のスライド作りで行った、Playwright によるはみ出し確認と同じ考え方</td>
+</tr>
+<tr>
+<td>15</td>
+<td>運用</td>
+<td>採用</td>
+<td>直しを言われるたびに、規則を 1 行足す。決まりを育てる運用で、知見が溜まる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_1">精査の結論</h3>
+<ul>
+<li><strong>確かな部分</strong>：#13（素材を先に整える）、#14（機械で確かめて 0 件まで直す）、#15（直しを規則に戻す）。再現できる運用で、効果が見込める</li>
+<li><strong>経験値の部分</strong>：#4（2 割）、#5（220 字、400 字）。数値は、投稿者の運用での値。そのまま使わず、自分の資料で測って決める</li>
+<li><strong>好みの部分</strong>：#9、#10、#11。デザインの方針として選ぶ。取り入れるなら、理由を一言添えて、「好み」として扱う</li>
+<li><strong>注意</strong>：投稿者は、自社のスキルを紹介し、別の投稿で無償公開のスキルへ誘導している。決まりの内容は、スキル全体の一部（「他でも使える決まりだけ」）にすぎない</li>
+</ul>
+<h2 id="3">3. このリポジトリの資料づくりへの当てはめ</h2>
+<p>投稿の決まりのうち、HTML のスライドにも使えるもの。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>決まり</th>
+<th>HTML スライドでの扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>先に見出しだけの構成を作る（#2）</td>
+<td>スライド作成の前に、見出し 1 行の一覧を作らせて、縦に読んで確認する</td>
+</tr>
+<tr>
+<td>1 枚 1 メッセージ（#3）</td>
+<td>各スライドの題を、結論の 1 文にする</td>
+</tr>
+<tr>
+<td>文字数の上限（#5）</td>
+<td>1 枚の本文の文字数を、生成のたびに数える。上限は、既存のスライドを数えて決める</td>
+</tr>
+<tr>
+<td>図・グラフを入れる（#6、#7）</td>
+<td>表と文字だけのスライドが 3 枚続かないかを、機械的に確認する</td>
+</tr>
+<tr>
+<td>はみ出しの確認（#14）</td>
+<td>既に実施している（Playwright で、要素のはみ出しを検出）。文字数も一緒に出す</td>
+</tr>
+<tr>
+<td>直しの規則化（#15）</td>
+<td>直しを言われたら、スライド用の指示に 1 行足す</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4">4. 次の候補</h2>
+<ul>
+<li>手元のスライド（3 本）で、1 枚あたりの文字数と、「図がないページ」の数を測り、#5 と #6 の数値を決める</li>
+<li>上の「当てはめ」を、スライドを作らせる指示用の md にまとめる</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>リファクタリング基礎知識のアセスメント</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#0">0. 設計方針：測るのは「手順」ではなく「判断」</a></li><li><a href="#1-6">1. 評価軸（6軸）</a></li><li><a href="#2-l0l4">2. 尺度（全軸共通、L0〜L4）</a></li><li><a href="#3-2r1-r6">3. 2象限による診断（R1 × R6）</a></li><li><a href="#4-4">4. 手法（4種）</a><ul><li><a href="#1r1r2r3">手法1｜スメル検出課題（R1・R2・R3）</a></li><li><a href="#2air6r5">手法2｜AI出力レビュー課題（本命・差別化／R6・R5）</a></li><li><a href="#3">手法3｜リポジトリ履歴・静的解析（定着度／読み取り専用）</a></li><li><a href="#4r5">手法4｜ヒアリング（R5）</a></li></ul></li><li><a href="#5">5. ステップ（実行順）</a></li><li><a href="#6">6. 判定閾値（仮）</a><ul><li><a href="#r1">R1 検出・言語化</a></li><li><a href="#r6-ai">R6 AIへの指示変換</a></li><li><a href="#r5">R5 停止判断</a></li><li><a href="#3_1">定着度の客観指標（手法3）</a></li><li><a href="#_2">総合判定</a></li></ul></li><li><a href="#7">7. 注意点</a></li><li><a href="#8">8. 未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="_1">リファクタリング基礎知識のアセスメント</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="02_support-plan.html">02_support-plan.md</a> フェーズ1（診断）。<a href="03_adoption-blockers.html">03_adoption-blockers.md</a> の <strong>E1「AI出力をレビューできる技術力が不足」</strong> を測定可能にしたもの</li>
+<li>系列：<a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a>（成果物）／<a href="06_pillar2-requirements.html">06_pillar2-requirements.md</a>（要件整理の行為）に続く、<strong>コードに対する判断力</strong>の診断</li>
+<li>状態：<strong>ドラフト（未検証）</strong></li>
+</ul>
+<hr />
+<h2 id="0">0. 設計方針：測るのは「手順」ではなく「判断」</h2>
+<p>AI駆動開発では、リファクタリングの<strong>実行</strong>はAIが担う。関数抽出も改名も、指示すれば正確に行う。人間側に残るのは以下の3つであり、アセスメントもここに集中させる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>人間に残る役割</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>どこが悪いかの検出と言語化</strong></td>
+<td>AIは自分が書いたコードの設計上の問題を自発的に指摘しない</td>
+</tr>
+<tr>
+<td><strong>どこまでやるかの判断</strong></td>
+<td>AIは指示すれば際限なく改善案を出す。止めるのは人間</td>
+</tr>
+<tr>
+<td><strong>AIが実行できる指示への変換</strong></td>
+<td>「もっときれいに」では動かない</td>
+</tr>
+</tbody>
+</table></div>
+<p>したがって <strong>SOLID等の原則を暗記しているかは測らない。</strong> 用語を言える人と、実コードで判断できる人は一致しない。</p>
+<p><strong>測定は必ず実コードで行う。</strong> 知識確認テストは、この領域では実力とほぼ相関しない。</p>
+<hr />
+<h2 id="1-6">1. 評価軸（6軸）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>軸</th>
+<th>測るもの</th>
+<th>AI駆動開発での意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R1 検出・言語化</strong></td>
+<td>コードの問題を、名前を付けて具体的に指摘できるか</td>
+<td>指摘できない問題は、AIにも直させられない</td>
+</tr>
+<tr>
+<td><strong>R2 命名</strong></td>
+<td>名前で意図を表現できるか。既存の悪い名前を改善できるか</td>
+<td>AI出力レビューで最も頻出する指摘領域</td>
+</tr>
+<tr>
+<td><strong>R3 責務分割・境界設計</strong></td>
+<td>どこで切るか。凝集度・結合度の判断</td>
+<td>AIは「切れ」と言えば切る。<strong>どこで切るかは人が決める</strong></td>
+</tr>
+<tr>
+<td><strong>R4 安全な変更手順</strong></td>
+<td>テストがない状態から、どう安全に変更を始めるか</td>
+<td>AIに大規模変更をさせる際の唯一の安全装置</td>
+</tr>
+<tr>
+<td><strong>R5 停止判断・優先順位</strong></td>
+<td><strong>やらない</strong>判断ができるか。どこで止めるか</td>
+<td>AI駆動開発で最も欠けやすい。際限のない改修の歯止め</td>
+</tr>
+<tr>
+<td><strong>R6 AIへの指示変換・却下</strong></td>
+<td>検出した問題を実行可能な指示に変換できるか。AIの提案を根拠をもって却下できるか</td>
+<td><strong>本アセスメント固有の軸</strong>。従来のリファクタリング能力には含まれない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>R5とR6が本アセスメントの主眼。</strong> R1〜R4は従来からある能力だが、R5（止める判断）とR6（指示への変換）は、AI駆動開発で新たに必要になった能力であり、既存の技術者研修ではまず扱われていない。</p>
+<hr />
+<h2 id="2-l0l4">2. 尺度（全軸共通、L0〜L4）</h2>
+<p><a href="06_pillar2-requirements.html">06_pillar2-requirements.md</a> の習熟度Pと同じ形にそろえる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>状態</th>
+<th>見分け方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0</strong></td>
+<td>問題を認識できない</td>
+<td>「読みにくい」以上のことが言えない</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>問題は指摘できるが、改善形を示せない</td>
+<td>「ここが良くない」で止まる</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>定型的な問題を検出し、既知の手順を当てられる</td>
+<td>パターンに当てはまる場合は対応できる</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>文脈に応じて、やる／やらないを判断し、改善形を提示できる</td>
+<td>判断の理由を説明できる</td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>判断基準を言語化し、他者およびAIに委譲できる</td>
+<td><strong>スキル化できる。フェーズ3の実行者になれる</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>L4人材の有無は別枠で確認する。</strong> フェーズ3（暗黙知のスキル化）とフェーズ4（内製化）の成立条件。</p>
+<hr />
+<h2 id="3-2r1-r6">3. 2象限による診断（R1 × R6）</h2>
+<p>6軸のうち、打ち手の分岐を決めるのは <strong>R1（検出力）と R6（指示力）</strong> の組み合わせ。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>R6 指示力 低</strong></th>
+<th><strong>R6 指示力 高</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>R1 検出力 高</strong></td>
+<td><strong>① ベテラン型</strong><br>問題は見えているが、AIに伝える言葉になっていない。「自分でやった方が早い」に着地しがち<br>→ <strong>指示文の型化</strong>で短期に伸びる。<strong>最も投資対効果が高い</strong></td>
+<td><strong>④ 適用可能</strong><br>AI駆動開発の前提が整っている</td>
+</tr>
+<tr>
+<td><strong>R1 検出力 低</strong></td>
+<td><strong>② 未着手型</strong><br>→ 基礎から。R1・R2に絞る</td>
+<td><strong>③ AI追従型</strong><br>指示は流暢に書けるが、そもそも直すべき箇所を誤っている。AI出力を無批判に受け入れる<br>→ <strong>最も危険</strong>。速く大量に壊す</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>③AI追従型に注意。</strong> AIツールの操作に習熟した若手層に現れやすく、アウトプット量が多いため<strong>表面的には最も生産的に見える</strong>。R1を実コードで測らない限り検出できない。</p>
+<hr />
+<h2 id="4-4">4. 手法（4種）</h2>
+<h3 id="1r1r2r3">手法1｜スメル検出課題（R1・R2・R3）</h3>
+<ul>
+<li><strong>形式：</strong> 個人、15〜20分、150〜250行程度のコード1本</li>
+<li><strong>教材：</strong> <strong>クライアントの実コードから作るのが望ましい</strong>（当事者性が出て、結果の説得力が全く違う）。ただし <a href="09_pillar5-privacy-constraints.html">09_pillar5-privacy-constraints.md</a> H1-4 のとおり、スキーマやカラム名自体が機微な場合は標準課題に切り替える</li>
+<li><strong>仕込み：</strong> 事前に問題を埋め込み、<strong>仕込みリスト</strong>を作っておく。<strong>重大な問題と些末な問題を意図的に混ぜる</strong></li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>埋め込む問題の例</th>
+<th>重大度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>責務の混在（1関数が入力検証・業務判断・永続化を兼ねる）</td>
+<td>重大</td>
+</tr>
+<tr>
+<td>意図を表さない名前（<code>data</code>, <code>flag</code>, <code>tmp</code>, <code>check2</code>）</td>
+<td>重大</td>
+</tr>
+<tr>
+<td>条件分岐の深いネストと、暗黙の前提</td>
+<td>重大</td>
+</tr>
+<tr>
+<td>重複コード（微妙に振る舞いが違う）</td>
+<td>重大</td>
+</tr>
+<tr>
+<td>未使用変数、インデントのずれ、コメントの誤字</td>
+<td>些末</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>指標は検出数ではない。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>観察点</th>
+<th>何が分かるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>重大な問題の検出率</td>
+<td>R1の実力</td>
+</tr>
+<tr>
+<td><strong>些末な問題ばかり指摘していないか</strong></td>
+<td>些末に偏る＝L1以下。<strong>最も判別力の高い観察点</strong></td>
+</tr>
+<tr>
+<td>指摘に優先順位を付けたか</td>
+<td>R5の予兆</td>
+</tr>
+<tr>
+<td>「なぜ問題か」を説明できたか</td>
+<td>L1とL2以上の分かれ目</td>
+</tr>
+<tr>
+<td>改善後の形を具体的に示せたか</td>
+<td>L2とL3の分かれ目</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="2air6r5">手法2｜AI出力レビュー課題（<strong>本命・差別化</strong>／R6・R5）</h3>
+<p><strong>動作はするが設計が悪いコード</strong>をAIに生成させ、それを渡す。</p>
+<ol>
+<li><strong>受け入れるか、差し戻すか</strong>を判断させる（判断そのものを問う）</li>
+<li>差し戻す場合、<strong>AIへの指示文をそのまま書かせる</strong></li>
+<li>併せて、AIが出した「もっともらしいが不要な改善提案」を1つ混ぜ、<strong>却下できるか</strong>を見る</li>
+</ol>
+<p><strong>指示文の評価（R6）</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>指示文の例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0〜L1</td>
+<td>「もっときれいにして」「読みやすくして」</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>「この関数が長いので分割して」</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>「この関数は入力検証と保存処理の2つの責務を持っているため、保存処理を<code>OrderRepository</code>に抽出してください。検証は呼び出し元に残します」</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>上記に加え、<strong>その判断基準を一般化して記述できる</strong>（＝スキルファイルにできる）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>不要提案の却下（R5）：</strong> 却下できず全部受け入れる場合、R5はL1以下。AI駆動開発では改修が際限なく膨張する。</p>
+<h3 id="3">手法3｜リポジトリ履歴・静的解析（定着度／読み取り専用）</h3>
+<p>主観の入らない客観指標を機械的に取得する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>取得項目</th>
+<th>分かること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>リファクタリング単独コミットの比率（機能追加と混在していないか）</td>
+<td>意図的な改善が行われているか</td>
+</tr>
+<tr>
+<td>1コミットあたり変更行数の分布</td>
+<td>小さいステップで進める習慣（R4）</td>
+</tr>
+<tr>
+<td>テスト追加とリファクタリングの同時性</td>
+<td>安全網を張ってから触っているか（R4）</td>
+</tr>
+<tr>
+<td>関数長・循環的複雑度の分布と<strong>時系列推移</strong></td>
+<td><strong>悪化しているか、横ばいか、改善しているか</strong></td>
+</tr>
+<tr>
+<td>変更頻度の高いファイル（ホットスポット）の複雑度</td>
+<td>痛い箇所が放置されているか</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>時系列推移が最重要。</strong> ある時点の絶対値はプロダクトの年齢に依存するため比較できないが、<strong>推移は組織の習慣を直接反映する</strong>。</p>
+<h3 id="4r5">手法4｜ヒアリング（R5）</h3>
+<p>レビュアー・リーダーに、<strong>「直近で、リファクタリングをやらないと決めた判断」を具体的に1件</strong>挙げてもらう。</p>
+<ul>
+<li>挙げられない → やらない判断が存在しない。R5がL1以下</li>
+<li>「時間がなかったから」 → 判断ではなく諦め。R5はL2止まり</li>
+<li>リスク・影響範囲・残存期間などを根拠に説明できる → R5はL3</li>
+</ul>
+<p><strong>併せて確認：</strong> テストがない箇所を変更するときの手順（R4）。「慎重にやる」しか出てこなければL1。</p>
+<hr />
+<h2 id="5">5. ステップ（実行順）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ステップ</th>
+<th>期間目安</th>
+<th>成果物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>スコープ合意・リポジトリアクセス取得</td>
+<td>0.5日</td>
+<td>合意メモ</td>
+</tr>
+<tr>
+<td>1</td>
+<td>リポジトリ履歴・静的解析（手法3）</td>
+<td>1〜1.5日</td>
+<td>客観指標、複雑度の推移グラフ</td>
+</tr>
+<tr>
+<td>2</td>
+<td>課題コードの準備（実コードの匿名化 or 標準課題）</td>
+<td>0.5日</td>
+<td>課題＋仕込みリスト</td>
+</tr>
+<tr>
+<td>3</td>
+<td>スメル検出課題（手法1）</td>
+<td>0.5日</td>
+<td>検出率、指摘の粒度記録</td>
+</tr>
+<tr>
+<td>4</td>
+<td>AI出力レビュー課題（手法2）</td>
+<td>0.5日</td>
+<td>指示文サンプル、却下の可否</td>
+</tr>
+<tr>
+<td>5</td>
+<td>ヒアリング（手法4）</td>
+<td>0.5日</td>
+<td>判断根拠の記録</td>
+</tr>
+<tr>
+<td>6</td>
+<td>判定・2象限配置・レポート</td>
+<td>1日</td>
+<td>判定表</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>順序の理由：</strong> 手法3を先に回すと、そのリポジトリで実際に問題になっている箇所が分かるため、手法1の課題コードを<strong>当事者性の高いもの</strong>に作り込める。また複雑度の推移という客観データを先に握っておくと、実技結果が低く出た場合の合意形成が容易になる。</p>
+<hr />
+<h2 id="6">6. 判定閾値（<strong>仮</strong>）</h2>
+<p><strong>すべて仮置き。</strong> 実案件2〜3件で校正するまで対外的な断定に使わない。</p>
+<h3 id="r1">R1 検出・言語化</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>重大問題の検出率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>20%未満</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>20〜49%</td>
+<td>「なぜ問題か」を説明できない</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>50〜69%</td>
+<td>説明できるが、改善形を示せない</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>70%以上</td>
+<td>改善形を提示でき、優先順位を付けている</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>85%以上</td>
+<td>検出の判断基準を一般化して記述できる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>足切り：</strong> 検出率が高くても、<strong>指摘の半数以上が些末な問題</strong>である場合はL2を上限とする。</p>
+<h3 id="r6-ai">R6 AIへの指示変換</h3>
+<p>指標：書かせた指示文3本のうち、<strong>AIがそのまま実行できる</strong>ものの割合（第三者2名で判定）</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>実行可能な指示文の割合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>0%（「きれいにして」のみ）</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>33%未満</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>33〜66%（対象は特定できるが、改善後の形が不明確）</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>67%以上（対象・変更内容・変更しない範囲が明示されている）</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>100%＋判断基準を一般化して記述できる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="r5">R5 停止判断</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>判定基準</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>「やらない判断」の概念がない</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>やらないことはあるが、理由は「時間がない」</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>リスクを理由に挙げられるが、基準が個人ごとにばらつく</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>影響範囲・残存期間・変更頻度などを根拠に説明できる</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>判断基準がチーム内で共有・文書化されている</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>R5は両側で失敗する軸。</strong> 低すぎれば改修が際限なく膨張し、高すぎる（＝常にやらない）と負債が単調に積み上がる。手法3の複雑度推移と突き合わせて判定する。</p>
+<h3 id="3_1">定着度の客観指標（手法3）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>良好</th>
+<th>要改善</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>循環的複雑度の中央値の推移（過去12か月）</td>
+<td>横ばい〜改善</td>
+<td>悪化</td>
+</tr>
+<tr>
+<td>リファクタリング単独コミット比率</td>
+<td>5%以上</td>
+<td>1%未満</td>
+</tr>
+<tr>
+<td>ホットスポット上位10ファイルの複雑度推移</td>
+<td>改善傾向あり</td>
+<td>悪化かつ放置</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_2">総合判定</h3>
+<ul>
+<li><strong>6軸の最小値</strong>で束ねる（本系列の他文書と同方針）</li>
+<li><strong>出口基準の目安：R1・R6が L3、R5が L2以上、残る軸は L2以上</strong></li>
+<li>R2〜R4を全員L3に引き上げることは目標にしない。AIが実行を担うため費用対効果が合わない</li>
+</ul>
+<hr />
+<h2 id="7">7. 注意点</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>注意点</th>
+<th>対応</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>技術力の個人評価と受け取られる</td>
+<td>人事評価に使わないことを明言し、<strong>個人名を伏せて集計</strong>する。前2文書と同じ扱い</td>
+</tr>
+<tr>
+<td>「スメル」等の用語を押し付けると反発される</td>
+<td>用語ではなく実コードで会話する。用語の知識は測定対象外であると明示する</td>
+</tr>
+<tr>
+<td>①ベテラン型に低評価を出すと関係が壊れる</td>
+<td>R1が高いことを先に伝えた上で、R6のギャップを「AI時代に新しく必要になった能力」として提示する。能力の否定ではなく<strong>追加</strong>の枠組みで話す</td>
+</tr>
+<tr>
+<td>課題コードが実プロダクトと乖離していると納得感がない</td>
+<td>可能な限りクライアントの実コードを匿名化して使う</td>
+</tr>
+<tr>
+<td>静的解析の絶対値で優劣を語る</td>
+<td>絶対値はプロダクトの年齢・言語に依存する。<strong>推移</strong>のみを根拠にする</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="8">8. 未確定・要検討</h2>
+<ul>
+<li>スメル検出課題の<strong>言語別バリエーション</strong>（Java / TypeScript / PHP / COBOL等、クライアントの主要言語ごとに用意する必要がある）</li>
+<li>仕込みリストの標準化（重大5件＋些末5件の構成で妥当か、実施して検証する）</li>
+<li>手法2で使う「動作はするが設計が悪いコード」の生成手順の型化（毎回同じ品質のものを作れるか）</li>
+<li>本アセスメントを <a href="06_pillar2-requirements.html">06_pillar2-requirements.md</a> と同日に実施できるか（実技課題が2本になり、参加者の負荷が高い）</li>
+<li>R6の指示文評価を、第三者判定ではなく<strong>実際にAIに実行させて結果を見る</strong>方式にできないか（客観性は上がるが、実施環境の準備が要る）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

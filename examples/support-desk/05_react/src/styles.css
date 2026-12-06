@@ -1,0 +1,21 @@
+/* 架空の例：あおば雑貨店 返品・交換の受付画面。04_mock/css/mock.css を、React 版の部品に合わせて写した */
+:root{--fs:16px;--bg:#f6f7f9;--fg:#1f2430;--accent:#2f6f4f;--line:#d5d9e0}
+body{margin:0;font-family:system-ui,"Hiragino Sans",sans-serif;font-size:var(--fs);background:var(--bg);color:var(--fg)}
+header{background:var(--accent);color:#fff;padding:10px 20px}
+main{max-width:760px;margin:20px auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+ol.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+ol.steps li{flex:1;padding:6px;text-align:center;border:1px solid var(--line);border-radius:6px;font-size:.85em}
+ol.steps li.on{background:var(--accent);color:#fff}
+label{display:block;margin:8px 0}
+label.radio{display:inline-block;margin-right:16px}
+input[type=text],textarea{font-size:inherit;padding:6px;width:100%;box-sizing:border-box}
+fieldset{border:1px solid var(--line);border-radius:6px;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid var(--line);padding:6px;text-align:left}
+.btns{display:flex;justify-content:space-between;margin-top:20px}
+button{font-size:inherit;padding:8px 16px;border:1px solid var(--accent);background:#fff;color:var(--accent);border-radius:6px;cursor:pointer}
+button.primary{background:var(--accent);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+.notice{background:#fff7e0;border:1px solid #e6c45c;padding:8px;border-radius:6px;margin:8px 0}
+.guide{background:#eef5f0;border:1px solid #b9d4c3;padding:8px;border-radius:6px;margin:8px 0}
+.mask{font-family:monospace}
+.tag{font-size:.75em;color:#666}

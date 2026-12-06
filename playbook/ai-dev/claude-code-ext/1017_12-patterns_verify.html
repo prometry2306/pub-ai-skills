@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Best Practices: 12 Patterns Agentic Engineers Use</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#_1">前提となる主張</a></li><li><a href="#12">12パターンの要約</a></li><li><a href="#_2">引用元として挙がるもの</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21-">2.1 事実確認（○＝裏が取れた / △＝一部のみ / ×＝合わない / －＝取れなかった）</a></li><li><a href="#22">2.2 誤り・誇張・注意点（要修正）</a></li><li><a href="#23-2026-10-17-github-api">2.3 リポジトリの規模（2026-10-17 時点、GitHub API）</a></li></ul></li><li><a href="#3">3. 総合評価</a><ul><li><a href="#_3">採用するなら</a></li><li><a href="#_4">セキュリティ上の注意</a></li></ul></li><li><a href="#_5">参考リンク</a></li></ul></details>
+<main>
+<h1 id="claude-code-best-practices-12-patterns-agentic-engineers-use">Claude Code Best Practices: 12 Patterns Agentic Engineers Use</h1>
+<ul>
+<li>出典: Level Up Coding（Medium）/ huizhou92, 2026-04-15, 約9分</li>
+<li>URL: 記事の元URLは変換ファイルに記録がないため不明（取れなかった）</li>
+<li>原文ファイル: 削除済み（2026-10-17。要約は本ノートの1章）</li>
+<li>検証日: 2026-10-17（リポジトリ・公式ドキュメントの状態はこの時点のもの）</li>
+</ul>
+<hr />
+<h2 id="1">1. 要約</h2>
+<h3 id="_1">前提となる主張</h3>
+<p>著者は「Claude が誤ったブランチを消した」経験から、自分の使い方（毎回プロンプトで規則を述べ直し、権限を1件ずつ承認する）が問題だったと気づいたと述べる。その言語化を与えたのが <code>shanraisshan/claude-code-best-practice</code> で、記事はこれを次のように紹介する。</p>
+<ul>
+<li>2026年3月に GitHub Trending の Day #1 になった</li>
+<li>副題は "from vibe coding to agentic engineering"</li>
+<li>11カテゴリ・69のTipsをまとめ、Claude Code を作った Boris Cherny の意見を含む</li>
+<li>著者はそこから「実際に自分の働き方を変えた12パターン」を抽出した</li>
+</ul>
+<p>結論は「規則はプロンプトでなく設定ファイルに置く。道具は同じで使い方が違うだけ」。</p>
+<h3 id="12">12パターンの要約</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>見出し</th>
+<th>主張・推奨手順</th>
+<th>コマンド・数値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>CLAUDE.md が逆効果になる</td>
+<td>500行のCLAUDE.mdは後半が無視される。「60行が最適、200行が上限」。<code>&lt;important if=...&gt;</code> で該当時だけ規則を見せる。サブディレクトリごとにCLAUDE.mdを置く</td>
+<td><code>&lt;important if="language=go"&gt;</code>、ルート約30行</td>
+</tr>
+<tr>
+<td>2</td>
+<td>チャット窓として扱わない</td>
+<td><code>.claude/</code> の <code>commands/</code> <code>agents/</code> <code>skills/</code> に設定を寄せる。読み取り専用のreviewerエージェントを作れば「変更しないで」と毎回書かなくてよい</td>
+<td><code>.claude/agents/reviewer.md</code>（Readのみ）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>コンテキストは資源</td>
+<td>スキルは既定でメインのコンテキストを共有する。frontmatterの1行で隔離サブエージェントで実行できる</td>
+<td><code>context: fork</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>フックはエージェントループの外で動く</td>
+<td>トークンを消費せず、タスクも中断しない。gofmt自動実行、<code>/careful</code> による破壊的操作の確認</td>
+<td><code>PreToolUse</code> <code>PostToolUse</code> <code>Stop</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>権限プロンプト84%減</td>
+<td>サンドボックスで爆発半径を限定し、承認の閾値を下げる</td>
+<td><code>/sandbox</code>、84%</td>
+</tr>
+<tr>
+<td>6</td>
+<td>「常時数十のClaude」</td>
+<td>worktree＋tmuxで独立した複数インスタンスを並列実行する（Boris の発言として紹介）</td>
+<td><code>claude -w</code></td>
+</tr>
+<tr>
+<td>7</td>
+<td>ultrathink は飾りでない</td>
+<td>語を入れると高努力の推論モードに入る。サービス分割設計で2つの見落とし制約が出たという体験談</td>
+<td><code>ultrathink</code></td>
+</tr>
+<tr>
+<td>8</td>
+<td>CIにできないローカル自動化</td>
+<td>定期的にレビューを回す。作業中の文脈を持つのでCIと違う。週末も回しっぱなしにした</td>
+<td><code>/loop 30m /code-review</code>、間隔「最大1h」、期間「最大3日」</td>
+</tr>
+<tr>
+<td>9</td>
+<td>作業中の割り込み質問</td>
+<td>タスクを止めずに質問を投げる。「質問をキューに入れ、自然な切れ目で答える」と説明</td>
+<td><code>/btw</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>Gotchas節がスキルの核</td>
+<td>Thariq の言葉として「スキルで最も情報量が多いのはGotchas節」。失敗のたびに追記する</td>
+<td>（引用）</td>
+</tr>
+<tr>
+<td>11</td>
+<td>「完了」を本当の完了にする</td>
+<td>Stopフックで検証スクリプトを走らせ、失敗ならタスクが差し戻され合格まで続行する</td>
+<td><code>Stop</code> フック</td>
+</tr>
+<tr>
+<td>12</td>
+<td>SDK呼び出しが10倍速</td>
+<td>文脈探索（CLAUDE.md・設定の読み込み）を飛ばす。300ファイル並列の日次解析が40分から18分</td>
+<td><code>--bare</code>、最大10倍</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_2">引用元として挙がるもの</h3>
+<ul>
+<li>リポジトリ: <code>shanraisshan/claude-code-best-practice</code>（「69 tips」）</li>
+<li>Boris Cherny の発言: 「Dozens of Claudes running at all times」（パターン6）。参考文献に X の投稿2件（tweet 1・tweet 2）</li>
+<li>Thariq の発言: Gotchas節（パターン10）</li>
+<li>公式ドキュメント: <code>code.claude.com/docs</code></li>
+</ul>
+<hr />
+<h2 id="2">2. 検証結果</h2>
+<p>GitHub API、raw.githubusercontent.com、<code>code.claude.com/docs/en/*.md</code>、Anthropic のエンジニアリングブログで確認した。コードの取得・実行はしていない（curl での閲覧のみ）。</p>
+<h3 id="21-">2.1 事実確認（○＝裏が取れた / △＝一部のみ / ×＝合わない / －＝取れなかった）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>検証項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>shanraisshan/claude-code-best-practice</code> の実在</td>
+<td>○</td>
+<td>GitHub API。MIT、作成 2025-10-31、説明は "from vibe coding to agentic engineering - practice makes claude perfect"。star 67,659、最終 push 2026-10-17（確認日時点）</td>
+</tr>
+<tr>
+<td>「GitHub Trending #1」</td>
+<td>△</td>
+<td>README に「Trending on Github in March 2026」の画像と "GitHub Trending #1 Repository Of The Day" のバッジがある。ただし自己掲示で、Trending の履歴そのものは確認していない</td>
+</tr>
+<tr>
+<td>「69 Tips」</td>
+<td>○（記事公開日時点）</td>
+<td>記事公開日のコミット（8ebcacc0, 2026-04-15）の README に <code>TIPS AND TRICKS (69)</code> の見出し。現在は <code>(83)</code> に増えている</td>
+</tr>
+<tr>
+<td>「11カテゴリ」</td>
+<td>△</td>
+<td>同コミットのカテゴリ見出しは anchor ベースで13個。数え方で変わるため「11」は確認できず</td>
+</tr>
+<tr>
+<td>Boris Cherny の関与</td>
+<td>○</td>
+<td>README の Tips の出典欄に Boris の投稿へのリンクが多数あり、<code>tips/claude-boris-*.md</code> が6本ある。ただし README の説明は「Boris のTips集」であり、「Boris が本リポジトリに入力した」わけではない（リポジトリ作者は shanraisshan）</td>
+</tr>
+<tr>
+<td>パターン1: 200行</td>
+<td>○</td>
+<td>公式 memory ドキュメント「target under 200 lines per CLAUDE.md file」。長いと文脈を消費し遵守率が下がる、とも書かれる</td>
+</tr>
+<tr>
+<td>パターン1: 「60行が最適」</td>
+<td>×</td>
+<td>出所は HumanLayer のブログで、同社のルートCLAUDE.mdが「60行未満」という事例。同ブログ自体は「300行未満が一般的な合意」と書く。「最適」の根拠にならない。README も「まだ100%保証ではない」と注記</td>
+</tr>
+<tr>
+<td>パターン1: <code>&lt;important if&gt;</code></td>
+<td>△</td>
+<td>出所は hlyr.dev のブログ。実在するが、条件は自然言語（例 <code>you are writing or modifying tests</code>）。公式機能でなくプロンプト上の慣習</td>
+</tr>
+<tr>
+<td>パターン1: 「Go以外では存在しない」</td>
+<td>×</td>
+<td>下記 2.2 ①</td>
+</tr>
+<tr>
+<td>パターン2: ツール制限エージェント</td>
+<td>○</td>
+<td>公式 sub-agents に <code>tools: Read, Grep, Glob</code> の例と frontmatter の <code>tools</code> / <code>disallowedTools</code>。<code>commands/</code> はスキルに統合済みと公式の記述（<code>commands</code> ページはスキルへの導線）</td>
+</tr>
+<tr>
+<td>パターン3: <code>context: fork</code></td>
+<td>○</td>
+<td>公式 skills の frontmatter 表に <code>context: fork</code>（forked subagent で実行）、<code>agent</code>、<code>background</code> がある。README の Tips 出典は Lydia Hallie</td>
+</tr>
+<tr>
+<td>パターン4: PreToolUse/PostToolUse/Stop</td>
+<td>○</td>
+<td>公式 hooks にイベント一覧あり。Stop は「Claude が応答を終えるとき」で、ブロックすると会話が続行される</td>
+</tr>
+<tr>
+<td>パターン4: 「トークンを消費しない」</td>
+<td>△</td>
+<td>コマンドフック自体はモデルの外で動く。ただしフックの出力が <code>additionalContext</code> やブロック理由としてモデルに返ることがあり、その分は文脈に入る。HTTP・プロンプト・サブエージェント型のフックはモデル呼び出しを伴う</td>
+</tr>
+<tr>
+<td>パターン4: <code>/careful</code></td>
+<td>△</td>
+<td>Thariq のスキル記事（<code>tips/claude-thariq-tips-17-mar-26.md</code>）に「<code>/careful</code> — rm -rf, DROP TABLE, force-push, kubectl delete を PreToolUse で阻止」とある。これは<strong>スキル内のオンデマンドフックの例</strong>で、Claude Code の組み込みコマンドではない</td>
+</tr>
+<tr>
+<td>パターン5: 84%</td>
+<td>○（出所は限定付き）</td>
+<td>Anthropic のエンジニアリングブログ「Claude Code sandboxing」に「In our internal usage, we've found that sandboxing safely reduces permission prompts by 84%」。<strong>社内利用での値</strong>で、一般のユーザーに保証される値ではない</td>
+</tr>
+<tr>
+<td>パターン6: 「Dozens of Claudes」</td>
+<td>△</td>
+<td>README が参照する <code>tips/claude-boris-15-tips-30-mar-26.md</code> に「Boris has dozens of Claudes running at all times」の記述。これは<strong>リポジトリ側による Boris のツイートの要約</strong>で、投稿本体は x.com が JS 描画のため本稿では確認できなかった</td>
+</tr>
+<tr>
+<td>パターン6: <code>claude -w</code></td>
+<td>○</td>
+<td>公式 worktrees / cli-reference に <code>--worktree</code>（<code>-w</code>）。<code>.claude/worktrees/&lt;name&gt;</code> に作成。<code>--tmux</code> オプションもある</td>
+</tr>
+<tr>
+<td>パターン7: ultrathink</td>
+<td>△</td>
+<td>公式 model-config に「プロンプトに ultrathink を含めると、そのターンに深い推論を要求する」。ただし<strong>API へ送る effort レベルは変わらず、文脈内の指示が追加されるだけ</strong>と明記。記事の「推論モードに入る／拡張思考のトリガー」とはやや違う</td>
+</tr>
+<tr>
+<td>パターン8: <code>/loop</code></td>
+<td>△</td>
+<td>公式 scheduled-tasks に <code>/loop</code> あり。期限は<strong>7日で自動失効</strong>（記事執筆時のREADMEは3日）。「間隔は最大1h」は公式にない。1時間は<strong>クラウド実行（Routines）の最小間隔</strong>で、<code>/loop</code> の最小は1分</td>
+</tr>
+<tr>
+<td>パターン9: <code>/btw</code></td>
+<td>△</td>
+<td>公式 interactive-mode に <code>/btw</code> あり。ただし挙動は「会話履歴に追加せずに横道の質問をする。実行中でも使え、メインのターンを中断しない」。記事の「質問をキューに入れ、切れ目で答える」ではなく、別処理で即答する</td>
+</tr>
+<tr>
+<td>パターン10: Gotchas</td>
+<td>○</td>
+<td><code>tips/claude-thariq-tips-17-mar-26.md</code> の Tip 2「The highest-signal content in any skill is the Gotchas section」。引用は正確</td>
+</tr>
+<tr>
+<td>パターン11: Stop フック</td>
+<td>△</td>
+<td>Stopフックでブロックすれば Claude は止まらず続行する（公式 hooks）。ただし「タスクの状態がロールバックする」仕組みはない。無限ループ防止の <code>stop_hook_active</code> も考慮が要る</td>
+</tr>
+<tr>
+<td>パターン12: <code>--bare</code></td>
+<td>○</td>
+<td>公式 headless / cli-reference に <code>--bare</code>（hooks・skills・MCP・CLAUDE.md などの自動探索を飛ばす）。Boris の15 tips（2026-03-30）に「up to 10x faster startup」。公式は <code>-p</code> / スクリプト用途で推奨し、将来 <code>-p</code> の既定にすると記載</td>
+</tr>
+<tr>
+<td>パターン12: 40分→18分</td>
+<td>－</td>
+<td>著者の自社環境の体験談。第三者の検証なし</td>
+</tr>
+<tr>
+<td>パターン9・12 のTipがREADMEにあるか</td>
+<td>△</td>
+<td>記事公開日のREADMEのTips表に <code>/btw</code>・<code>--bare</code> は見当たらない（<code>tips/</code> 配下の Boris 記事に存在）。「69 Tips から抽出」という説明は厳密には合わない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点（要修正）</h3>
+<p><strong>① 「<code>&lt;important if="language=go"&gt;</code> で Python 作業中は該当ブロックが Claude に存在しない」は誤り（最も重要）</strong></p>
+<ul>
+<li>この記法は hlyr.dev ブログの提案で、タグ内の条件を<strong>モデルが読んで解釈する</strong>ものにすぎない。ファイル全体はコンテキストに読み込まれるため、トークン削減にもならない。<code>language=go</code> のような属性を評価する機構は確認できなかった。</li>
+<li>同ブログ自体が「条件は具体的にせよ。<code>you are writing code</code> のような条件は意味を失う」と注意している。</li>
+<li>本当にコンテキストへ載せない手段は公式の<strong>パスごとのルール</strong>（<code>.claude/rules/*.md</code> の <code>paths:</code> frontmatter）やサブディレクトリのCLAUDE.md。記事はこちらを使えば正確だった。</li>
+</ul>
+<p><strong>② 「60行が最適」は事例の誤読</strong></p>
+<ul>
+<li>公式は「200行未満を目標」。60行は HumanLayer 社のルートファイルの実測で、最適値とする根拠はない。「500行だと後半が無視された」は著者の体験談として扱う。</li>
+</ul>
+<p><strong>③ 「エージェントの設定が制約を強制する」は条件付き</strong></p>
+<ul>
+<li><code>tools</code> を省略すると全ツールを継承する（公式）。許可リストは書き忘れが事故になる。また指示の文言（「変更しない」）が不要になるのは、ツール制限が正しく効いている場合に限る。CLAUDE.md の記述は100%の遵守を保証しないが、権限設定も例外経路（後述）がある。</li>
+</ul>
+<p><strong>④ <code>/btw</code>・<code>/loop</code>・ultrathink の説明が公式の記述とずれる</strong></p>
+<ul>
+<li><code>/btw</code>: キューイングではなく、履歴に残さない即答の横道質問（2.1参照）。</li>
+<li><code>/loop</code>: 「間隔は最大1h」は誤り。期間は現在7日（記事公開時は3日）で、<strong>バージョンにより変わる</strong>。週末放置の <code>/loop</code> は、権限プロンプトなしで自律実行する設定（クラウド）または同一セッション継承の権限で動く点が危険（3節）。</li>
+<li>ultrathink: 実装は文脈内の指示の追加であり、モデルやAPIの effort 設定を切り替えるものではない。設計相談での「2つの制約が出た」は1件の体験談で、再現性は示されていない。</li>
+</ul>
+<p><strong>⑤ 数値の出所</strong></p>
+<ul>
+<li>84%: Anthropic 社内利用の値（正確）。ただし<strong>サンドボックス内で承認が自動化される</strong>ことと引き換えに、サンドボックス外への再試行（unsandboxed retry）や <code>excludedCommands</code> が逃げ道になる。公式も「サンドボックスは完全な隔離境界ではない」と注意する。記事は「トレードオフがある」とだけ書き、具体を示さない。</li>
+<li>10倍・40分→18分: 10倍は Boris の「up to」の値。18分は自社環境の自己申告。</li>
+<li>「トークン消費ゼロ」（フック）: 2.1参照。出力が文脈に入る経路が存在する。</li>
+</ul>
+<p><strong>⑥ 出典の扱いが粗い</strong></p>
+<ul>
+<li>「69 Tips から抽出」と言いながら、パターン9（<code>/btw</code>）・12（<code>--bare</code>）は README の Tips 表ではなく Boris の別記事由来、パターン4の <code>/careful</code> は Thariq のスキル記事由来、パターン1の <code>&lt;important if&gt;</code> と 60行は外部ブログ由来。リポジトリは<strong>他者の発言・記事へのリンク集</strong>であり、一次情報は各リンク先にある。</li>
+<li>「Boris Cherny の意見を含む」は、Boris 本人が本リポジトリや記事に寄稿したという意味ではない。リポジトリが彼の公開投稿を集めている、が正しい。</li>
+<li>記事は <code>x.com</code> の投稿へのリンクを参考文献に挙げるだけで、本文中の発言と投稿の対応を示していない。本稿でも投稿本体は確認できていない。</li>
+</ul>
+<p><strong>⑦ 体験談が一般則として書かれている</strong></p>
+<ul>
+<li>「500行で後半が無視された」「ultrathink で結論が変わった」「週末の <code>/loop</code>」「40分→18分」は、いずれも単一環境の観察で、条件・再現手順がない。</li>
+<li>数値の根拠となる比較条件（モデル、ファイル数、並列度）が書かれていない。</li>
+</ul>
+<p><strong>⑧ 記事全体に欠けている観点: セキュリティとコスト</strong></p>
+<ul>
+<li>フック（任意のシェルを実行）、<code>/sandbox</code> の例外、無人の <code>/loop</code>、<code>--bare</code>（フックや権限設定を読まない）、スキルの導入のいずれもリスクの記述がない。</li>
+<li>並列エージェント（パターン6）や <code>/loop</code> は使用量（トークン・レート制限）が比例して増える。記事はコスト面に触れない。</li>
+</ul>
+<h3 id="23-2026-10-17-github-api">2.3 リポジトリの規模（2026-10-17 時点、GitHub API）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>リポジトリ</th>
+<th>star</th>
+<th>最終 push</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>shanraisshan/claude-code-best-practice</td>
+<td>67,659</td>
+<td>2026-10-17</td>
+<td>MIT。Tips は69件（記事公開日）から83件（現在）へ増加</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>方向性は妥当。</strong> 「規則は設定に置く」「ツール制限・フック・worktree・検証」は公式ドキュメントとも整合する。リポジトリも実在し、活発に更新されている。</li>
+<li><strong>機能の細部は不正確。</strong> <code>&lt;important if&gt;</code> の効果、<code>/btw</code>・<code>/loop</code>・ultrathink の仕様、「60行が最適」は公式の記述と合わない。記事の記述をそのまま設定に写さず、必ず公式ドキュメントで確認すること。</li>
+<li><strong>出典の信頼性は中程度。</strong> 引用の核（Gotchas、84%、<code>--bare</code> の10倍、200行）はそれぞれ一次情報に行き着くが、「69 Tips から抽出」「Boris の意見を含む」は誇張気味。Boris 本人の投稿は本稿では未確認。</li>
+<li><strong>欠落: セキュリティ、コスト、バージョン依存。</strong> 12パターンの多くは Claude Code のバージョンで挙動が変わる（<code>/loop</code> の期限が3日から7日へ、など）。</li>
+</ul>
+<h3 id="_3">採用するなら</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>順</th>
+<th>パターン</th>
+<th>条件・副作用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>1（CLAUDE.md を200行以内に）＋ <code>paths:</code> のルール分割</td>
+<td>低コスト。<code>&lt;important if&gt;</code> は効果が保証されないので、分割は公式の <code>paths:</code> に頼る</td>
+</tr>
+<tr>
+<td>2</td>
+<td>3（<code>context: fork</code>）、2（読み取り専用エージェント）</td>
+<td><code>tools</code> の許可リストを明示。省略すると全ツール継承。隔離で結果の詳細が失われるため、返却形式を決める</td>
+</tr>
+<tr>
+<td>3</td>
+<td>11（Stopフックの検証）</td>
+<td>検証スクリプトは自分で書き、<code>stop_hook_active</code> で無限ループを避ける。テスト実行の時間とトークンが毎ターン増える</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4（PostToolUse の整形、破壊的操作のブロック）</td>
+<td>フックは<strong>あなたの権限で任意のシェルを実行</strong>する。他人のリポジトリの <code>.claude/settings.json</code> のフックは読んでから信頼する</td>
+</tr>
+<tr>
+<td>5</td>
+<td>5（<code>/sandbox</code>）</td>
+<td>84%は社内値。ネットワーク許可ホストと <code>excludedCommands</code> を最小にし、unsandboxed retry を自動承認しない</td>
+</tr>
+<tr>
+<td>6</td>
+<td>6（<code>-w</code>）、12（<code>--bare</code>）</td>
+<td>並列数に比例して使用量が増える。<code>--bare</code> はフック・CLAUDE.md を読まないので、CI専用にし、必要な設定は明示する</td>
+</tr>
+<tr>
+<td>後回し</td>
+<td>8（<code>/loop</code>）、7（ultrathink）、9（<code>/btw</code>）</td>
+<td>無人実行は権限を絞ってから。7日で失効する前提</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_4">セキュリティ上の注意</h3>
+<ul>
+<li>外部リポジトリ・記事のフックやスキルは<strong>未検証の命令</strong>として扱う。導入前に全文を読む（AGENTS.md の「外部スキルの取り扱い」に従う）。</li>
+<li><code>bypassPermissions</code> や <code>--dangerously-skip-permissions</code> を使う代わりに、<code>/permissions</code> のワイルドカード規則（例 <code>Bash(npm run *)</code>）や sandbox を使う、という README の推奨は妥当。ただし<strong>複合コマンドは規則をすり抜けうる</strong>ので、許可は狭く書く。</li>
+<li><code>claude -p</code> はワークスペースの信頼確認なしにフックを実行する。未信頼のリポジトリで <code>claude -p --worktree</code> 等を使うときは <code>--bare</code> を併用するか内容を事前確認する（公式 headless の注意）。</li>
+</ul>
+<hr />
+<h2 id="_5">参考リンク</h2>
+<ul>
+<li>記事本体: 元URLは不明（Level Up Coding / huizhou92, 2026-04-15）</li>
+<li><a href="https://github.com/shanraisshan/claude-code-best-practice">shanraisshan/claude-code-best-practice</a>（確認コミット 8ebcacc0 / 現行 main）</li>
+<li><a href="https://github.com/shanraisshan/claude-code-best-practice/blob/main/tips/claude-boris-15-tips-30-mar-26.md">tips/claude-boris-15-tips-30-mar-26.md</a>（<code>/btw</code>、worktree、<code>--bare</code>）</li>
+<li><a href="https://github.com/shanraisshan/claude-code-best-practice/blob/main/tips/claude-thariq-tips-17-mar-26.md">tips/claude-thariq-tips-17-mar-26.md</a>（Gotchas、<code>/careful</code>）</li>
+<li><a href="https://code.claude.com/docs/en/memory">Claude Code docs: memory</a> / <a href="https://code.claude.com/docs/en/skills">skills</a> / <a href="https://code.claude.com/docs/en/sub-agents">sub-agents</a> / <a href="https://code.claude.com/docs/en/hooks">hooks</a> / <a href="https://code.claude.com/docs/en/sandboxing">sandboxing</a> / <a href="https://code.claude.com/docs/en/worktrees">worktrees</a> / <a href="https://code.claude.com/docs/en/scheduled-tasks">scheduled-tasks</a> / <a href="https://code.claude.com/docs/en/headless">headless</a> / <a href="https://code.claude.com/docs/en/interactive-mode">interactive-mode</a> / <a href="https://code.claude.com/docs/en/model-config">model-config</a></li>
+<li><a href="https://www.anthropic.com/engineering/claude-code-sandboxing">Anthropic Engineering: Claude Code sandboxing</a>（84%）</li>
+<li><a href="https://www.humanlayer.dev/blog/writing-a-good-claude-md">HumanLayer: Writing a good CLAUDE.md</a>（60行・300行）</li>
+<li><a href="https://www.hlyr.dev/blog/stop-claude-from-ignoring-your-claude-md">HumanLayer: Stop Claude from ignoring your CLAUDE.md</a>（<code>&lt;important if&gt;</code>）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

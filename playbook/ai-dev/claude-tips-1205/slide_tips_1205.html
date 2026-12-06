@@ -1,0 +1,630 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code 運用 tips</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #231f1b; --sub: #6b635a; --line: #ded8cc;
+    --accent: #c4552d; --accent-soft: #f6e3da;
+    --blue: #2f5d8a; --blue-soft: #e1ebf4;
+    --green: #3b7a57; --green-soft: #e0efe6;
+    --warn: #9b6a12; --warn-soft: #f7ebcf;
+    --purple: #6a4c93; --purple-soft: #ebe3f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --paper: #1d1a16; --ink: #f1ece3; --sub: #a39a8d; --line: #342f28;
+      --accent: #e8805a; --accent-soft: #3a241b;
+      --blue: #7fb0dd; --blue-soft: #1c2a38;
+      --green: #7fc59b; --green-soft: #1b2e23;
+      --warn: #e2b657; --warn-soft: #382d14;
+      --purple: #b79ae0; --purple-soft: #2a2238;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide { position: absolute; inset: 0; background: var(--paper); padding: 48px 80px 64px;
+    display: none; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .slide.on { display: flex; }
+  h1, h2, h3, p, ul { margin: 0; }
+  .eyebrow { font-size: 18px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 18px; }
+  p, li { font-size: 22px; line-height: 1.6; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; fill: #231f1b; }
+  b { font-weight: 800; }
+
+  .title { justify-content: center; }
+  .title h1 { font-size: 62px; line-height: 1.18; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 14px; }
+  .title .lead { font-size: 25px; color: var(--sub); line-height: 1.6; margin-bottom: 26px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 4px 0 20px; }
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; }
+  .chip { font-size: 20px; font-weight: 800; padding: 6px 22px; border-radius: 999px; }
+  .k1 { background: var(--blue-soft); color: var(--blue); } .k2 { background: var(--accent-soft); color: var(--accent); }
+  .k3 { background: var(--warn-soft); color: var(--warn); } .k4 { background: var(--green-soft); color: var(--green); }
+  .k5 { background: var(--purple-soft); color: var(--purple); }
+
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cols { display: grid; gap: 20px; min-height: 0; flex: 1; }
+  .cols.c2 { grid-template-columns: 1fr 1.15fr; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; background: var(--bg); min-height: 0; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; display: flex; align-items: center; }
+  .card.accent li { font-size: 25px; margin-bottom: 18px; }
+  .card.fig { background: var(--paper); display: flex; align-items: center; }
+  .card.fig.grow { flex: 1; }
+  .card ul { padding-left: 1.2em; }
+  .card li { margin-bottom: 10px; }
+
+  .under { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; margin-top: 14px; }
+  .claim { font-size: 22px; font-weight: 700; line-height: 1.5; }
+  .next { font-size: 20px; font-weight: 800; color: var(--accent); text-align: right; line-height: 1.5; flex: none; max-width: 470px; }
+  .src { margin-top: 14px; font-size: 16px; color: var(--sub); }
+
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+</style>
+</head>
+<body>
+<a class="back-top" href="index.html" style="position:fixed;top:8px;left:12px;z-index:100;font:13px/1.4 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#231f1b;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)">← 一覧へ</a>
+<div id="viewport">
+<div id="stage">
+
+<!-- 1 表紙 -->
+<section class="slide title">
+  <div class="eyebrow">Claude Code ／ 運用のまとめ</div>
+  <h1>Claude Code 運用 tips</h1>
+  <div class="bar"></div>
+  <p class="lead">拡張の置き場所、安全運用、モデル移行、サブエージェント、資料作成、要件定義の流れ。<br>各 tip に、確認の状況を付けた。見直すときは、そこから見る。</p>
+  <div class="chips"><span class="chip k4">確認済み</span><span class="chip k1">整理のみ</span><span class="chip k3">設計案</span></div>
+</section>
+
+<!-- 2 5 層（表） -->
+<section class="slide">
+  <div class="eyebrow">1 拡張の置き場所 ／ 確認：整理のみ（Subagents だけ公式 docs で確認済み）</div>
+  <h2>置くものに合わせて、5 層から置き場所を選ぶ</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-size:19px;line-height:1.4;color:var(--ink)">
+        <tr style="font-size:15px;color:var(--sub)"><th style="text-align:left;padding:0 14px">層</th><th style="text-align:left;padding:0 14px">置くもの</th><th style="text-align:left;padding:0 14px">読み込まれる時</th><th style="text-align:left;padding:0 14px">確認</th></tr>
+        <tr><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);border-radius:10px 0 0 10px">CLAUDE.md</td><td style="padding:8px 14px;background:var(--bg)">毎回守らせたい事実</td><td style="padding:8px 14px;background:var(--bg)">毎回</td><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);color:var(--blue);border-radius:0 10px 10px 0">整理のみ</td></tr>
+        <tr><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);border-radius:10px 0 0 10px">Skills</td><td style="padding:8px 14px;background:var(--bg)">何度も貼る手順</td><td style="padding:8px 14px;background:var(--bg)">使うときだけ</td><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);color:var(--blue);border-radius:0 10px 10px 0">整理のみ</td></tr>
+        <tr><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);border-radius:10px 0 0 10px">Hooks</td><td style="padding:8px 14px;background:var(--bg)">必ず実行、必ず止める処理</td><td style="padding:8px 14px;background:var(--bg)">決めた時点で必ず</td><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);color:var(--blue);border-radius:0 10px 10px 0">整理のみ</td></tr>
+        <tr><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);border-radius:10px 0 0 10px">Subagents</td><td style="padding:8px 14px;background:var(--bg)">本体を汚したくない調べもの</td><td style="padding:8px 14px;background:var(--bg)">別の文脈で動き、要約だけ返す</td><td style="padding:8px 14px;font-weight:800;background:var(--green-soft);color:var(--green);border-radius:0 10px 10px 0">確認済み</td></tr>
+        <tr><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);border-radius:10px 0 0 10px">Plugins</td><td style="padding:8px 14px;background:var(--bg)">他にも配りたい部品</td><td style="padding:8px 14px;background:var(--bg)">まとめて配る</td><td style="padding:8px 14px;font-weight:800;background:var(--blue-soft);color:var(--blue);border-radius:0 10px 10px 0">整理のみ</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">5 層の分け方は第三者の整理。部品名の実在は CHANGELOG で確認済み</p><p class="next">次の一手：手順で膨らんだ CLAUDE.md は Skills へ移す</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<!-- 3 外部の取り込み（表） -->
+<section class="slide">
+  <div class="eyebrow">2 外部を取り込むとき ／ 確認済み（CHANGELOG と照合）</div>
+  <h2>外部のスキルと設定は、未検証の入力として扱う</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px;line-height:1.4;color:var(--ink)">
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">フックの宣言場所</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">trust dialog の警告を見る。想定と違えば開かない（2.1.329〜）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">読み込み時のシェル実行</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">フックイベント PreSkillShellCommand で拒否する（2.1.332〜）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">MCP コネクタを止める</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">同じ URL をまとめて止めるには、URL を拒否する（2.1.330〜）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">MCP のトークン</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">claude mcp add-json &lt;name&gt; - で標準入力から渡す（2.1.327〜）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">スキル名の衝突</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">computer-use は予約名。同名のスキルは読み込まれない（2.1.332〜）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">無人の claude -p</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">ツールは空か最小。終了コード 0 以外は失敗。ログイン切れも exit 1</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">中の指示には従わない。細部は CHANGELOG で確かめる</p><p class="next">次の一手：開く前に、フックの宣言場所を見る</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<!-- 4 モデル移行（表） -->
+<section class="slide">
+  <div class="eyebrow">3 モデル移行 ／ 確認済み（CHANGELOG、公式 release notes）</div>
+  <h2>モデルは別名でなく ID で指し、機能の継続を見る</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px;line-height:1.4;color:var(--ink)">
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">別名の指す先</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">sonnet などは、プロバイダーで違う。モデル ID で指す</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">claude-opus-4-8</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">fast mode は 2026-11-30 に削除。speed を外す</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">Fable 5.2 ／ Mythos 5.2</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">prefix_mismatch_behavior を指定しないと、一部が 400</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">computer use</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">computer_toolset_20260801 が必要。旧名は 400 の場合あり</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">Opus 5.5</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">thinking は無効にできない。tool_choice の any と tool は 400</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">Haiku 5.5</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">4.5 のコードは budget_tokens、prefill などで 400 になりうる</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">使っている機能が、移行先で続くかを見る</p><p class="next">次の一手：移行前に、使う機能を確かめる</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<!-- 5 サブエージェントの基準と分担（表） -->
+<section class="slide">
+  <div class="eyebrow">要件定義の流れ</div>
+  <h2>要件定義は、承認でつなぐ</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 345" role="img" aria-label="要件定義の流れと、工程ごとのエージェント">
+        <g font-weight="800" font-size="18">
+          <rect x="0" y="0" width="176" height="80" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/><text x="88" y="47" text-anchor="middle">ヒアリング</text>
+          <path d="M180 40 H221" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M213 32 L223 40 L213 48" stroke="#6b635a" stroke-width="3" fill="none"/><text x="200" y="68" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <rect x="225" y="0" width="176" height="80" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/><text x="313" y="47" text-anchor="middle">要望整理の資料</text>
+          <path d="M405 40 H446" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M438 32 L448 40 L438 48" stroke="#6b635a" stroke-width="3" fill="none"/><text x="425" y="68" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <rect x="450" y="0" width="176" height="80" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/><text x="538" y="47" text-anchor="middle">要件</text>
+          <path d="M630 40 H671" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M663 32 L673 40 L663 48" stroke="#6b635a" stroke-width="3" fill="none"/><text x="650" y="68" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <rect x="675" y="0" width="176" height="80" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/><text x="763" y="47" text-anchor="middle">html モック</text>
+          <path d="M855 40 H896" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M888 32 L898 40 L888 48" stroke="#6b635a" stroke-width="3" fill="none"/><text x="875" y="68" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <rect x="900" y="0" width="176" height="80" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/><text x="988" y="47" text-anchor="middle">React 実装</text>
+          <rect x="0" y="104" width="176" height="44" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="88" y="132" text-anchor="middle" font-size="15">doc-organizer</text>
+          <rect x="0" y="156" width="176" height="44" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="88" y="184" text-anchor="middle" font-size="15">researcher</text>
+          <rect x="225" y="104" width="176" height="44" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="313" y="132" text-anchor="middle" font-size="15">slide-builder</text>
+          <rect x="450" y="104" width="176" height="44" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="538" y="132" text-anchor="middle" font-size="13">requirements-writer</text>
+          <rect x="675" y="104" width="176" height="44" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="763" y="132" text-anchor="middle" font-size="15">mock-builder</text>
+          <rect x="900" y="104" width="176" height="44" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="988" y="132" text-anchor="middle" font-size="15">react-builder</text>
+          <rect x="0" y="216" width="1076" height="40" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="20" y="243" font-size="17">verifier：各工程で、事実の主張だけを確認</text>
+          <rect x="0" y="268" width="1076" height="40" rx="10" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="20" y="295" font-size="17">番号でつなぐ：要望、要件、画面、実装</text>
+          <rect x="700" y="324" width="20" height="14" rx="3" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="728" y="337" font-size="14" font-weight="400">作成済み</text>
+          <rect x="830" y="324" width="20" height="14" rx="3" fill="#ece9e2" stroke="#6b635a" stroke-width="2" stroke-dasharray="4 3"/><text x="858" y="337" font-size="14" font-weight="400">未作成（設計案）</text>
+        </g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">承認済みの入力だけ受け取る</p><p class="next">次の一手：スキルを先に作る</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">要件定義の流れ ／ 出すものと承認</div>
+  <h2>各工程の出すものを、人が承認して次へ渡す</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 296" role="img" aria-label="各工程の出すものと、承認">
+        <g font-weight="800">
+          <rect x="0" y="0" width="190" height="64" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/>
+          <text x="95.0" y="28" text-anchor="middle" font-size="17">ヒアリング</text><text x="95.0" y="50" text-anchor="middle" font-size="13" font-weight="400">入力：議事録、メール</text>
+          <path d="M194 32 H214" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M207 25 L216 32 L207 39" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <path d="M95.0 68 V96" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M88.0 89 L95.0 98 L102.0 89" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="0" y="100" width="190" height="70" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+          <text x="95.0" y="141" text-anchor="middle" font-size="16">要望一覧.md</text>
+          <path d="M95.0 174 V202" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M88.0 195 L95.0 204 L102.0 195" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="0" y="206" width="190" height="82" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+          <text x="95.0" y="236" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <text x="95.0" y="266" text-anchor="middle" font-size="15">漏れがないか</text>
+          <rect x="221" y="0" width="190" height="64" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/>
+          <text x="316.0" y="38" text-anchor="middle" font-size="17">要望整理の資料</text>
+          <path d="M415 32 H435" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M428 25 L437 32 L428 39" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <path d="M316.0 68 V96" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M309.0 89 L316.0 98 L323.0 89" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="221" y="100" width="190" height="70" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+          <text x="316.0" y="130" text-anchor="middle" font-size="16">要望整理の</text><text x="316.0" y="153" text-anchor="middle" font-size="16">slide html</text>
+          <path d="M316.0 174 V202" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M309.0 195 L316.0 204 L323.0 195" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="221" y="206" width="190" height="82" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+          <text x="316.0" y="236" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <text x="316.0" y="266" text-anchor="middle" font-size="15">顧客と合意</text>
+          <rect x="443" y="0" width="190" height="64" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/>
+          <text x="538.0" y="38" text-anchor="middle" font-size="17">要件</text>
+          <path d="M637 32 H657" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M650 25 L659 32 L650 39" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <path d="M538.0 68 V96" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M531.0 89 L538.0 98 L545.0 89" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="443" y="100" width="190" height="70" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+          <text x="538.0" y="141" text-anchor="middle" font-size="16">機能・非機能要件.md</text>
+          <path d="M538.0 174 V202" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M531.0 195 L538.0 204 L545.0 195" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="443" y="206" width="190" height="82" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="4"/>
+          <text x="538.0" y="236" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <text x="538.0" y="259" text-anchor="middle" font-size="15">要件の確定</text><text x="538.0" y="278" text-anchor="middle" font-size="15">（最も重い）</text>
+          <rect x="664" y="0" width="190" height="64" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/>
+          <text x="759.0" y="38" text-anchor="middle" font-size="17">html モック</text>
+          <path d="M858 32 H878" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M871 25 L880 32 L871 39" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <path d="M759.0 68 V96" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M752.0 89 L759.0 98 L766.0 89" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="664" y="100" width="190" height="70" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+          <text x="759.0" y="130" text-anchor="middle" font-size="16">mock/ の</text><text x="759.0" y="153" text-anchor="middle" font-size="16">html、css、js</text>
+          <path d="M759.0 174 V202" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M752.0 195 L759.0 204 L766.0 195" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="664" y="206" width="190" height="82" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+          <text x="759.0" y="236" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <text x="759.0" y="266" text-anchor="middle" font-size="15">顧客が画面を確認</text>
+          <rect x="886" y="0" width="190" height="64" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/>
+          <text x="981.0" y="38" text-anchor="middle" font-size="17">React 実装</text>
+          <path d="M981.0 68 V96" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M974.0 89 L981.0 98 L988.0 89" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="886" y="100" width="190" height="70" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+          <text x="981.0" y="141" text-anchor="middle" font-size="16">src の差分、テスト</text>
+          <path d="M981.0 174 V202" stroke="#6b635a" stroke-width="3" fill="none"/><path d="M974.0 195 L981.0 204 L988.0 195" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="886" y="206" width="190" height="82" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+          <text x="981.0" y="236" text-anchor="middle" font-size="14" style="fill:#c4552d">承認</text>
+          <text x="981.0" y="259" text-anchor="middle" font-size="15">差分のレビュー</text><text x="981.0" y="278" text-anchor="middle" font-size="15">と取り込み</text>
+        </g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">前の出すものが、次の入力になる</p><p class="next">次の一手：要件の承認を、最初に決める</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+<section class="slide">
+  <div class="eyebrow">要件定義の流れ ／ 割り当て</div>
+  <h2>工程ごとに、エージェントとスキルを割り当てる</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:17px;line-height:1.45">
+        <tr style="background:var(--accent-soft);text-align:left"><th>工程</th><th>エージェント</th><th>スキル</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>ヒアリング</b></td><td>doc-organizer、researcher</td><td>—</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>要望整理</b></td><td>slide-builder、verifier</td><td>slide-html</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>要件</b></td><td>requirements-writer、verifier</td><td>requirements-spec、grilling</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>html モック</b></td><td>mock-builder</td><td>mock-conventions、web-motion-vocabulary</td></tr>
+        <tr valign="top"><td><b>React 実装</b></td><td>react-builder、verifier</td><td>react-conventions</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">書く役と確かめる役は、分ける</p><p class="next">次の一手：スキルを先に作る</p></div>
+    <p class="src">grilling は本体の会話で行う。各役は 1 回動かした</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">4.1 サブエージェント ／ 公式 docs は確認済み</div>
+  <h2>エージェントは権限、スキルは手順で分ける</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px;line-height:1.4;color:var(--ink)">
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">作る基準</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">検索結果やログで本体を埋めるとき、または同じ作業者を同じ指示で何度も呼ぶとき</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">分担</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">エージェントは誰が、どの権限で、どのモデルで。スキルはどう進めるか</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">権限</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">読み取り専用、文書の書き込み、コードの書き込みで分ける。ツールは必要なものだけ</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">omitClaudeMd</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">自作は既定で CLAUDE.md を読む。要らない役割は true（v2.1.271〜）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">隔離</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">コードを書く役は isolation: worktree で、一時的な作業コピーに閉じ込める</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">使用量</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">本体と同じ上限に数える。呼ぶほど増える</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--green-soft);border-radius:10px 0 0 10px;white-space:nowrap">設定の誤り</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">つづりを誤ると、エラーなしで無視される。確認は claude --debug</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">手順は、skills で事前に読み込ませる</p><p class="next">次の一手：作る前に、基準と権限を決める</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<!-- 6 作った 4 つ（表） -->
+<!-- 7 運用上の注意（表） -->
+<section class="slide">
+  <div class="eyebrow">4.2 作った 4 つ ／ 強み</div>
+  <h2>強みは、権限と形と機械の判定</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 330" role="img" aria-label="4 つのエージェントの強み">
+        <rect x="0" y="0" width="520" height="158" rx="14" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="3"/><text x="22" y="38" font-size="22" font-weight="800">researcher</text><text x="22" y="78" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">検索の量が、本体に入らない</text><text x="22" y="112" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">一次と二次を分けて返す</text>
+        <rect x="556" y="0" width="520" height="158" rx="14" fill="#e0efe6" stroke="#3b7a57" stroke-width="3"/><text x="578" y="38" font-size="22" font-weight="800">verifier</text><text x="578" y="78" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">取れなかったと、正直に返す</text><text x="578" y="112" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">書き換えは禁止</text><text x="578" y="143" font-size="16" fill="#6b635a" style="fill:#6b635a">許可なしでも、誤判定なし</text>
+        <rect x="0" y="172" width="520" height="158" rx="14" fill="#f7ebcf" stroke="#9b6a12" stroke-width="3"/><text x="22" y="210" font-size="22" font-weight="800">doc-organizer</text><text x="22" y="250" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">整理と検証を、分ける</text><text x="22" y="284" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">書くのは、出力先だけ</text>
+        <rect x="556" y="172" width="520" height="158" rx="14" fill="#ebe3f4" stroke="#6a4c93" stroke-width="3"/><text x="578" y="210" font-size="22" font-weight="800">slide-builder</text><text x="578" y="250" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">完成を、機械で判定する</text><text x="578" y="284" font-size="23" font-weight="800" fill="#c4552d" style="fill:#c4552d">対応表で、足していないことを確かめる</text><text x="578" y="315" font-size="16" fill="#6b635a" style="fill:#6b635a">比較は各 1 回。差は対応表と見た目</text>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">賢さでなく、仕組みが強み</p><p class="next">次の一手：新しい役割にも入れる</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">設定の置き場所 ／ 4 か所</div>
+  <h2>設定は、4 か所に分かれて書く</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:17px;line-height:1.45">
+        <tr style="background:var(--accent-soft);text-align:left"><th>書く場所</th><th>書く内容</th><th>実例</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b><code>.claude/agents/名前.md</code></b></td><td>定義。frontmatter と本文</td><td>verifier.md</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b><code>.claude/skills/名前/</code></b></td><td>手順と規則、型、スクリプト</td><td>slide-html/</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b><code>.claude/settings.json</code></b></td><td>許可ルール、フック</td><td>permissions.allow</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b><code>AGENTS.md</code></b></td><td>フォルダ構造への登録</td><td>agents/ の行</td></tr>
+        <tr valign="top"><td><b><code>~/.claude/agents/</code></b></td><td>個人用（全プロジェクト）</td><td>codebase-memory 系</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">定義、手順、許可、登録を、別の場所に書く</p><p class="next">次の一手：作ったら、AGENTS.md に登録する</p></div>
+    <p class="src">同名のときの優先：管理設定、--agents、プロジェクト、ユーザー。出典：実際のファイル、公式 docs</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">設定の置き場所 ／ 定義ファイル</div>
+  <h2>定義ファイルは、frontmatter と本文でできている</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:17px;line-height:1.45">
+        <tr style="background:var(--accent-soft);text-align:left"><th>項目</th><th>verifier の実例</th><th>意味</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>name</b></td><td>verifier</td><td>呼ぶ名前（必須）</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>description</b></td><td>一次情報に当てて…書き換えない</td><td>いつ呼ぶかを書く（必須）</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>tools</b></td><td>Read Grep Glob Bash WebSearch WebFetch</td><td>使える道具</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>disallowedTools</b></td><td>Write Edit NotebookEdit</td><td>禁止する道具</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>model / maxTurns</b></td><td>opus / 40</td><td>モデルと、暴走の防止</td></tr>
+        <tr valign="top"><td><b>本文</b></td><td>Bash は読み取りだけ</td><td>指示。設定でないので、縛りは弱い</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">委任の判断は、description で決まる</p><p class="next">次の一手：description に、呼ばないときも書く</p></div>
+    <p class="src">出典：.claude/agents/verifier.md。slide-builder は、skills と permissionMode も持つ</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">設定の置き場所 ／ 許可と呼び出し</div>
+  <h2>許可は settings.json、呼び出しはコマンドで書く</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:17px;line-height:1.45">
+        <tr style="background:var(--accent-soft);text-align:left"><th>書く場所</th><th>実例</th><th>意味</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>settings.json</b></td><td>WebFetch(domain:api.github.com)</td><td>外部の取得を許可</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>settings.json</b></td><td>Bash(.claude/skills/slide-html/check.py *)</td><td>check.py を許可</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>settings.json</b></td><td>Bash(python3 .claude/skills/slide-html/check.py *)</td><td>python3 付きは別行</td></tr>
+        <tr valign="top"><td><b>コマンド</b></td><td>claude -p --agent slide-builder<br>--permission-mode acceptEdits</td><td>定義の権限は効かず（公式に記述なし）</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">許可ルールは、文字どおりに照合される</p><p class="next">次の一手：足す前に、利用者の承認を取る</p></div>
+    <p class="src">出典：.claude/settings.json、動作確認（2026-12-05）</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">4.3 運用上の注意 ／ このリポジトリで動かして確認</div>
+  <h2>非対話の実行では、許可ルールが最初の壁になる</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table style="width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px;line-height:1.4;color:var(--ink)">
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">非対話の claude -p</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">許可の問い合わせに答えられず、拒否される。必要なものは許可ルールに足す</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">新しいエージェント</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">公式は再起動不要。この環境では呼べなかった（原因は未確認）</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">omitClaudeMd</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">--agent で動かすときは無視される。Agent ツールから呼ぶときに効く</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">権限の範囲</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">「Bash は読み取りだけ」「出力先だけ」は本文の指示で、設定では縛れない</td></tr>
+        <tr><td style="padding:6px 14px;font-weight:800;background:var(--warn-soft);border-radius:10px 0 0 10px;white-space:nowrap">許可ルールを足す</td><td style="padding:6px 14px;background:var(--bg);border-radius:0 10px 10px 0">永続の設定。利用者の承認が要る。自動モードに止められることがある</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">権限の範囲は、本文の指示に頼る部分が残る</p><p class="next">次の一手：許可ルールを足す前に、承認を取る</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<!-- 8 資料づくり（図） -->
+<section class="slide">
+  <div class="eyebrow">サブエージェント詳細 ／ 役割の設計（作成済み）</div>
+  <h2>作成済みの 5 役は、権限と model を変える</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:17px;line-height:1.45">
+        <tr style="background:var(--accent-soft);text-align:left"><th>名前</th><th>tools</th><th>model</th><th>権限</th><th>動作確認</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>researcher</b></td><td>Read Grep Glob WebSearch WebFetch</td><td>sonnet</td><td>継承</td><td>動いた</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>verifier</b></td><td>上に Bash を足す。Write と Edit は禁止</td><td>opus</td><td>継承</td><td>動いた。許可なしは全件「取れなかった」</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>doc-organizer</b></td><td>Read Write Edit Glob Grep Bash</td><td>sonnet</td><td>acceptEdits</td><td>動いた</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>slide-builder</b></td><td>Read Write Edit Glob Grep Bash</td><td>sonnet</td><td>acceptEdits</td><td>動いた</td></tr>
+        <tr valign="top"><td><b>requirements-writer</b></td><td>同上</td><td>opus</td><td>acceptEdits</td><td>1 回動いた</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">書く役と確かめる役を、権限で分ける</p><p class="next">次の一手：段階 1 の 3 役から使う</p></div>
+    <p class="src">出典：設計 md §5、目録 md。隔離はすべてなし</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">サブエージェント詳細 ／ 役割の設計</div>
+  <h2>コードを書く 2 役は、worktree で隔離する</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table cellpadding="8" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:17px;line-height:1.45">
+        <tr style="background:var(--warn-soft);text-align:left"><th>名前（案）</th><th>tools</th><th>model</th><th>権限</th><th>隔離</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>mock-builder</b></td><td>Read Write Edit Bash Glob Grep</td><td>sonnet</td><td>acceptEdits</td><td>worktree（実績なし）</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td><b>react-builder</b></td><td>Read Write Edit Bash Glob Grep</td><td>sonnet</td><td>acceptEdits</td><td>worktree（実績なし）</td></tr>
+        <tr valign="top"><td><b>skill-auditor</b></td><td>Read Grep Glob</td><td>sonnet</td><td>plan</td><td>なし</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">書き込みが多い役ほど、隔離が先に要る</p><p class="next">次の一手：未決の規約を人が決める</p></div>
+    <p class="src">状態：2 役とも作成済み（各 1 回動作）。skill-auditor は未作成（設計案）</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">サブエージェント詳細 ／ 提案にない候補</div>
+  <h2>最も価値が高い候補は、検証エージェント</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 330" role="img" aria-label="提案にない候補を価値の高さで 3 列に分けた図">
+        <g font-weight="800">
+          <rect x="0" y="0" width="340" height="320" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="24" y="42" font-size="22">価値：高</text>
+          <text x="24" y="92" font-size="19">検証エージェント</text><text x="24" y="120" font-size="16" font-weight="400">一次情報に当てて裏を取る</text>
+          <text x="24" y="180" font-size="19">外部スキル点検</text><text x="24" y="208" font-size="16" font-weight="400">読むだけ。実行はしない</text>
+          <rect x="368" y="0" width="340" height="320" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="392" y="42" font-size="22">価値：中</text>
+          <text x="392" y="92" font-size="19">索引・探索</text><text x="392" y="120" font-size="16" font-weight="400">haiku で安く速く</text>
+          <text x="392" y="180" font-size="19">設計レビュー</text>
+          <text x="392" y="250" font-size="19">動作確認</text>
+          <rect x="736" y="0" width="340" height="320" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="760" y="42" font-size="22">価値：低〜中、低</text>
+          <text x="760" y="92" font-size="19">依存点の調査</text>
+          <text x="760" y="162" font-size="19">議事録の整理</text>
+          <text x="760" y="232" font-size="19">コミット・PR 作成</text>
+        </g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">高い 2 つは、検証と外部の点検</p><p class="next">次の一手：高の 2 つから検討する</p></div>
+    <p class="src">作らないもの：毎朝のダイジェスト、カレンダー反映（稼働済み）。設計案</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">サブエージェント詳細 ／ 連携の流れ</div>
+  <h2>受け渡しは、ファイルを介して行う</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 330" role="img" aria-label="資料づくりと画面づくりの連携の流れ">
+        <text x="0" y="22" font-size="18" font-weight="800" style="fill:#6b635a">資料づくり</text>
+        <g font-weight="800">
+          <rect x="0" y="36" width="238" height="100" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="20" y="78" font-size="19">researcher</text><text x="20" y="110" font-size="16" font-weight="400">候補を集める</text>
+          <rect x="279" y="36" width="238" height="100" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="299" y="78" font-size="19">doc-organizer</text><text x="299" y="110" font-size="16" font-weight="400">md に整理する</text>
+          <rect x="558" y="36" width="238" height="100" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="578" y="78" font-size="19">verifier</text><text x="578" y="110" font-size="16" font-weight="400">裏を取る</text>
+          <rect x="837" y="36" width="238" height="100" rx="12" fill="#ebe3f4" stroke="#6a4c93" stroke-width="2"/><text x="857" y="78" font-size="19">slide-builder</text><text x="857" y="110" font-size="16" font-weight="400">html を作る</text>
+        </g>
+        <g stroke="#6b635a" stroke-width="3" fill="none"><path d="M243 86 H273"/><path d="M265 78 L275 86 L265 94"/><path d="M522 86 H552"/><path d="M544 78 L554 86 L544 94"/><path d="M801 86 H831"/><path d="M823 78 L833 86 L823 94"/></g>
+        <text x="0" y="186" font-size="18" font-weight="800" style="fill:#6b635a">画面づくり</text>
+        <g font-weight="800">
+          <rect x="0" y="200" width="238" height="100" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="20" y="258" font-size="19">設計資料</text>
+          <rect x="279" y="200" width="238" height="100" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="299" y="242" font-size="19">mock-builder</text><text x="299" y="274" font-size="16" font-weight="400">html で試作</text>
+          <rect x="558" y="200" width="238" height="100" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="578" y="242" font-size="19">react-builder</text><text x="578" y="274" font-size="16" font-weight="400">テストまで書く</text>
+          <rect x="837" y="200" width="238" height="100" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2" stroke-dasharray="8 6"/><text x="857" y="258" font-size="19">（動作確認）</text>
+        </g>
+        <g stroke="#6b635a" stroke-width="3" fill="none"><path d="M243 250 H273"/><path d="M265 242 L275 250 L265 258"/><path d="M522 250 H552"/><path d="M544 242 L554 250 L544 258"/><path d="M801 250 H831"/><path d="M823 242 L833 250 L823 258"/></g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">順番を決めるのは、本体の会話</p><p class="next">次の一手：成果物をファイルで渡す</p></div>
+    <p class="src">状態：設計案。動作確認は候補の 1 つで、未作成</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">サブエージェント詳細 ／ 導入の順と既存の資産</div>
+  <h2>導入は、読み取り中心の役割から先に進める</h2>
+  <div class="body">
+    <div class="card fig">
+      <svg viewBox="0 0 1076 150" role="img" aria-label="導入の段階 1 から 3">
+        <g font-weight="800">
+          <rect x="0" y="0" width="340" height="150" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="20" y="34" font-size="20">段階 1</text><text x="20" y="66" font-size="17" font-weight="400">researcher・verifier</text><text x="20" y="92" font-size="17" font-weight="400">doc-organizer</text><text x="20" y="126" font-size="16" font-weight="400">読み取り中心で危険が小さい</text>
+          <rect x="368" y="0" width="340" height="150" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="388" y="34" font-size="20">段階 2</text><text x="388" y="66" font-size="17" font-weight="400">slide-html → slide-builder</text><text x="388" y="92" font-size="17" font-weight="400">skill-auditor</text><text x="388" y="126" font-size="16" font-weight="400">規則が先。点検は読み取り専用</text>
+          <rect x="736" y="0" width="340" height="150" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="756" y="34" font-size="20">段階 3</text><text x="756" y="66" font-size="17" font-weight="400">mock-builder</text><text x="756" y="92" font-size="17" font-weight="400">react-builder</text><text x="756" y="126" font-size="16" font-weight="400">書き込みが多く、規則が先に要る</text>
+        </g>
+      </svg>
+    </div>
+    <div class="card fig grow" style="margin-top:14px">
+      <table cellpadding="5" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:16px;line-height:1.4">
+        <tr style="background:var(--accent-soft);text-align:left"><th>既存の資産</th><th>関係</th></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td>Explore、Plan、general-purpose</td><td>探索と計画は足りる</td></tr>
+        <tr valign="top" style="border-bottom:1px solid var(--line)"><td>.claude/skills</td><td>事前に読み込ませる候補</td></tr>
+        <tr valign="top"><td>~/.claude/agents の 3 件</td><td>MCP に依存。12/5 は接続に失敗</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">安全な役割から始め、規則を先に作る</p><p class="next">次の一手：段階 1 から使う</p></div>
+    <p class="src">状態：段階 1〜4 の役は作成済み（各 1 回動作）</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">サブエージェント詳細 ／ 作った 4 つの強みと比較</div>
+  <h2>汎用エージェントと比べると、差は小さい</h2>
+  <div class="body">
+    <div class="card fig grow">
+        <table cellpadding="6" cellspacing="0" style="width:100%;border-collapse:collapse;font-size:18px;line-height:1.5">
+          <tr style="background:var(--accent-soft);text-align:left"><th colspan="2">slide-builder と汎用の比較（各 1 回）</th></tr>
+          <tr valign="top" style="border-bottom:1px solid var(--line)"><td>枚数、混入</td><td>差なし</td></tr>
+          <tr valign="top" style="border-bottom:1px solid var(--line)"><td>直した check.py</td><td>0 件。汎用は 1 件</td></tr>
+          <tr valign="top" style="border-bottom:1px solid var(--line)"><td>返答の対応表</td><td>slide-builder にだけある</td></tr>
+          <tr valign="top"><td>費用</td><td>0.65 と 0.73 ドル。判断不能</td></tr>
+        </table>
+    </div>
+    <p class="src">状態：比較は各 1 回で、ばらつき未確認。作成済みの役も各 1 回動作。強みは条件つき</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">5 資料づくり ／ 動かして確認</div>
+  <h2>資料は、見出しを先に決め、check.py で測る</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 250" role="img" aria-label="作る順と check.py の守備範囲">
+        <g font-weight="800" font-size="19">
+          <rect x="0" y="0" width="196" height="60" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="98" y="38" text-anchor="middle">見出しを決める</text>
+          <path d="M200 30 H216" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="220" y="0" width="196" height="60" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="318" y="38" text-anchor="middle">1 枚 1 文</text>
+          <path d="M420 30 H436" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="440" y="0" width="196" height="60" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="538" y="38" text-anchor="middle">型に書く</text>
+          <path d="M640 30 H656" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="660" y="0" width="196" height="60" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="758" y="38" text-anchor="middle">check.py</text>
+          <path d="M860 30 H876" stroke="#6b635a" stroke-width="3" fill="none"/>
+          <rect x="880" y="0" width="196" height="60" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="978" y="38" text-anchor="middle">対応表</text>
+
+          <rect x="0" y="84" width="520" height="166" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="20" y="122" font-size="22">check.py で測れる</text>
+          <text x="20" y="160" font-weight="400">はみ出し、文字数、図の有無</text><text x="20" y="194" font-weight="400">文字だけの連続</text><text x="20" y="228" font-weight="400">図の文字が箱の右端を超える</text>
+          <rect x="556" y="84" width="520" height="166" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="576" y="122" font-size="22">測れない（目で見る）</text>
+          <text x="576" y="160" font-weight="400">図の中の文字の重なり</text><text x="576" y="194" font-weight="400">色の見やすさ</text>
+        </g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">1 枚 220 字まで。md にない内容は足さない</p><p class="next">次の一手：図はブラウザで開いて見る</p></div>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+<!-- 9 要件定義（図） -->
+<!-- 10 まとめ -->
+<section class="slide">
+  <div class="eyebrow">まとめ</div>
+  <h2>続けて使えるのは、確認の済んだ範囲まで</h2>
+  <div class="body">
+    <div class="cols c2">
+      <div class="card accent"><ul><li>置き場所は 5 層で選ぶ</li><li>外部と移行は公式の記録で確かめる</li><li>強みは権限、形、完成条件</li></ul></div>
+      <div class="card fig">
+        <svg viewBox="0 0 544 284" role="img" aria-label="確認の状況">
+          <g font-weight="800">
+            <rect x="0" y="0" width="544" height="80" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="20" y="34" font-size="20">確認済み：2〜5 節</text><text x="20" y="62" font-size="16" font-weight="400">整理のみ：1 節 ／ 設計案：6 節</text>
+            <rect x="0" y="94" width="544" height="190" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="20" y="128" font-size="20">確認していない</text>
+            <g font-size="16" font-weight="400"><text x="20" y="156">5 層は公式の分類でない</text><text x="20" y="180">npm 経由の配布の詳細</text><text x="20" y="204">汎用エージェント比較のばらつき</text><text x="20" y="228">各エージェントの再現性</text><text x="20" y="252">isolation: worktree の実績</text><text x="20" y="276">2026-12-05 以降の CHANGELOG</text></g>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="src">出典：claude_tips.md（2026-12-05）</p>
+  </div>
+  <div class="foot"><span>Claude Code 運用 tips</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → ／ クリック：移動　F：全画面　P：印刷</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

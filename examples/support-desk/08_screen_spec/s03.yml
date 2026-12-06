@@ -1,0 +1,91 @@
+# 画面設計書（架空の例）。画面 S003「内容の確認」。schema_version 1.1
+# 元：03_requirements_approved.md の FR-012、FR-013、NFR-001、NFR-002（要件は仮承認）
+schema_version: 1.1
+screen_id: S003
+screen_name: 内容の確認
+source_requirements: [FR-012, FR-013, NFR-001, NFR-002]
+
+display_items:
+  - "no": 1
+    component_id: "01"
+    function_id: S003-FN-01-01
+    id: steps
+    kind: 表示部品
+    type: ステップ表示
+    name: 進行表示
+    text: 1 注文番号 / 2 商品 / 3 理由 / 4 返送方法 / 5 確認
+    constraints: 現在の段階（5 確認）を強調する
+  - "no": 2
+    component_id: "02"
+    function_id: S003-FN-02-01
+    id: summary_order_no
+    kind: 表示部品
+    type: 表示項目
+    name: 注文番号
+    text: 入力された注文番号
+  - "no": 3
+    component_id: "02"
+    function_id: S003-FN-02-02
+    id: summary_items
+    kind: 表示部品
+    type: 表示項目
+    name: 返品する商品
+    text: 選んだ商品の、商品名と型番
+  - "no": 4
+    component_id: "02"
+    function_id: S003-FN-02-03
+    id: summary_reason
+    kind: 表示部品
+    type: 表示項目
+    name: 理由
+    text: 選んだ理由。「その他」のときは、自由記入の内容を括弧で続ける
+  - "no": 5
+    component_id: "03"
+    function_id: S003-FN-03-01
+    id: customer_name
+    kind: 表示部品
+    type: 表示項目
+    name: お客様の氏名
+    text: 苗字だけを「◯◯ 様」の形で表示する。名前は、画面のどこにも表示しない
+  - "no": 6
+    component_id: "03"
+    function_id: S003-FN-03-02
+    id: customer_phone
+    kind: 表示部品
+    type: 表示項目
+    name: お客様の電話番号
+    text: 下四桁だけを表示し、それより前の桁は「*」で隠す
+  - "no": 7
+    component_id: "04"
+    function_id: S003-FN-04-01
+    id: back_button
+    kind: 制御
+    type: ボタン
+    name: 戻る
+    text: 戻る
+  - "no": 8
+    component_id: "04"
+    function_id: S003-FN-04-02
+    id: register_button
+    kind: 制御
+    type: ボタン
+    name: 受付を登録する
+    text: 受付を登録する
+    constraints: 受付番号の採番（FR-011）は、確認が要る点（Q5、Q16）が決まるまで仕様を定めない
+
+actions:
+  - id: act.back
+    trigger: 「戻る」ボタン押下（S003-FN-04-01）
+    steps:
+      - 入力済みの内容を保持して、前の段階（理由と返送方法）へ遷移する
+    navigate_to: S002（返品の理由と返送方法）
+  - id: act.register
+    trigger: 「受付を登録する」ボタン押下（S003-FN-04-02）
+    steps:
+      - 確認が要る（Q5、Q16）
+
+messages: []
+
+layout_states:
+  - key: initial
+    description: 入力済みの内容が一覧で出る。個人情報は、苗字と電話の下四桁だけ

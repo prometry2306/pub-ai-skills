@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>人の役割5つと、ハーネス・Evals・トレースが強化学習の基盤になる、という整理（図の知識）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11-1-ai-5">1.1 図1: AI 時代に、人が担う5つの役割</a></li><li><a href="#12-2">1.2 図2: 汎用モデルでハーネス・評価基盤・トレースを蓄積すると、強化学習の基盤ができる</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="5evals">人の役割5つと、ハーネス・Evals・トレースが強化学習の基盤になる、という整理（図の知識）</h1>
+<ul>
+<li>出典: ブログ掲載と思われる図2枚（画像内に出典の表記はない）。内容は、松尾研究所テックブログ②（2026-08-07、<a href="https://zenn.dev/mkj/articles/2c2424a6bc3270">https://zenn.dev/mkj/articles/2c2424a6bc3270</a> ）の本文の要約と整合する。画像の文言は転記せず、要点だけを自分の言葉でまとめた。<strong>図の出典は、画像だけでは特定できていない</strong></li>
+<li>補助的に確認した資料: Anthropic「Demystifying evals for AI agents」（2026-01-09、Mikaela Grace ほか）<a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents</a></li>
+<li>関連ノート: <a href="02_bs-thinking.html">02_bs-thinking.md</a>（BS 思考の裏づけ）、<a href="01_ai-asset.html">01_ai-asset.md</a>、<a href="../ai-agent/01_anthropic-building-effective-agents_verify.html">01_anthropic-building-effective-agents_verify.md</a>、<a href="../ai-agent/02_arpable-ai-agent-implementation_verify.html">02_arpable-ai-agent-implementation_verify.md</a></li>
+<li>検証日: 2026-10-12</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11-1-ai-5">1.1 図1: AI 時代に、人が担う5つの役割</h3>
+<p>人は、AI エージェントに<strong>意図を指示</strong>し、ループを<strong>設計・監督</strong>し、アウトプットを<strong>評価し、意思決定する</strong>（図の右側の関係）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>役割</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1. ループ改善</strong>（任せ方を決める）</td>
+<td>どこまで AI に任せ、どこで人が割り込むかを設計し、使うほど賢くなる仕組みにする。</td>
+</tr>
+<tr>
+<td><strong>2. 評価設計</strong>（良し悪しを判断）</td>
+<td>良い仕事の基準を言語化し、AI が採点できる明示ルール（Eval）にする。</td>
+</tr>
+<tr>
+<td><strong>3. 意図の指示</strong>（目的を与える）</td>
+<td>目的・制約・成功基準を与える。AI はこれらを自分では決められない。</td>
+</tr>
+<tr>
+<td><strong>4. 品質管理</strong>（監督する）</td>
+<td>中間成果物を監視し、例外のときに割り込む。</td>
+</tr>
+<tr>
+<td><strong>5. 意思決定・判断</strong>（引き受ける）</td>
+<td>最終判断と説明責任は、人に残る。</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-2">1.2 図2: 汎用モデルでハーネス・評価基盤・トレースを蓄積すると、強化学習の基盤ができる</h3>
+<p>汎用モデルをベースに、ハーネスや評価基盤を作り込み、トレースを蓄積しておくと、<strong>強化学習の基盤が自ずとできており、自社モデルの構築によって、性能を上げつつ低コストなモデルに移行することもありうる</strong>。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>運用で作るもの</th>
+<th>内容</th>
+<th>強化学習での対応</th>
+<th>対応の説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ハーネス</strong></td>
+<td>エージェントが動く環境（プロンプト、ツール、実行ループ）</td>
+<td><strong>学習環境</strong></td>
+<td>エージェントが行動して報酬を受ける場。ツール群と実行ループにあたる。</td>
+</tr>
+<tr>
+<td><strong>評価（Evals）</strong></td>
+<td>AI が業務で使えるかの評価基盤</td>
+<td><strong>報酬設計</strong></td>
+<td>報酬の設計にあたる。この対応づけは、出典側の見方。</td>
+</tr>
+<tr>
+<td><strong>トレース</strong></td>
+<td>モデルが動いた記録（入力、ツール呼び出し、出力、フィードバック）</td>
+<td><strong>学習データ</strong></td>
+<td>学習データにあたる。実業務のデータは、機密・個人情報の扱いを先に決める。</td>
+</tr>
+</tbody>
+</table></div>
+<p>性能のイメージ: まず<strong>ハーネスで性能を引き上げ</strong>、頭打ちになったら、<strong>特化型モデルに移行して、特定の業務で高性能かつ低コストにする</strong>。</p>
+<h2 id="2">2. 検証結果</h2>
+<p>確認できたものだけを記載する。</p>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>図の内容が、松尾研究所テックブログ②の本文の要約（監督者の5つの役割、ハーネス＝学習環境・評価基盤＝報酬設計・運用ログ＝学習データ）と整合する</td>
+<td>整合</td>
+<td>②の本文を取得して確認（図そのものは本文からは読めない。図は利用者提供の画像で確認）</td>
+</tr>
+<tr>
+<td>「トレース」にあたる記録: Anthropic の資料では、transcript（trace、trajectory とも呼ぶ）を「trial の完全な記録。出力、ツール呼び出し、推論、中間結果を含む」と定義している</td>
+<td>整合</td>
+<td>Anthropic の evals の記事。図は、トレースを「入力、ツールコール、出力、ユーザーのフィードバック等の一連のログ」とする（Anthropic の定義には、ユーザーのフィードバックは明記されていない）</td>
+</tr>
+<tr>
+<td>「Evals ＝ 実業務ベースのテストケース集 + 評価判定ロジック」</td>
+<td>整合</td>
+<td>Anthropic の記事の定義（eval は、入力に対する出力を採点ロジックで評価するテスト。task は入力と成功基準を持つ単一のテストで、grader が採点する）と、構造が一致する</td>
+</tr>
+<tr>
+<td>評価を、実際の失敗から作る</td>
+<td>整合</td>
+<td>Anthropic の記事は、「実際の失敗から作った20〜50の単純なタスク」から始めることを勧め、本番運用中ならバグ報告やサポートへの報告を、テストケースに変換するとしている</td>
+</tr>
+<tr>
+<td>「暗黙知だった基準を、明示ルールに翻訳する」</td>
+<td>整合</td>
+<td>Anthropic の記事は、2人の専門家が独立して同じ合否判定を出せる、曖昧さのないタスクにすることを求め、参照解で、解けることと採点の正しさを確認するとしている</td>
+</tr>
+<tr>
+<td>graders の種類と使い分け</td>
+<td>参考</td>
+<td>Anthropic の記事: コードベース（速く再現性が高いが、表現のゆらぎに弱い）、モデルベース（柔軟だが非決定的で、人による較正が要る）、人（基準になるが高コスト）。<strong>決定的な grader を優先する</strong>ことを勧める</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 注意点</h3>
+<ol>
+<li><strong>「Evals ＝ 報酬関数となりうる」は、松尾研究所側の対応づけである。</strong> Anthropic の evals の記事には、強化学習・報酬関数・学習データとしての利用への言及が<strong>ない</strong>（製品チームと研究チームの連携に役立つ、「研究者が最適化の対象にできる指標を定義する」手段としての言及はある）。評価は、まず<strong>品質を測り、後退を防ぐための道具</strong>であり、報酬として使えるかは別の設計問題である。</li>
+<li><strong>「実業務のデータは、合成データより価値が高い」に、根拠が示されていない。</strong> 図には、出典も数値もない。</li>
+<li><strong>「特化型モデルへの移行で、高性能かつ低コストになる」は、図の中でも「ありうる」と留保されている。</strong> 性能のグラフは「イメージ」で、実測ではない。</li>
+<li><strong>学習に使うデータには、別の確認が要る。</strong> 実業務のトレースには、個人情報・機密情報が含まれうる。学習への利用が許されるかは、契約、社内規程、法令の確認が前提になる（図には言及がない）。</li>
+<li><strong>「1人が N 体のエージェントを束ねる」「人は作業者から監督者へ」は、将来像（見通し）である。</strong> 実績や根拠は示されていない。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<p>「人が何をするか」を、<strong>作業ではなく設計と判断</strong>として整理した図1は、導入ガイドの<strong>役割分担</strong>として、そのまま使える。図2は、<strong>運用の副産物（ハーネス、評価、トレース）が、後に自社モデルの学習基盤になりうる</strong>という、資産化（BS 思考）の具体像を示している。</p>
+<p>他のノートとの対応は次のとおり。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>図の論点</th>
+<th>対応する資料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>意図の指示、意思決定・判断（責任は人に残る）</td>
+<td><a href="../ai-agent/02_arpable-ai-agent-implementation_verify.html">arpable の導入ガイド</a>: AI の行動を4段階に分け、承認の置き方を決める。Go / No-Go の最終判断者を事前に決める</td>
+</tr>
+<tr>
+<td>品質管理（中間成果物の監視、例外で割り込む）</td>
+<td><a href="../ai-agent/01_anthropic-building-effective-agents_verify.html">Anthropic の設計ガイド</a>: 人間のチェックポイント、停止条件、サンドボックスとガードレール</td>
+</tr>
+<tr>
+<td>評価設計（暗黙知を明示ルールに）</td>
+<td>Anthropic の evals の記事（20〜50の実際の失敗から作る、2人の専門家が同じ判定を出せる）、<a href="../ai-agent/03_ainow-ai-agent-difficulty_verify.html">AINOW の難しい理由</a>（評価基準を先に決める）</td>
+</tr>
+<tr>
+<td>ループ改善・データフライホイール、トレースの蓄積</td>
+<td><a href="02_bs-thinking.html">BS 思考の裏づけ</a>: 個人に宿る知識（人的資本）を、組織に残る構造資本へ移す仕組み</td>
+</tr>
+</tbody>
+</table></div>
+<p>採用する場合の順序は次のとおり。</p>
+<ol>
+<li><strong>評価（Eval）を先に作る</strong>: 実際の失敗から20〜50件。2人の専門家が同じ合否を出せる形にする</li>
+<li><strong>ハーネスを整える</strong>: プロンプト、ツール、実行ループ。ここまでで、多くの業務は、実用水準に届く</li>
+<li><strong>トレースを残す</strong>: 入力、ツールコール、出力、フィードバック。個人情報・機密の扱いを、先に決める</li>
+<li><strong>人の役割を決める</strong>: 意図の指示、品質管理、最終判断（署名する人）を、ステップごとに決める</li>
+<li><strong>特化型モデルは、ハーネスで届かない領域が見えてから検討する</strong>（②の記事の推奨順序と同じ）</li>
+</ol>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>松尾研究所テックブログ②: <a href="https://zenn.dev/mkj/articles/2c2424a6bc3270">https://zenn.dev/mkj/articles/2c2424a6bc3270</a></li>
+<li>Anthropic「Demystifying evals for AI agents」: <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+# 画面設計書（架空の例）。画面 S001「注文番号と商品の選択」。schema_version 1.1
+# 元：03_requirements_approved.md の FR-001、FR-002、FR-012（要件は仮承認）
+schema_version: 1.1
+screen_id: S001
+screen_name: 注文番号と商品の選択
+source_requirements: [FR-001, FR-002, FR-012]
+
+display_items:
+  - "no": 1
+    component_id: "01"
+    function_id: S001-FN-01-01
+    id: steps
+    kind: 表示部品
+    type: ステップ表示
+    name: 進行表示
+    text: 1 注文番号 / 2 商品 / 3 理由 / 4 返送方法 / 5 確認
+    constraints: 現在の段階（1 注文番号、2 商品）を強調する
+  - "no": 2
+    component_id: "02"
+    function_id: S001-FN-02-01
+    id: order_no
+    kind: 表示部品
+    type: テキスト入力
+    name: 注文番号
+    constraints: "形は A-日付 8 桁-連番 4 桁（例 A-20261201-0042）"
+  - "no": 3
+    component_id: "02"
+    function_id: S001-FN-02-02
+    id: lookup_button
+    kind: 制御
+    type: ボタン
+    name: 商品を呼び出す
+    text: 商品を呼び出す
+  - "no": 4
+    component_id: "03"
+    function_id: S001-FN-03-01
+    id: item_list
+    kind: 表示部品
+    type: 表
+    name: 注文の商品一覧
+    text: 商品名と型番を、商品ごとに 1 行で表示する
+    visibility:
+      visible_when: [order_loaded]
+  - "no": 5
+    component_id: "03"
+    function_id: S001-FN-03-02
+    id: item_check
+    kind: 表示部品
+    type: チェックボックス
+    name: 返品の対象にする
+    constraints: 商品ごとに 1 つ。複数選べる。初期は未選択
+    visibility:
+      visible_when: [order_loaded]
+  - "no": 6
+    component_id: "04"
+    function_id: S001-FN-04-01
+    id: next_button
+    kind: 制御
+    type: ボタン
+    name: 次へ（理由）
+    text: 次へ（理由）
+    enabled_when: [order_loaded, item_selected]
+
+actions:
+  - id: act.lookup
+    trigger: 「商品を呼び出す」ボタン押下（S001-FN-02-02）
+    steps:
+      - "注文番号の形が正しく、注文管理システムにある: 商品一覧を表示し、選択を空にする"
+      - "注文番号の形が正しくない: エラーを表示する（MSG-001）"
+      - "注文番号が注文管理システムにない: エラーを表示し、商品一覧を消す（MSG-002）"
+  - id: act.next
+    trigger: 「次へ（理由）」ボタン押下（S001-FN-04-01）
+    steps:
+      - 選んだ商品を保持して、次の段階（理由）へ遷移する
+    navigate_to: S002（返品の理由と返送方法）
+
+messages:
+  - id: MSG-001
+    function_id: S001-FN-02-02
+    condition: 注文番号の形が正しくないまま「商品を呼び出す」を押した
+    text: 注文番号の形が正しくありません（例：A-20261201-0042）。
+    location: ボタンの下
+  - id: MSG-002
+    function_id: S001-FN-02-02
+    condition: 注文番号が注文管理システムにない
+    text: その注文番号は、注文管理システムにありません。
+    location: ボタンの下
+
+layout_states:
+  - key: initial
+    description: 注文番号が空。商品一覧は出ない。「次へ」は押せない
+  - key: order_loaded
+    description: 商品が呼び出された。一覧が出る。1 件も選ばないうちは「次へ」は押せない

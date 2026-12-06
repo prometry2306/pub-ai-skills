@@ -1,0 +1,25 @@
+| 要件 | 根拠 | 状態 | モック | React |
+|---|---|---|---|---|
+| FR-001 | R-001 | 承認済み | 01_order.html | api.js、rules.js、Order.jsx |
+| FR-002 | R-002 | 承認済み | 01_order.html | rules.js、Order.jsx |
+| FR-003 | R-003 | 承認済み | 02_reason.html | rules.js、Reason.jsx |
+| FR-004 | R-003 | 承認済み | 02_reason.html | rules.js、Reason.jsx |
+| FR-005 | R-004 | 承認済み | 02_reason.html | rules.js、Reason.jsx |
+| FR-006 | R-005 | 承認済み | 02_reason.html | api.js、config.js、rules.js、Reason.jsx |
+| FR-007 | R-006 | 承認済み | 05_settings.html | — |
+| FR-008 | R-007 | 承認済み | 04_history.html | — |
+| FR-009 | R-009 | 承認済み | 05_settings.html | — |
+| FR-010 | R-010 | 承認済み | — | — |
+| FR-011 | R-011 | 承認済み | 03_confirm.html | — |
+| FR-012 | R-012 | 承認済み | 01_order.html、02_reason.html、03_confirm.html | Guard.jsx、Steps.jsx、main.jsx、Confirm.jsx、Order.jsx、Reason.jsx |
+| FR-013 | R-013 | 承認済み | 02_reason.html、03_confirm.html | Confirm.jsx、Reason.jsx、session.jsx |
+| NFR-001 | R-008 | 承認済み | 03_confirm.html、04_history.html | api.js、Confirm.jsx、session.jsx |
+| NFR-002 | R-008 | 承認済み | 03_confirm.html | api.js、Confirm.jsx、session.jsx |
+| NFR-003 | R-008 | 承認済み | — | — |
+| NFR-004 | R-014 | 承認済み | — | — |
+
+W1 FR-010 は、モックにも React にも記録がない
+W1 NFR-003 は、モックにも React にも記録がない
+W1 NFR-004 は、モックにも React にも記録がない
+W3 提案：mock examples/support-desk/04_mock/index.html
+要望 14 件、要件 17 件、モック 18 件の記録、React 30 件の記録。指摘 0 件、報告 4 件

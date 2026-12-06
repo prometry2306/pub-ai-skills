@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude エージェントの評価・監視・コスト</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #231f1b; --sub: #6b635a; --line: #ded8cc;
+    --accent: #c4552d; --accent-soft: #f6e3da;
+    --blue: #2f5d8a; --blue-soft: #e1ebf4;
+    --green: #3b7a57; --green-soft: #e0efe6;
+    --warn: #9b6a12; --warn-soft: #f7ebcf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --paper: #1d1a16; --ink: #f1ece3; --sub: #a39a8d; --line: #342f28;
+      --accent: #e8805a; --accent-soft: #3a241b;
+      --blue: #7fb0dd; --blue-soft: #1c2a38;
+      --green: #7fc59b; --green-soft: #1b2e23;
+      --warn: #e2b657; --warn-soft: #382d14;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+
+  /* 1280×720 の舞台を、画面に合わせて拡縮する */
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide { position: absolute; inset: 0; background: var(--paper); padding: 52px 80px 64px;
+    display: none; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .slide.on { display: flex; }
+
+  h1, h2, h3, p, ul { margin: 0; }
+  .eyebrow { font-size: 16px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 10px; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 18px; }
+  h3 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  p, li { font-size: 21px; line-height: 1.55; }
+  .sub { color: var(--sub); }
+  .small { font-size: 18px; }
+  ul { padding-left: 1.2em; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; fill: #231f1b; }
+
+  /* タイトル */
+  .title { justify-content: center; }
+  .title h1 { font-size: 64px; line-height: 1.15; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 14px; }
+  .title .lead { font-size: 24px; color: var(--sub); line-height: 1.5; margin-bottom: 26px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 4px 0 20px; }
+
+  /* カード */
+  .cols { display: grid; gap: 18px; flex: 1; min-height: 0; }
+  .c3 { grid-template-columns: repeat(3, 1fr); }
+  .r2 { grid-template-rows: 1fr 1fr; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; background: var(--bg); min-height: 0; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; }
+  .card.blue { background: var(--blue-soft); border-color: transparent; }
+  .card.green { background: var(--green-soft); border-color: transparent; }
+  .card.warn { background: var(--warn-soft); border-color: transparent; }
+  .card .ic { font-size: 34px; line-height: 1.1; }
+  .card h3 { margin-top: 4px; }
+  .card p { font-size: 19px; line-height: 1.45; color: var(--sub); }
+  .card .how { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--ink); font-size: 19px; }
+  .card.nb .how { border: 0; padding: 0; margin: 0; }
+  .note { border-left: 6px solid var(--warn); background: var(--warn-soft); border-radius: 0 12px 12px 0; padding: 12px 20px; margin-top: 16px; font-size: 20px; line-height: 1.5; }
+  .note.ok { border-left-color: var(--green); background: var(--green-soft); }
+  .tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 2px 12px; border-radius: 999px; margin: 6px 6px 0 0; }
+  .t-blue { background: var(--blue-soft); color: var(--blue); }
+  .t-green { background: var(--green-soft); color: var(--green); }
+  .t-accent { background: var(--accent-soft); color: var(--accent); }
+  .score { text-align: center; }
+  .score .big { font-size: 64px; font-weight: 800; line-height: 1.05; }
+  .s2 .big { color: var(--green); } .s1 .big { color: var(--warn); } .s0 .big { color: var(--accent); }
+  pre { background: var(--blue-soft); color: var(--ink); border-radius: 12px; padding: 12px 18px; margin: 12px 0 0;
+    font: 18px/1.5 ui-monospace, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 24px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  .grow { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+
+  /* 操作 */
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+</style>
+</head>
+<body>
+<a class="back-top" href="../README.md" style="position:fixed;top:8px;left:12px;z-index:100;font:13px/1.4 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#231f1b;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)">← 調査結果&amp;Tips</a>
+<div id="viewport">
+<div id="stage">
+
+<!-- 1 タイトル -->
+<section class="slide title">
+  <div class="eyebrow">Claude Code ／ 運用の整理</div>
+  <h1>Claude エージェントの<br>評価・監視・コスト</h1>
+  <div class="bar"></div>
+  <p class="lead">Skill やエージェントの「品質」と「コスト」を、数値で追うための整理です。<br>しきい値は、案件ごとに決めてください。</p>
+
+  <svg viewBox="0 0 1120 210" role="img" aria-label="測って直すループ：成功条件、実行、ログ、集計、直す、の順に回る">
+    <defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c4552d"/></marker></defs>
+    <g stroke="#c4552d" stroke-width="3" fill="none" marker-end="url(#ar)">
+      <line x1="184" y1="55" x2="231" y2="55"/><line x1="419" y1="55" x2="466" y2="55"/>
+      <line x1="654" y1="55" x2="701" y2="55"/><line x1="889" y1="55" x2="936" y2="55"/>
+      <path d="M1030,110 C1030,190 90,190 90,112"/>
+    </g>
+    <g text-anchor="middle" font-weight="800" font-size="23">
+      <rect x="0" y="10" width="180" height="90" rx="14" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="90" y="52">① 成功条件</text><text x="90" y="82" font-weight="400" font-size="18">先に書く</text>
+      <rect x="235" y="10" width="180" height="90" rx="14" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="325" y="52">② 実行する</text><text x="325" y="82" font-weight="400" font-size="18">Skill を動かす</text>
+      <rect x="470" y="10" width="180" height="90" rx="14" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="560" y="52">③ ログ</text><text x="560" y="82" font-weight="400" font-size="18">1 実行 = 1 行</text>
+      <rect x="705" y="10" width="180" height="90" rx="14" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="795" y="52">④ 集計する</text><text x="795" y="82" font-weight="400" font-size="18">週に 1 回</text>
+      <rect x="940" y="10" width="180" height="90" rx="14" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="1030" y="52">⑤ 直す</text><text x="1030" y="82" font-weight="400" font-size="18">3 章の順</text>
+    </g>
+    <text x="560" y="168" font-size="19" text-anchor="middle" style="fill:#6b635a">直したら、また ② へ。良くなったかは、数値で確かめる</text>
+  </svg>
+</section>
+
+<!-- 2 評価指標 -->
+<section class="slide">
+  <div class="eyebrow">1 評価指標</div>
+  <h2>6 つの物差しで、品質とコストを測る</h2>
+  <div class="cols c3 r2">
+    <div class="card"><div class="ic">🎯</div><h3>成功率</h3><p>目的を達成した実行の割合</p><p class="how">成功条件を先に決め、実行ごとに ○× を付ける</p></div>
+    <div class="card"><div class="ic">🔍</div><h3>精度（正確性）</h3><p>出力が正しいか</p><p class="how">正解のあるテストケースと照合。無ければ人が採点</p></div>
+    <div class="card"><div class="ic">⏱️</div><h3>応答時間</h3><p>依頼から完了までの時間</p><p class="how">開始と終了の時刻をログに残す</p></div>
+    <div class="card"><div class="ic">🪙</div><h3>コスト</h3><p>トークン量と料金</p><p class="how">実行ごとの入出力トークンを記録して合計</p></div>
+    <div class="card"><div class="ic">🙂</div><h3>ユーザー満足度</h3><p>使った人の評価</p><p class="how">実行後に「良い／悪い」と、自由記述</p></div>
+    <div class="card"><div class="ic">⚠️</div><h3>エラー率</h3><p>例外・失敗の割合</p><p class="how">エラーを種類別に数える</p></div>
+  </div>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 3 成功条件 -->
+<section class="slide">
+  <div class="eyebrow">1 評価指標</div>
+  <h2>先に「成功条件」を書く</h2>
+  <p class="sub">成功条件が決まっていないと、成功率も精度も測れません。出発点は、ここです。</p>
+  <div class="grow">
+    <p class="small sub" style="margin-bottom:12px;">例：議事録の要約</p>
+    <div class="cols c3" style="flex:none;">
+      <div class="card green nb"><div class="ic">✅</div><h3>抜けなし</h3><p class="how">決定事項の抜けが <b>0 件</b>（原文と照合）</p></div>
+      <div class="card blue nb"><div class="ic">📏</div><h3>長さ</h3><p class="how"><b>500 字以内</b></p></div>
+      <div class="card accent nb"><div class="ic">👤</div><h3>正確さ</h3><p class="how">担当者名と期限が、<b>原文のとおり</b></p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 4 監視 3 層 -->
+<section class="slide">
+  <div class="eyebrow">2 監視</div>
+  <h2>監視を 3 層に分ける</h2>
+  <p class="sub small" style="margin-bottom:10px;">下の層から順に見る。土台（稼働）が止まっていたら、品質も運用も見られない。</p>
+  <svg viewBox="0 0 1120 392" role="img" aria-label="監視の 3 層。下から稼働、品質、運用">
+    <g>
+      <rect x="236" y="0" width="884" height="120" rx="16" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+      <rect x="0" y="0" width="220" height="120" rx="16" fill="#9b6a12"/>
+      <text x="110" y="54" style="fill:#fff" font-weight="800" font-size="34" text-anchor="middle">運用</text>
+      <text x="110" y="88" style="fill:#fff" font-size="18" text-anchor="middle">安全で、続けられるか</text>
+      <text x="262" y="50" font-weight="800" font-size="24">コスト監視 ／ 安全性チェック ／ レポート生成</text>
+      <text x="262" y="88" font-size="19" style="fill:#6b635a">費用が膨らんでいないか。禁止事項を破っていないか。関係者へ報告できるか</text>
+
+      <rect x="236" y="136" width="884" height="120" rx="16" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/>
+      <rect x="0" y="136" width="220" height="120" rx="16" fill="#3b7a57"/>
+      <text x="110" y="190" style="fill:#fff" font-weight="800" font-size="34" text-anchor="middle">品質</text>
+      <text x="110" y="224" style="fill:#fff" font-size="18" text-anchor="middle">良いか</text>
+      <text x="262" y="186" font-weight="800" font-size="24">応答品質評価 ／ ユーザーフィードバック ／ 変更・差分追跡</text>
+      <text x="262" y="224" font-size="19" style="fill:#6b635a">出力の質が落ちていないか。指示を変えたら良くなったか</text>
+
+      <rect x="236" y="272" width="884" height="120" rx="16" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+      <rect x="0" y="272" width="220" height="120" rx="16" fill="#2f5d8a"/>
+      <text x="110" y="326" style="fill:#fff" font-weight="800" font-size="34" text-anchor="middle">稼働</text>
+      <text x="110" y="360" style="fill:#fff" font-size="18" text-anchor="middle">動いているか</text>
+      <text x="262" y="322" font-weight="800" font-size="24">実行ログ収集 ／ 失敗率監視 ／ レイテンシ監視 ／ 例外・エラー検知</text>
+      <text x="262" y="360" font-size="19" style="fill:#6b635a">止まっていないか、遅くなっていないか</text>
+    </g>
+  </svg>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 5 最小構成 -->
+<section class="slide">
+  <div class="eyebrow">2 監視</div>
+  <h2>最小構成：まず始めるなら</h2>
+  <div class="cols c3" style="flex:none;">
+    <div class="card blue"><div class="ic">1️⃣</div><h3>1 行残す</h3><p>実行ごとに、下の 1 行を記録する。</p></div>
+    <div class="card green"><div class="ic">2️⃣</div><h3>週 1 回集計</h3><p>失敗率とコストを数える。</p></div>
+    <div class="card accent"><div class="ic">3️⃣</div><h3>原因を分類</h3><p>失敗には一言添える。</p>
+      <span class="tag t-accent">指示が悪い</span><span class="tag t-blue">情報不足</span><span class="tag t-green">ツール不具合</span></div>
+  </div>
+  <div class="grow" style="justify-content:flex-start; margin-top:22px;">
+    <p class="small sub">ログの 1 行（CSV の列）の例：</p>
+    <pre>日時,タスク,結果(成功/失敗),原因の分類,入力トークン,出力トークン,所要秒,メモ</pre>
+  </div>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 6 最適化 -->
+<section class="slide">
+  <div class="eyebrow">3 最適化</div>
+  <h2>最適化の順序：効果が大きく、リスクが小さい順</h2>
+  <svg viewBox="0 0 1120 410" role="img" aria-label="最適化の 5 段の階段">
+    <g text-anchor="middle">
+      <rect x="0"   y="290" width="208" height="120" rx="10" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+      <text x="104" y="322" font-weight="800" font-size="24">① 外す</text>
+      <text x="104" y="350" font-size="18">コンテキスト最適化</text><text x="104" y="374" font-size="18">ツール削減・整理</text>
+      <text x="104" y="402" font-size="16" style="fill:#6b635a">コスト・精度に効く</text>
+
+      <rect x="228" y="235" width="208" height="175" rx="10" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+      <text x="332" y="267" font-weight="800" font-size="24">② 使い回す</text>
+      <text x="332" y="295" font-size="18">プロンプト改善</text><text x="332" y="319" font-size="18">再利用テンプレ化</text>
+      <text x="332" y="347" font-size="16" style="fill:#6b635a">効いた指示を残す</text>
+
+      <rect x="456" y="180" width="208" height="230" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/>
+      <text x="560" y="212" font-weight="800" font-size="24">③ 速く・安く</text>
+      <text x="560" y="240" font-size="18">キャッシュ活用</text><text x="560" y="264" font-size="18">並列化・分散実行</text>
+      <text x="560" y="292" font-size="16" style="fill:#6b635a">独立した作業を同時に</text>
+
+      <rect x="684" y="125" width="208" height="285" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/>
+      <text x="788" y="157" font-weight="800" font-size="24">④ 確かにする</text>
+      <text x="788" y="185" font-size="18">精度改善</text><text x="788" y="209" font-size="18">QA ループ強化</text>
+      <text x="788" y="237" font-size="16" style="fill:#6b635a">失敗の分類から</text><text x="788" y="257" font-size="16" style="fill:#6b635a">テストケースを足す</text>
+
+      <rect x="912" y="70" width="208" height="340" rx="10" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+      <text x="1016" y="102" font-weight="800" font-size="24">⑤ 仕組みに</text>
+      <text x="1016" y="130" font-size="18">コスト最適化</text><text x="1016" y="154" font-size="18">ナレッジ更新</text>
+      <text x="1016" y="182" font-size="16" style="fill:#6b635a">モデルの使い分け</text><text x="1016" y="202" font-size="16" style="fill:#6b635a">更新ルールを決める</text>
+    </g>
+  </svg>
+  <p class="sub small" style="margin-top:16px;">この順序は、このノートの提案です。</p>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 7 検証 -->
+<section class="slide">
+  <div class="eyebrow">4 検証</div>
+  <h2>Skill を短くした効果を、同じ条件で比べる</h2>
+  <svg viewBox="0 0 1120 250" role="img" aria-label="整理の前後を、行数、出力の安定度、成功率とコストの 3 つで比べる">
+    <defs><marker id="ar2" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#6b635a"/></marker></defs>
+    <g text-anchor="middle" font-weight="800" font-size="22">
+      <rect x="0" y="10" width="290" height="230" rx="16" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/>
+      <text x="145" y="46">整理前の Skill</text>
+      <g stroke="#c4552d" stroke-width="3" opacity=".6"><line x1="35" y1="78" x2="255" y2="78"/><line x1="35" y1="98" x2="235" y2="98"/><line x1="35" y1="118" x2="255" y2="118"/><line x1="35" y1="138" x2="215" y2="138"/><line x1="35" y1="158" x2="255" y2="158"/><line x1="35" y1="178" x2="240" y2="178"/><line x1="35" y1="198" x2="255" y2="198"/><line x1="35" y1="218" x2="200" y2="218"/></g>
+
+      <rect x="830" y="10" width="290" height="230" rx="16" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/>
+      <text x="975" y="46">整理後の Skill</text>
+      <g stroke="#3b7a57" stroke-width="3" opacity=".7"><line x1="865" y1="100" x2="1085" y2="100"/><line x1="865" y1="140" x2="1060" y2="140"/><line x1="865" y1="180" x2="1085" y2="180"/></g>
+
+      <g fill="none" stroke="#6b635a" stroke-width="3" marker-end="url(#ar2)"><line x1="298" y1="125" x2="352" y2="125"/><line x1="768" y1="125" x2="822" y2="125"/></g>
+
+      <rect x="360" y="10" width="400" height="230" rx="16" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+      <text x="560" y="46">同じ条件で比べる 3 点</text>
+      <text x="560" y="106" font-weight="400" font-size="24">📏 行数</text>
+      <text x="560" y="156" font-weight="400" font-size="24">🔁 出力の安定度</text>
+      <text x="560" y="206" font-weight="400" font-size="24">🎯 成功率とコスト</text>
+    </g>
+  </svg>
+  <div class="cols c3" style="flex:none; margin-top:16px;">
+    <div class="card nb"><h3>📏 行数</h3><p class="how">整理前後の <code>SKILL.md</code> の行数</p></div>
+    <div class="card nb"><h3>🔁 出力の安定度</h3><p class="how">同じ依頼を <b>5 回程度</b>流し、結果の違い（形式、抜け、数値）を見る</p></div>
+    <div class="card nb"><h3>🎯 成功率とコスト</h3><p class="how">成功条件に照らした ○× と、実行あたりのトークン量</p></div>
+  </div>
+  <div class="note" style="margin-top:12px; font-size:18px;">「5 回」は、このノートの目安で、根拠はありません。少なすぎると、偶然のブレと区別できません。重要な Skill ほど、回数を増やしてください。</div>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 8 採点表 -->
+<section class="slide">
+  <div class="eyebrow">4 検証</div>
+  <h2>採点表：人が採点するとき</h2>
+  <p class="sub">採点者と基準を先に決めます。3 段階で十分です。</p>
+  <div class="grow">
+    <div class="cols c3" style="flex:none;">
+      <div class="card green score s2"><div class="big">2</div><h3>そのまま使える</h3><p style="color:var(--ink)">成功条件をすべて満たす</p></div>
+      <div class="card warn score s1"><div class="big">1</div><h3>手直しで使える</h3><p style="color:var(--ink)">一部が足りない</p></div>
+      <div class="card accent score s0"><div class="big">0</div><h3>使えない</h3><p style="color:var(--ink)">やり直し</p></div>
+    </div>
+    <div class="note ok" style="margin-top:22px;">同じ採点者が、前後の出力を、<b>どちらか分からない状態</b>で採点すると、見る目の偏りが減ります。満足度（使った人の感想）とは分けて記録してください。</div>
+  </div>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 9 コマンド -->
+<section class="slide">
+  <div class="eyebrow">5 Claude Code で使える手段</div>
+  <h2>確認に使えるコマンド</h2>
+  <div class="grow">
+    <div class="cols c3" style="flex:none;">
+      <div class="card blue"><div class="ic">📊</div><h3><code>/context</code></h3><p style="color:var(--ink)">コンテキストの使用量を確認する。軽い操作で、<code>/compact</code> よりコストがかからない。</p></div>
+      <div class="card green"><div class="ic">💳</div><h3><code>/usage</code></h3><p style="color:var(--ink)">利用量・コストを確認する。</p></div>
+      <div class="card warn"><div class="ic">📡</div><h3>テレメトリ設定</h3><p style="color:var(--ink)">実行ログ・利用状況の外部への送信。</p><span class="tag t-accent">名称と設定は未確認</span></div>
+    </div>
+    <p class="sub small" style="margin-top:20px;">テレメトリは、使う前に、公式ドキュメントで確かめてください。<code>/context</code> と <code>/usage</code> は、「Claude Code の拡張機能で、トークン代を 1 日 13 ドル以下に抑える」という記事の検証ノート（公式の costs ページとの突き合わせ済み）で言及があるもの。<code>/cost</code> は、そちらで確認できなかったため、載せていません。</p>
+  </div>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+<!-- 10 成熟度 -->
+<section class="slide">
+  <div class="eyebrow">6 成熟度</div>
+  <h2>成熟度 5 段階と、このノートの使いどころ</h2>
+  <svg viewBox="0 0 1120 410" role="img" aria-label="成熟度 5 段階の階段">
+    <g text-anchor="middle">
+      <rect x="0"   y="260" width="208" height="150" rx="10" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+      <text x="104" y="296" font-weight="800" font-size="24">1 学習</text><text x="104" y="324" font-size="18">理解する</text>
+      <text x="104" y="364" font-size="16" style="fill:#6b635a">成功条件を書く</text><text x="104" y="386" font-size="16" style="fill:#6b635a">（1 章）</text>
+
+      <rect x="228" y="205" width="208" height="205" rx="10" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/>
+      <text x="332" y="241" font-weight="800" font-size="24">2 構築</text><text x="332" y="269" font-size="18">作って試す</text>
+      <text x="332" y="364" font-size="16" style="fill:#6b635a">成功条件を書く</text><text x="332" y="386" font-size="16" style="fill:#6b635a">（1 章）</text>
+
+      <rect x="456" y="150" width="208" height="260" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/>
+      <text x="560" y="186" font-weight="800" font-size="24">3 導入</text><text x="560" y="214" font-size="18">小さく使う</text>
+      <text x="560" y="364" font-size="16" style="fill:#6b635a">最小構成のログ</text><text x="560" y="386" font-size="16" style="fill:#6b635a">（2 章）</text>
+
+      <rect x="684" y="95" width="208" height="315" rx="10" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/>
+      <text x="788" y="131" font-weight="800" font-size="24">4 最適化</text><text x="788" y="159" font-size="18">改善し続ける</text>
+      <text x="788" y="342" font-size="16" style="fill:#6b635a">3 章の順で改善</text><text x="788" y="364" font-size="16" style="fill:#6b635a">4 章で効果を確認</text>
+
+      <rect x="912" y="40" width="208" height="370" rx="10" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/>
+      <text x="1016" y="76" font-weight="800" font-size="24">5 拡張</text><text x="1016" y="104" font-size="18">スケールする</text>
+      <text x="1016" y="342" font-size="16" style="fill:#6b635a">2 章の「運用」の層を</text><text x="1016" y="364" font-size="16" style="fill:#6b635a">チームで共有</text>
+    </g>
+  </svg>
+  <div class="foot"><span>Claude エージェントの評価・監視・コスト</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → ／ クリック：移動　F：全画面　P：印刷</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

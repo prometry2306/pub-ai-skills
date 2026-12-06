@@ -1,0 +1,67 @@
+diff --git a/support-desk/04_mock/css/mock.css b/support-desk/04_mock/css/mock.css
+index 408b26e..04f098a 100644
+--- a/support-desk/04_mock/css/mock.css
++++ b/support-desk/04_mock/css/mock.css
+@@ -16,3 +16,7 @@ button.primary,.btn.primary{background:var(--accent);color:#fff}
+ .guide{background:#eef5f0;border:1px solid #b9d4c3;padding:8px;border-radius:6px;margin:8px 0}
+ .mask{font-family:monospace}
+ .tag{font-size:.75em;color:#666}
++.stock{border:1px solid var(--line);padding:8px;border-radius:6px;margin:8px 0;background:#f2f3f5}
++.stock[data-state=in]{background:#eef5f0;border-color:#b9d4c3}
++.stock[data-state=out]{background:#fdeeee;border-color:#e3a7a7}
++@media (prefers-reduced-motion:no-preference){.stock{transition:background-color .2s ease}}
+diff --git a/support-desk/04_mock/index.html b/support-desk/04_mock/index.html
+index e4b649e..c88327a 100644
+--- a/support-desk/04_mock/index.html
++++ b/support-desk/04_mock/index.html
+@@ -4,5 +4,5 @@
+ <!-- 要件：なし（提案） -->
+ <main><h1>返品・交換の受付画面のモック（架空の例）</h1>
+ <p>架空の通販会社「あおば雑貨店」の例です。画面の順に、開いてください。</p>
+-<ol><li><a href="screen/01_order.html">注文番号と商品</a></li><li><a href="screen/02_reason.html">理由と返送方法</a></li><li><a href="screen/03_confirm.html">確認と登録</a></li><li><a href="screen/04_history.html">過去の問い合わせ</a></li><li><a href="screen/05_settings.html">設定</a></li></ol></main>
++<ol><li><a href="screen/01_order.html">注文番号と商品</a></li><li><a href="screen/02_reason.html">理由と返送方法</a></li><li><a href="screen/03_confirm.html">確認と登録</a></li><li><a href="screen/04_history.html">過去の問い合わせ</a></li><li><a href="screen/05_settings.html">設定</a></li><li><a href="screen/06_exchange.html">交換先の商品と在庫</a></li></ol></main>
+ <script src="js/mock.js"></script></body></html>
+diff --git a/support-desk/04_mock/js/mock.js b/support-desk/04_mock/js/mock.js
+index 0b392b2..057cc36 100644
+--- a/support-desk/04_mock/js/mock.js
++++ b/support-desk/04_mock/js/mock.js
+@@ -6,3 +6,17 @@
+   apply(k&&sizes[k]?k:"m");
+   document.addEventListener("click",function(e){var b=e.target.closest("[data-size]");if(b)apply(b.dataset.size)});
+ })();
++
++// 架空の例：交換先の商品の在庫の表示（FR-010）。在庫は固定のダミー（入手方法は Q3 で未決）
++(function(){
++  var sel=document.getElementById("exchange-target"),box=document.getElementById("stock");
++  if(!sel||!box)return;
++  var stock={"MG-0231-R":true,"MG-0231-G":false,"MG-0232-B":true};
++  sel.addEventListener("change",function(){
++    var v=sel.value;
++    if(!v){box.dataset.state="none";box.textContent="交換先の商品を選ぶと、在庫の有無がここに表示されます。";return}
++    var ok=!!stock[v];
++    box.dataset.state=ok?"in":"out";
++    box.textContent=sel.options[sel.selectedIndex].text+"：在庫"+(ok?"あり":"なし");
++  });
++})();
+diff --git a/support-desk/04_mock/screen/06_exchange.html b/support-desk/04_mock/screen/06_exchange.html
+new file mode 100644
+index 0000000..216713f
+--- /dev/null
++++ b/support-desk/04_mock/screen/06_exchange.html
+@@ -0,0 +1,16 @@
++<!DOCTYPE html>
++<html lang="ja"><head><meta charset="utf-8"><title>交換先の商品と在庫（架空の例）</title><link rel="stylesheet" href="../css/mock.css"></head>
++<body>
++<!-- 要件：FR-010 -->
++<header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
++<main>
++<h1>交換先の商品と在庫</h1>
++<p>受付の種類：交換（元の商品：ガラスのマグカップ（青）MG-0231-B）</p>
++<label>交換先の商品
++<select id="exchange-target"><option value="">選んでください</option><option value="MG-0231-R">ガラスのマグカップ（赤）MG-0231-R</option><option value="MG-0231-G">ガラスのマグカップ（緑）MG-0231-G</option><option value="MG-0232-B">ガラスのマグカップ（青・大）MG-0232-B</option></select></label>
++<div id="stock" class="stock" role="status" aria-live="polite" data-state="none">交換先の商品を選ぶと、在庫の有無がここに表示されます。</div>
++<p class="tag">※確認が要る点（Q3）：在庫の情報の入手方法（連携か手入力か）は未決。この画面の在庫は固定のダミーで、仮のものです。<br>※確認が要る点（Q15）：交換先の指定の仕方（同じ商品の別のサイズか、別の商品か）と、表示までの基準は未決。この画面の選び方は、仮のものです。</p>
++<div class="btns"><a class="btn" href="01_order.html">戻る</a><a class="btn primary" href="03_confirm.html">次へ（確認）</a></div>
++</main>
++<script src="../js/mock.js"></script>
++</body></html>

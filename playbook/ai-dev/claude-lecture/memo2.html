@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code で自律型 AI チームを作る：セットアップ用プロンプトの整理</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">一言でいうと</a></li><li><a href="#12">プロンプトの構造（12 の節）</a></li><li><a href="#_2">チームの設計の要点</a></li><li><a href="#_3">作業の流れ（想定）</a></li><li><a href="#_4">ツール構成（最小限）</a></li><li><a href="#qa">品質保証（QA）</a></li><li><a href="#rules">安全のルール（プロンプトの rules）</a></li><li><a href="#start">使い方（プロンプトの start に従う）</a></li><li><a href="#_5">用語</a></li><li><a href="#_6">使う前の所見（私のコメント。元のプロンプトにはない）</a></li><li><a href="#_7">注記</a></li></ul></details>
+<main>
+<h1 id="claude-code-ai">Claude Code で自律型 AI チームを作る：セットアップ用プロンプトの整理</h1>
+<p><code>01_claude_setup.json</code> に入っていた、<strong>Claude Code に貼り付けて使うプロンプト</strong>（<code>one_shot_setup.xml</code>）を、構造ごとに整理したメモ。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>タイトル</td>
+<td>Claude Code + 自律型AIチーム / one_shot_setup.xml</td>
+</tr>
+<tr>
+<td>作者</td>
+<td>@marfinxx</td>
+</tr>
+<tr>
+<td>運用の方式</td>
+<td><strong>承認制</strong>（重要な操作は、人の承認が要る）</td>
+</tr>
+<tr>
+<td>使い方</td>
+<td>「プロンプトをコピー」して、Claude Code に貼り付ける</td>
+</tr>
+<tr>
+<td>元ファイル</td>
+<td>01_claude_setup.json</td>
+</tr>
+<tr>
+<td>スライド</td>
+<td><a href="slide02.html">slide02.html</a>（14 枚）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_1">一言でいうと</h2>
+<p>Claude Code に、<strong>3〜4 名の専門エージェントからなる、少数精鋭の自律的な開発チーム</strong>を、<strong>設計から段階的な導入まで</strong>組み立てさせるための、1 回貼り付けるだけのプロンプト。分離した git worktree、厳格な承認、共有メモリ、エージェント間通信で、<strong>速度より正確さと安全性</strong>を優先する。</p>
+<h2 id="12">プロンプトの構造（12 の節）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>節</th>
+<th>何を指示しているか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>role</code>（役割）</td>
+<td>Claude Code 内の Claude Opus 5.5 が、AI システム設計責任者兼エンジニアリング統括として動く。熟練エンジニア・システム設計者・セキュリティ責任者の視点で、少数精鋭の高信頼チームへ、段階的に導く。機能退行を防ぎ、速度と明快なコード実行を最適化する</td>
+</tr>
+<tr>
+<td><code>goal</code>（目標）</td>
+<td>Claude Code 内に自律型開発チームを作る、実践的で完全な設計図。各エージェントの責務、独立した作業ブランチ、相互通信、自動テストによる検証、<strong>5 日間の導入計画</strong>を定義する。モジュール化し、本番に導入できる内容にする</td>
+</tr>
+<tr>
+<td><code>use_case</code>（用途）</td>
+<td>最も費用対効果の高い用途を選ぶ。候補は、フルスタック機能開発、回帰バグの自動修正、既存コードの改修、徹底レビューによるセキュリティ監査、API 連携。<strong>コードの複雑さ・許容リスク・レビューに使える時間</strong>から、最適な開始点を <strong>1 つ</strong>推奨する</td>
+</tr>
+<tr>
+<td><code>team_architecture</code>（チーム構成）</td>
+<td>3〜4 名の小さなチーム。例：統括役、機能開発役、コード監査・徹底レビュー役、検証責任者。サブエージェント呼び出しとセッション間通信を使い、担当範囲・入力形式・出力仕様・引き継ぎ手順を明確にする</td>
+</tr>
+<tr>
+<td><code>agent_design</code>（エージェント設計）</td>
+<td>各エージェントの、システムプロンプト、作業範囲、許可するシェル・編集ツール、独立した git worktree の設定、<strong>上位判断に回す条件</strong>。他者の作業ブランチの上書きや、テスト確認の回避を防ぐ</td>
+</tr>
+<tr>
+<td><code>prompt_design</code>（プロンプト設計）</td>
+<td>役割ごとの、モジュール式の本番用システムプロンプト。簡潔で、制約が明確で、<strong>存在しない依存関係の捏造を防ぐ</strong>設計。禁止事項、<strong>差分のみの編集</strong>、git コミットの規約、自動テストのコマンドを明記する</td>
+</tr>
+<tr>
+<td><code>workflow</code>（流れ）</td>
+<td>Jira／GitHub のタスク受信から、最終 PR のマージまで。統括役が、独立した worktree に作業担当を起動する方法、相互レビューの調整、徹底レビューで例外ケースを検証する箇所、<strong>main へ統合する前の、人による承認</strong></td>
+</tr>
+<tr>
+<td><code>tool_stack</code>（ツール構成）</td>
+<td>Claude Code に適した<strong>最小限</strong>の構成。bash 実行ルール、ファイル検索・編集、永続メモリ、MCP サーバー（データベース、ブラウザ、課題管理）、定期のバックグラウンドジョブ。各ツールの目的と権限範囲を説明する</td>
+</tr>
+<tr>
+<td><code>qa_plan</code>（品質保証）</td>
+<td>実行前の型検査、自動テスト、静的解析、回帰差分の分析、厳しい例外ケースのレビュー。テスト失敗時や、同じ再試行を繰り返す場合の、<strong>自動復旧・切り戻し</strong>の手順</td>
+</tr>
+<tr>
+<td><code>rules</code>（ルール）</td>
+<td>下の「安全のルール」を参照</td>
+</tr>
+<tr>
+<td><code>output</code>（出力物）</td>
+<td>包括的で実践的な、AI 開発チームの設計図。ASCII のチーム構成図、各役割のシステムプロンプト、worktree とブランチの戦略、フック設定、品質確認リスト、段階的な導入手順。最後に「<strong>ここから始める</strong>」を付ける</td>
+</tr>
+<tr>
+<td><code>start</code>（開始の手順）</td>
+<td>最初に、<strong>4 つの質問</strong>をする（リポジトリの技術構成、チーム規模、開発上の主なボトルネック、安全面の希望）。回答を受けて、最適なチーム構成を推奨し、完全なセットアップ設計図を、段階的に提示する</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">チームの設計の要点</h2>
+<ul>
+<li><strong>人数は 3〜4 名。</strong> 例の役割は、①統括役、②機能開発役、③コード監査・徹底レビュー役、④検証責任者。</li>
+<li><strong>各自が、独立した git worktree で動く。</strong> 他者のブランチを上書きできず、テスト確認を回避できない。</li>
+<li>通信は、Claude Code の<strong>サブエージェント呼び出しと、セッション間通信</strong>で行う。担当範囲・入力形式・出力仕様・引き継ぎ手順を、明確にしておく。</li>
+<li>各エージェントに、<strong>上位判断（統括役、または人）へ回す条件</strong>を決めておく。</li>
+</ul>
+<h2 id="_3">作業の流れ（想定）</h2>
+<ol>
+<li><strong>タスクの受信</strong>（Jira／GitHub）</li>
+<li><strong>統括役</strong>が、独立した worktree に、作業担当を起動する</li>
+<li><strong>機能開発役</strong>が実装する（差分のみの編集、コミット規約に従う）</li>
+<li><strong>相互レビュー</strong>の調整</li>
+<li><strong>徹底レビュー役</strong>が、例外ケースを検証する</li>
+<li><strong>検証責任者</strong>が、型検査・自動テスト・静的解析・回帰差分を確認する</li>
+<li><strong>人の承認</strong>（main へ統合する前）</li>
+<li><strong>main へマージ</strong></li>
+</ol>
+<h2 id="_4">ツール構成（最小限）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>分類</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>実行</td>
+<td>bash の実行ルール（危険なコマンドの制限）</td>
+</tr>
+<tr>
+<td>ファイル</td>
+<td>検索・編集</td>
+</tr>
+<tr>
+<td>記憶</td>
+<td>永続メモリ（共有メモリ）</td>
+</tr>
+<tr>
+<td>外部連携</td>
+<td>MCP サーバー（データベース、ブラウザ、課題管理）</td>
+</tr>
+<tr>
+<td>定期処理</td>
+<td>バックグラウンドジョブ</td>
+</tr>
+</tbody>
+</table></div>
+<p>各ツールの、目的と権限範囲を説明させる。</p>
+<h2 id="qa">品質保証（QA）</h2>
+<ul>
+<li><strong>事前:</strong> 型検査</li>
+<li><strong>検証:</strong> 自動テスト、静的解析</li>
+<li><strong>分析:</strong> 回帰差分の分析、厳しい例外ケースのレビュー</li>
+<li><strong>異常時:</strong> テスト失敗や、同じ再試行の繰り返しのときは、<strong>自動復旧・切り戻し</strong>の手順に入る（無限に再試行しない）</li>
+</ul>
+<h2 id="rules">安全のルール（プロンプトの <code>rules</code>）</h2>
+<ol>
+<li><strong>速度より、正確さと安全性。</strong></li>
+<li><strong>破壊的な bash コマンド</strong>（<code>rm -rf</code>、テーブル削除、強制 push など）は、<strong>明示的な人の確認なしに実行しない。</strong></li>
+<li>各作業環境は、<strong>git worktree で分離</strong>する。</li>
+<li><strong>人の承認が必須</strong>の操作：①外部 API の支出、②スキーマ移行、③PR のマージ。</li>
+<li><strong>秘密情報、API キー、環境変数を、ログに漏らさない。</strong></li>
+</ol>
+<h2 id="start">使い方（プロンプトの <code>start</code> に従う）</h2>
+<ol>
+<li>プロンプトを、Claude Code に貼り付ける。</li>
+<li>Claude が、<strong>4 つの質問</strong>をする。
+   - リポジトリの技術構成
+   - チーム規模
+   - 開発上の主なボトルネック
+   - 安全面の希望</li>
+<li>回答する。</li>
+<li>Claude が、最適な<strong>チーム構成を推奨</strong>し、完全なセットアップ設計図を、<strong>段階的に</strong>提示する。</li>
+<li>出力は、ASCII のチーム構成図、各役割のシステムプロンプト、worktree とブランチの戦略、フック設定、品質確認リスト、段階的な導入手順、「ここから始める」。</li>
+</ol>
+<h2 id="_5">用語</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>用語</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>サブエージェント</td>
+<td>主となる Claude Code から呼び出される、専門の補助エージェント</td>
+</tr>
+<tr>
+<td>git worktree</td>
+<td>同じリポジトリの、別ブランチを、別フォルダで同時に作業できる仕組み。エージェントごとの作業を分離できる</td>
+</tr>
+<tr>
+<td>MCP サーバー</td>
+<td>Claude Code が、外部のツール（データベース、ブラウザ、課題管理など）と接続するための仕組み</td>
+</tr>
+<tr>
+<td>フック</td>
+<td>特定の操作の前後に、自動で実行させる処理（Claude Code の設定）</td>
+</tr>
+<tr>
+<td>回帰（リグレッション）</td>
+<td>直したのに、別の機能が壊れること</td>
+</tr>
+<tr>
+<td>切り戻し（ロールバック）</td>
+<td>変更を、前の状態に戻すこと</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_6">使う前の所見（私のコメント。元のプロンプトにはない）</h2>
+<ul>
+<li><strong>前提が要る:</strong> git のリポジトリ、テストのコマンド、Jira／GitHub などの課題管理がある、開発の現場向け。git 管理されていないフォルダ（例えば、帳票や文書だけを置くフォルダ）では、worktree の分離が使えず、そのままでは合わない。</li>
+<li><strong>最初の質問への回答が、成否を決める:</strong> 4 つの質問に、具体的に答えるほど、設計図の質が上がる。特に「開発上の主なボトルネック」と「安全面の希望」。</li>
+<li><strong>承認の運用を、先に決める:</strong> 人の承認が、3 つの操作（外部 API の支出、スキーマ移行、PR のマージ）で必須。誰が、どの頻度で承認するかが決まっていないと、待ちで止まる。</li>
+<li><strong>出力は、設計図であり、実装ではない:</strong> 生成された内容（システムプロンプト、フック設定など）は、実際に動かして確かめてから、本番に使う。5 日間の導入計画も、同様。</li>
+<li><strong>権限の範囲を確認する:</strong> 破壊的なコマンドの制限は、プロンプトの指示だけでなく、Claude Code の権限設定（許可・拒否のルールやフック）でも、実際に制限しておくのが確実。</li>
+<li><strong>費用:</strong> 複数のエージェントが、並行して動くので、トークンの消費と、外部 API の費用が増える。最初は、小さな用途（プロンプトの <code>use_case</code> が推奨する、1 つ）から始める。</li>
+</ul>
+<h2 id="_7">注記</h2>
+<ul>
+<li>プロンプトは、日本語に訳されたもの（作者の @marfinxx のもの）で、その有効性は、実際に使って確かめていない。</li>
+<li>「Claude Opus 5.5」など、モデル名は、プロンプトの記述のまま。実際に使えるモデルは、環境によって異なる。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

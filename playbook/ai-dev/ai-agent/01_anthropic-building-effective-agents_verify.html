@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building effective agents（Anthropic）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 概要</a></li><li><a href="#12-workflow-agent">1.2 定義: workflow と agent</a></li><li><a href="#13">1.3 エージェントを使うか（使わないか）</a></li><li><a href="#14">1.4 フレームワークの使い方</a></li><li><a href="#15">1.5 構成要素とパターン</a></li><li><a href="#16-agent">1.6 Agent</a></li><li><a href="#17-3">1.7 3つの原則</a></li><li><a href="#18">1.8 付録</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="building-effective-agentsanthropic">Building effective agents（Anthropic）</h1>
+<ul>
+<li>出典: Anthropic Engineering ブログ ／ Erik S.、Barry Zhang ／ 2024-12-19 公開</li>
+<li>URL: <a href="https://www.anthropic.com/engineering/building-effective-agents">https://www.anthropic.com/engineering/building-effective-agents</a></li>
+<li>関連ノート: <a href="02_arpable-ai-agent-implementation_verify.html">02_arpable-ai-agent-implementation_verify.md</a>（導入の進め方）、<a href="03_ainow-ai-agent-difficulty_verify.html">03_ainow-ai-agent-difficulty_verify.md</a>（難しい理由）</li>
+<li>原文ファイルのパス: なし（Web 上の記事を取得して確認。本文は保存していない）</li>
+<li>検証日: 2026-10-12（ページの状態はこの時点のもの）</li>
+</ul>
+<blockquote>
+<p>取得方法の注意: 本文は WebFetch（取得内容を小型モデルで抽出する方式）で読んだ。逐語の全文ではなく、<strong>抽出結果に基づく整理</strong>である。</p>
+</blockquote>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 概要</h3>
+<p>Anthropic が、業界横断の数十のチームとエージェントを構築した経験から、<strong>複雑なフレームワークではなく、単純で組み合わせ可能なパターン</strong>を使った実装が最も成功していた、とまとめた設計ガイド。「エージェントを作るか」の判断から、パターンの選び方、ツール設計までを扱う。</p>
+<h3 id="12-workflow-agent">1.2 定義: workflow と agent</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>用語</th>
+<th>定義</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agentic systems</td>
+<td>以下の2つの総称</td>
+</tr>
+<tr>
+<td><strong>workflow</strong></td>
+<td>LLM とツールを、<strong>あらかじめ決めたコードの経路</strong>で組み合わせるシステム</td>
+</tr>
+<tr>
+<td><strong>agent</strong></td>
+<td>LLM が<strong>自分でプロセスとツールの使い方を動的に決め</strong>、タスクの進め方の制御を保つシステム</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13">1.3 エージェントを使うか（使わないか）</h3>
+<ul>
+<li>まず「できるだけ単純な解」を探し、必要なときだけ複雑にする。エージェントを作らない選択肢もある</li>
+<li>エージェントは、<strong>遅延とコストを払って性能を上げる</strong>ことが多い。そのトレードオフが見合うかを考える</li>
+<li>定義が明確なタスクには workflow（予測可能性と一貫性）、柔軟性とモデル主導の判断が大規模に要る場合に agent</li>
+<li>多くの用途では、<strong>検索と文脈内の例示を付けた単一の LLM 呼び出しの最適化で足りる</strong></li>
+</ul>
+<h3 id="14">1.4 フレームワークの使い方</h3>
+<ul>
+<li>挙げられている例: Claude Agent SDK、Strands Agents SDK（AWS）、Rivet、Vellum</li>
+<li>利点: LLM 呼び出し、ツール定義、呼び出しの連鎖といった低レベルの処理が楽になる</li>
+<li>欠点: 抽象化の層がプロンプトと応答を隠してデバッグを難しくし、単純な構成で足りる場面でも複雑にしたくなる</li>
+<li>推奨: <strong>まず LLM の API を直接使う</strong>。フレームワークを使うなら、内部のコードを理解しておく。本番に近づいたら、抽象化を減らして基本部品で組む</li>
+</ul>
+<h3 id="15">1.5 構成要素とパターン</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>構成要素</th>
+<th>内容</th>
+<th>使いどころ</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Augmented LLM</td>
+<td>検索・ツール・メモリで拡張した LLM。基本単位</td>
+<td>すべての土台</td>
+<td>MCP などで外部ツールにつなぐ</td>
+</tr>
+<tr>
+<td>Prompt chaining</td>
+<td>タスクを順番のステップに分け、各呼び出しが前段の出力を処理する。途中に検証（gate）を置ける</td>
+<td>固定のサブタスクにきれいに分けられる</td>
+<td>文章を作ってから翻訳する。アウトラインを検証してから本文を書く</td>
+</tr>
+<tr>
+<td>Routing</td>
+<td>入力を分類し、専門の後続処理へ振り分ける</td>
+<td>明確に異なる種類があり、正確に分類できる</td>
+<td>問い合わせを一般質問・返金・技術サポートに分ける。簡単な質問は小さいモデルへ</td>
+</tr>
+<tr>
+<td>Parallelization</td>
+<td>並列に動かす。分割（sectioning）と投票（voting）の2種類</td>
+<td>速度のために分けられる、または信頼性のために複数の試行が要る</td>
+<td>ガードレール（処理と審査を別の呼び出しに）。コードの脆弱性を複数のプロンプトでレビュー</td>
+</tr>
+<tr>
+<td>Orchestrator-workers</td>
+<td>中心の LLM がタスクを動的に分解し、ワーカーに任せ、結果を統合する</td>
+<td>必要なサブタスクを事前に予測できない</td>
+<td>複数ファイルにまたがるコード変更</td>
+</tr>
+<tr>
+<td>Evaluator-optimizer</td>
+<td>一方が生成し、もう一方が評価とフィードバックを返すループ</td>
+<td>明確な評価基準があり、反復に測定可能な価値がある</td>
+<td>文学翻訳、複数回の検索が要る調査</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="16-agent">1.6 Agent</h3>
+<ul>
+<li>開始時は人間の指示や対話で課題を明確にし、その後は自分で計画して実行する。必要なら人に確認を求める</li>
+<li>各ステップで、ツールの実行結果やコードの実行結果といった<strong>環境からの正解情報（ground truth）</strong>を得て、進捗を判断する</li>
+<li>停止条件（最大の反復回数など）を置いて制御を保つ。チェックポイントや障害時に、人間のフィードバックで止められる</li>
+<li>実装は単純なことが多い（環境のフィードバックに基づいてツールを使う LLM を、ループで回す）。<strong>ツールの設計と文書化が重要</strong></li>
+<li>向く問題: 必要なステップ数が予測できず、固定の経路を書けないオープンエンドな問題</li>
+<li>留意点: 自律性はコストの増加と<strong>誤りの累積</strong>を伴う。<strong>サンドボックスでの十分なテストと、適切なガードレール</strong>を推奨する</li>
+</ul>
+<h3 id="17-3">1.7 3つの原則</h3>
+<ol>
+<li>設計を<strong>シンプル</strong>に保つ</li>
+<li>エージェントの計画のステップを明示するなど、<strong>透明性</strong>を重視する</li>
+<li>ツールの文書化とテストを通じて、エージェントとコンピュータの接点（ACI）を丁寧に作り込む</li>
+</ol>
+<p>目指すのは「最も洗練されたシステム」ではなく「<strong>必要に合ったシステム</strong>」。単純なプロンプトから始め、包括的な評価で最適化し、単純な解で足りないときにだけ、マルチステップのエージェントを足す。</p>
+<h3 id="18">1.8 付録</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>付録</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>実践1: カスタマーサポート</td>
+<td>会話とアクションの両方が要り、顧客データ・注文履歴をツールで取得し、返金やチケット更新を処理できる。<strong>解決という成功基準が明確</strong>。一部の企業は、解決できた場合のみ課金する料金体系を採っている</td>
+</tr>
+<tr>
+<td>実践2: コーディング</td>
+<td>自動テストで正しさを検証でき、結果をフィードバックにして反復できる。ただし、システム全体の要件との整合は、人間のレビューが引き続き重要</td>
+</tr>
+<tr>
+<td>ツールのプロンプト設計</td>
+<td>ツールの定義にも、全体のプロンプトと同程度の注意を払う。形式は、モデルが書きやすいものを選ぶ（差分より全体の書き直し、JSON 内のコードのエスケープの負担を避ける、など）。人間向けのインターフェースに使う労力と同程度を、エージェント向けに使う</td>
+</tr>
+<tr>
+<td>ポカヨケ</td>
+<td>引数を、誤りにくい形に変える。例: 相対パスで誤りが出たため、絶対パスを必須にしたところ、モデルは問題なく使えた</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2">2. 検証結果</h2>
+<p>確認できたものだけを記載する。</p>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公開日 2024-12-19、著者 Erik S.・Barry Zhang</td>
+<td>一致</td>
+<td>記事ページの表示（Acknowledgements を含む）</td>
+</tr>
+<tr>
+<td>冒頭に「2024年12月以降にツール環境が大きく変わった。現在のアプローチは Managed Agents の記事とドキュメントを参照」という趣旨の案内がある</td>
+<td>確認</td>
+<td>記事ページの冒頭の注記</td>
+</tr>
+<tr>
+<td>本文に、公開時点（2024-12）より後のモデル名（Claude Haiku 4.5、Claude Sonnet 4.5）が出てくる</td>
+<td>確認</td>
+<td>記事ページの Routing の例。<strong>初出から後に更新されている本文である</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 注意点</h3>
+<ol>
+<li><strong>設計の指針であり、効果を測った調査ではない。</strong> 成功率や削減効果などの数値は示されていない。「数十のチーム」は自己申告で、内訳は示されていない。</li>
+<li><strong>ツール環境が変わっている。</strong> 記事自身が、現在は Managed Agents の記事とドキュメントを参照するよう案内している。個別のツール名（フレームワーク、モデル）は、古い可能性がある。<strong>考え方（単純さ、評価、透明性、ACI）と、ツールの使い方は分けて読む。</strong></li>
+<li><strong>コストと誤りの累積を、筆者自身が欠点として述べている。</strong> エージェントを選ぶ理由は、必要に応じて、この欠点を払ってでも柔軟性が要るときだけ。</li>
+<li><strong>例は、Anthropic 自身の実装が中心である</strong>（SWE-bench のコーディング、computer use）。業務システム（経理・人事など）への適用例は、本文にない。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<p>導入ステップの<strong>最初の判断（そもそもエージェントが要るか）</strong>に使う資料として最適である。「単純な解から始める」「評価で最適化する」「複雑さは成果が明確に上がるときだけ足す」は、導入の順序の根拠になる。</p>
+<p>採用する場合の順序は次のとおり。</p>
+<ol>
+<li>単一の LLM 呼び出し（検索と例示付き）で足りるかを先に確かめる</li>
+<li>足りなければ、固定の経路で済む workflow（連鎖、振り分け、並列、評価ループ）を検討する</li>
+<li>経路を事前に決められない問題にだけ、agent を使う。<strong>停止条件、サンドボックス、ガードレール</strong>を前提にする</li>
+<li>ツールの定義と文書を丁寧に作り、誤りにくい形（ポカヨケ）にする</li>
+<li>成果が測れる形（成功基準、自動テスト、人のレビュー）を先に用意する</li>
+</ol>
+<p>本ノートは「設計の考え方」を扱う。<strong>業務への導入の段取り（責任境界、権限、Go/No-Go）</strong>は <a href="02_arpable-ai-agent-implementation_verify.html">arpable の導入ガイドのノート</a>、<strong>難所の整理</strong>は <a href="03_ainow-ai-agent-difficulty_verify.html">AINOW の記事のノート</a> と合わせて使う。</p>
+<h2 id="agents">関連するエージェント（このリポジトリ）</h2>
+<p>このノートの考え方（権限を絞る、作る側と評価する側を分ける、測定可能な基準で反復する、停止条件を置く）に近い、<code>agents/</code> のエージェントです。<strong>対応づけは、このリポジトリの作者の解釈</strong>で、記事が挙げているものではありません。一覧と共通の規則は、<a href="../../../agents/README.md">agents/README.md</a>。</p>
+<table>
+<thead><tr><th>エージェント</th><th>パス</th><th>役割</th><th>このノートとの対応</th></tr></thead>
+<tbody>
+<tr><td>researcher</td><td><a href="../../../agents/researcher.md">agents/researcher.md</a></td><td>広く検索して、出典つきの候補を集める。書き込みなし</td><td>権限を絞る（ガードレール）。集めるだけで、判断も書き込みもしない</td></tr>
+<tr><td>verifier</td><td><a href="../../../agents/verifier.md">agents/verifier.md</a></td><td>主張を一次情報に当てる。内容は書き換えない</td><td>環境からの正解情報（ground truth）で確かめる。評価する側を、作る側から分ける（evaluator）</td></tr>
+<tr><td>doc-organizer</td><td><a href="../../../agents/doc-organizer.md">agents/doc-organizer.md</a></td><td>資料を、構造化した md にまとめる。検証はしない</td><td>役割を 1 つに限る。検証は verifier に任せる</td></tr>
+<tr><td>requirements-writer</td><td><a href="../../../agents/requirements-writer.md">agents/requirements-writer.md</a></td><td>承認済みの要望から、要件を書く</td><td><code>check.py</code> で測り、指摘 0 件で返す。承認はしない（人が判断）</td></tr>
+<tr><td>slide-builder</td><td><a href="../../../agents/slide-builder.md">agents/slide-builder.md</a></td><td>md から slide html を作る</td><td>出力先だけを書く。<code>check.py</code> で測って返す</td></tr>
+<tr><td>ppt-builder</td><td><a href="../../../agents/ppt-builder.md">agents/ppt-builder.md</a></td><td>md から pptx を作る</td><td>同上</td></tr>
+<tr><td>mock-builder</td><td><a href="../../../agents/mock-builder.md">agents/mock-builder.md</a></td><td>要件から、html モックに画面を足す</td><td>同上。コミット、push はしない（停止条件、権限の制限）</td></tr>
+<tr><td>react-builder</td><td><a href="../../../agents/react-builder.md">agents/react-builder.md</a></td><td>要件から、React に画面を足す</td><td>同上。依存の追加、AWS の操作、デプロイはしない</td></tr>
+</tbody>
+</table>
+<p>本体の会話が、この表のエージェントを呼び分ける形は、パターンでいえば orchestrator-workers に近い（作業の分解を、人が先に決めている点は、記事の想定と異なる）。</p>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事: <a href="https://www.anthropic.com/engineering/building-effective-agents">https://www.anthropic.com/engineering/building-effective-agents</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

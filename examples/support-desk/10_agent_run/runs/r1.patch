@@ -1,0 +1,126 @@
+diff --git a/support-desk/05_react/src/components/FontSize.jsx b/support-desk/05_react/src/components/FontSize.jsx
+new file mode 100644
+index 0000000..9cf03dc
+--- /dev/null
++++ b/support-desk/05_react/src/components/FontSize.jsx
+@@ -0,0 +1,39 @@
++// 要件：FR-009
++// 文字の大きさを、小・中・大の 3 段階で切り替える。全画面共通なので、ヘッダーに置く
++// 選んだ大きさは、localStorage に残す（残すかは Q14 で未決。モックに合わせた仮）。個人情報ではない
++import { useEffect, useState } from "react";
++import { FONT_SIZES, normalizeFontSize } from "../rules.js";
++
++const LABELS = { s: "小", m: "中", l: "大" };
++
++function load() {
++  try {
++    return normalizeFontSize(localStorage.getItem("fs"));
++  } catch {
++    return normalizeFontSize(null);
++  }
++}
++
++export default function FontSize() {
++  const [size, setSize] = useState(load);
++
++  useEffect(() => {
++    document.documentElement.style.setProperty("--fs", FONT_SIZES[size]);
++    try {
++      localStorage.setItem("fs", size);
++    } catch {
++      // 保存できなくても、画面の切り替えは続ける
++    }
++  }, [size]);
++
++  return (
++    <span className="size" role="group" aria-label="文字の大きさ">
++      文字：
++      {Object.keys(FONT_SIZES).map((k) => (
++        <button key={k} type="button" data-testid={`font_size_${k}`} aria-pressed={size === k} onClick={() => setSize(k)}>
++          {LABELS[k]}
++        </button>
++      ))}
++    </span>
++  );
++}
+diff --git a/support-desk/05_react/src/fontSize.test.mjs b/support-desk/05_react/src/fontSize.test.mjs
+new file mode 100644
+index 0000000..6ad7ad2
+--- /dev/null
++++ b/support-desk/05_react/src/fontSize.test.mjs
+@@ -0,0 +1,15 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { FONT_SIZES, normalizeFontSize } from "./rules.js";
++
++test("FR-009：文字の大きさは 3 段階で、段階ごとに値が違う", () => {
++  assert.equal(Object.keys(FONT_SIZES).length, 3);
++  assert.equal(new Set(Object.values(FONT_SIZES)).size, 3);
++});
++
++test("FR-009：知らない値や空は「中」に直す", () => {
++  assert.equal(normalizeFontSize("l"), "l");
++  assert.equal(normalizeFontSize("xx"), "m");
++  assert.equal(normalizeFontSize(null), "m");
++  assert.equal(normalizeFontSize("toString"), "m");
++});
+diff --git a/support-desk/05_react/src/main.jsx b/support-desk/05_react/src/main.jsx
+index b082997..72fd0db 100644
+--- a/support-desk/05_react/src/main.jsx
++++ b/support-desk/05_react/src/main.jsx
+@@ -1,9 +1,10 @@
+-// 要件：FR-012
++// 要件：FR-012、FR-009
+ // ルートの定義。HashRouter を使う（どの置き場所でも、サーバーの設定なしで動く）
+ import { StrictMode } from "react";
+ import { createRoot } from "react-dom/client";
+ import { HashRouter, Route, Routes } from "react-router-dom";
+ import { SessionProvider } from "./session.jsx";
++import FontSize from "./components/FontSize.jsx";
+ import Guard from "./components/Guard.jsx";
+ import Order from "./screens/Order.jsx";
+ import Reason from "./screens/Reason.jsx";
+@@ -14,7 +15,7 @@ createRoot(document.getElementById("root")).render(
+   <StrictMode>
+     <SessionProvider>
+       <HashRouter>
+-        <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong></header>
++        <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><FontSize /></header>
+         <main>
+           <Routes>
+             <Route path="/" element={<Order />} />
+diff --git a/support-desk/05_react/src/rules.js b/support-desk/05_react/src/rules.js
+index 8026c9d..3c5fa3f 100644
+--- a/support-desk/05_react/src/rules.js
++++ b/support-desk/05_react/src/rules.js
+@@ -42,6 +42,15 @@ export function isPastReturnPeriod(startDate, today, periodDays) {
+   return daysBetween(startDate, today) > periodDays;
+ }
+ 
++// FR-009：文字の大きさの 3 段階（小・中・大）。**値は仮**（Q14：各段階の大きさと、残すかは未決）。04_mock/js/mock.js と同じ値
++export const FONT_SIZES = { s: "14px", m: "16px", l: "20px" };
++export const DEFAULT_FONT_SIZE = "m";
++
++// 保存された値などを、3 段階のどれかに直す。知らない値は「中」
++export function normalizeFontSize(key) {
++  return typeof key === "string" && Object.hasOwn(FONT_SIZES, key) ? key : DEFAULT_FONT_SIZE;
++}
++
+ // FR-002：選んだ商品の id の集合を、1 件、入れ替える（元の配列は変えない）
+ export function toggleItem(selectedIds, id) {
+   return selectedIds.includes(id) ? selectedIds.filter((x) => x !== id) : [...selectedIds, id];
+diff --git a/support-desk/05_react/src/styles.css b/support-desk/05_react/src/styles.css
+index 4c46b7c..cc08994 100644
+--- a/support-desk/05_react/src/styles.css
++++ b/support-desk/05_react/src/styles.css
+@@ -1,7 +1,9 @@
+ /* 架空の例：あおば雑貨店 返品・交換の受付画面。04_mock/css/mock.css を、React 版の部品に合わせて写した */
+ :root{--fs:16px;--bg:#f6f7f9;--fg:#1f2430;--accent:#2f6f4f;--line:#d5d9e0}
+ body{margin:0;font-family:system-ui,"Hiragino Sans",sans-serif;font-size:var(--fs);background:var(--bg);color:var(--fg)}
+-header{background:var(--accent);color:#fff;padding:10px 20px}
++header{background:var(--accent);color:#fff;padding:10px 20px;display:flex;justify-content:space-between;align-items:center}
++header .size button{margin-left:4px}
++header .size button[aria-pressed=true]{font-weight:bold;text-decoration:underline}
+ main{max-width:760px;margin:20px auto;background:#fff;border:1px solid var(--line);border-radius:8px;padding:20px}
+ ol.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+ ol.steps li{flex:1;padding:6px;text-align:center;border:1px solid var(--line);border-radius:6px;font-size:.85em}

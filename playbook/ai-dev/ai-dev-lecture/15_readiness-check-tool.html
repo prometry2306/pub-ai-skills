@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>*{-webkit-text-size-adjust:100%}html{color-scheme:light dark}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>レディネス・ヒアリング</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+:root{
+  --paper:#F5F6F3; --surface:#FFFFFF; --surface-2:#FAFBF9;
+  --ink:#1A2A2C; --ink-2:#54666A; --muted:#8B9A9B;
+  --line:#DEE3DF; --line-strong:#C6CEC9;
+  --accent:#1F6F6B; --accent-soft:#E4EFEC;
+  --good:#2F7A4F; --warn:#A8721B; --crit:#AC4229;
+  --shadow:0 1px 2px rgba(26,42,44,.06),0 8px 24px -16px rgba(26,42,44,.24);
+  --r:6px;
+  color-scheme:light dark;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#12181A; --surface:#1A2224; --surface-2:#151D1F;
+    --ink:#E6EDEB; --ink-2:#A2B2B2; --muted:#7C8C8C;
+    --line:#2A3437; --line-strong:#3A4649;
+    --accent:#4FB3A6; --accent-soft:#1D3735;
+    --good:#5CB07C; --warn:#D0A04B; --crit:#DE7458;
+    --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#12181A; --surface:#1A2224; --surface-2:#151D1F;
+  --ink:#E6EDEB; --ink-2:#A2B2B2; --muted:#7C8C8C;
+  --line:#2A3437; --line-strong:#3A4649;
+  --accent:#4FB3A6; --accent-soft:#1D3735;
+  --good:#5CB07C; --warn:#D0A04B; --crit:#DE7458;
+  --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -16px rgba(0,0,0,.7);
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",system-ui,sans-serif;
+  font-size:15px; line-height:1.7; -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3{font-family:"Shippori Mincho B1","Yu Mincho",serif;font-weight:600;text-wrap:balance;margin:0}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+button{font:inherit;color:inherit}
+
+/* header */
+header{
+  border-bottom:1px solid var(--line); background:var(--surface);
+  position:sticky; top:0; z-index:20;
+}
+.hwrap{max-width:1280px;margin:0 auto;padding:14px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:baseline}
+h1{font-size:22px;letter-spacing:.01em}
+.sub{color:var(--ink-2);font-size:12.5px;letter-spacing:.04em}
+.hspace{flex:1}
+.bar2{max-width:1280px;margin:0 auto;padding:0 24px 12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tab{
+  border:1px solid var(--line-strong);background:var(--surface);border-radius:999px;
+  padding:4px 13px;font-size:13px;cursor:pointer;color:var(--ink-2);
+}
+.tab[aria-selected="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.tab.agg[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn{
+  border:1px solid var(--line-strong);background:var(--surface);border-radius:var(--r);
+  padding:5px 12px;font-size:13px;cursor:pointer;
+}
+.btn:hover{border-color:var(--accent);color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.primary:hover{opacity:.9;color:#fff}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+
+/* layout */
+main{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:minmax(0,1fr) 372px;gap:28px;align-items:start}
+@media (max-width:1000px){main{grid-template-columns:1fr;padding:16px}}
+
+/* questionnaire */
+.cap{margin-bottom:26px}
+.caphead{display:flex;gap:10px;align-items:baseline;padding-bottom:8px;border-bottom:2px solid var(--ink);margin-bottom:2px}
+.capcode{font-size:12px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+.capname{font-size:17px}
+.capavg{margin-left:auto;font-size:13px;color:var(--ink-2)}
+.q{background:var(--surface);border:1px solid var(--line);border-top:none;padding:16px 18px}
+.cap .q:first-of-type{border-top:1px solid var(--line)}
+.qt{display:flex;gap:10px;margin-bottom:11px}
+.qn{font-size:12px;color:var(--muted);flex:none;padding-top:3px;width:30px}
+.qtext{font-weight:500;line-height:1.55}
+.scale{display:flex;gap:4px;margin-bottom:10px;flex-wrap:wrap}
+.sb{
+  flex:1;min-width:42px;border:1px solid var(--line-strong);background:var(--surface-2);
+  border-radius:var(--r);padding:7px 0;text-align:center;cursor:pointer;
+  font-family:"JetBrains Mono",monospace;font-size:14px;color:var(--ink-2);transition:.12s;
+}
+.sb:hover{border-color:var(--accent)}
+.sb[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.sb.hold{flex:0 0 62px;font-family:inherit;font-size:12.5px}
+.sb.hold[aria-pressed="true"]{background:var(--muted);border-color:var(--muted);color:var(--surface)}
+.anchors{display:grid;gap:3px;margin-bottom:11px}
+.an{display:flex;gap:8px;font-size:12.5px;color:var(--ink-2);line-height:1.5}
+.an b{flex:none;color:var(--muted);font-family:"JetBrains Mono",monospace;font-weight:500}
+.an.on{color:var(--ink)}
+.an.on b{color:var(--accent)}
+.ev{display:flex;gap:8px;align-items:center}
+.ev label{font-size:11.5px;letter-spacing:.06em;color:var(--muted);flex:none}
+.ev input{
+  flex:1;border:none;border-bottom:1px solid var(--line-strong);background:transparent;
+  color:var(--ink);font:inherit;font-size:13px;padding:3px 2px;min-width:0;
+}
+.ev input::placeholder{color:var(--muted)}
+.ev input:focus{outline:none;border-bottom-color:var(--accent)}
+
+/* scorecard */
+.side{position:sticky;top:104px;display:grid;gap:14px}
+@media (max-width:1000px){.side{position:static}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 17px;box-shadow:var(--shadow)}
+.cardh{font-size:11.5px;letter-spacing:.12em;color:var(--muted);margin-bottom:12px;font-weight:700}
+.verdict{border-left:4px solid var(--line-strong);padding-left:14px}
+.vlabel{font-family:"Shippori Mincho B1",serif;font-size:21px;line-height:1.35;margin-bottom:3px}
+.vnum{font-size:12.5px;color:var(--ink-2)}
+.vnum b{font-family:"JetBrains Mono",monospace;font-size:16px;color:var(--ink);font-weight:500}
+.vnote{font-size:12.5px;color:var(--ink-2);margin-top:8px;line-height:1.6}
+.v-good{border-color:var(--good)} .v-good .vlabel{color:var(--good)}
+.v-warn{border-color:var(--warn)} .v-warn .vlabel{color:var(--warn)}
+.v-crit{border-color:var(--crit)} .v-crit .vlabel{color:var(--crit)}
+
+.bars{display:grid;gap:9px}
+.brow{display:grid;grid-template-columns:24px 1fr 34px;gap:9px;align-items:center}
+.bcode{font-size:11px;color:var(--muted);font-family:"JetBrains Mono",monospace}
+.btrack{height:9px;background:var(--surface-2);border:1px solid var(--line);border-radius:5px;overflow:hidden}
+.bfill{height:100%;border-radius:4px;background:var(--accent);transition:width .25s}
+.bfill.w{background:var(--warn)} .bfill.c{background:var(--crit)} .bfill.g{background:var(--good)}
+.bval{font-family:"JetBrains Mono",monospace;font-size:12.5px;text-align:right;font-variant-numeric:tabular-nums}
+.bname{font-size:11.5px;color:var(--ink-2);grid-column:2/4;margin-top:-6px}
+.bottleneck .bname{color:var(--ink);font-weight:500}
+
+.flags{display:grid;gap:7px}
+.flag{display:flex;gap:9px;font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:var(--r);background:var(--surface-2);border:1px solid var(--line)}
+.flag.on{background:color-mix(in srgb,var(--crit) 9%,var(--surface));border-color:var(--crit)}
+.flag .fq{flex:none;font-family:"JetBrains Mono",monospace;font-size:11.5px;color:var(--muted)}
+.flag.on .fq{color:var(--crit)}
+.ok{font-size:12.5px;color:var(--ink-2)}
+
+.steps{display:grid;gap:2px;counter-reset:s}
+.step{display:flex;gap:10px;font-size:12.5px;line-height:1.55;padding:8px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:none}
+.step .sn{flex:none;width:18px;font-family:"JetBrains Mono",monospace;color:var(--muted);font-size:11.5px}
+.step .sc{flex:none;font-size:10.5px;color:var(--muted);align-self:center;border:1px solid var(--line-strong);border-radius:3px;padding:0 4px}
+.step.hit{background:var(--accent-soft);margin:0 -8px;padding-left:8px;padding-right:8px;border-radius:4px}
+.step.hit .sn{color:var(--accent)}
+.step.done{opacity:.45}
+
+/* aggregate */
+.spread{width:100%;border-collapse:collapse;font-size:12.5px}
+.spread th{text-align:left;font-size:11px;letter-spacing:.08em;color:var(--muted);font-weight:700;padding:0 6px 6px 0;border-bottom:1px solid var(--line)}
+.spread td{padding:6px 6px 6px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spread td.n{font-family:"JetBrains Mono",monospace;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.spread tr.split td{background:color-mix(in srgb,var(--warn) 10%,transparent)}
+.tblwrap{overflow-x:auto}
+.note{font-size:12px;color:var(--ink-2);line-height:1.6;margin-top:10px}
+dialog{border:1px solid var(--line-strong);border-radius:var(--r);background:var(--surface);color:var(--ink);max-width:760px;width:92vw;padding:0;box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(10,18,20,.5)}
+.dh{display:flex;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:16px}
+dialog textarea{width:100%;height:52vh;border:none;background:var(--surface-2);color:var(--ink);font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;line-height:1.6;padding:14px 18px;resize:none}
+dialog textarea:focus{outline:none}
+.df{padding:12px 18px;display:flex;gap:8px;justify-content:flex-end;border-top:1px solid var(--line)}
+.hidden{display:none!important}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="back-to-top-link" style="padding:8px 16px;font-size:14px"><a href="../README.md" style="color:var(--accent)">← 調査結果&amp;Tips</a></div>
+
+
+<header>
+  <div class="hwrap">
+    <h1>AI駆動開発 レディネス・ヒアリング</h1>
+    <span class="sub">20問 / 5段階 — DORA AI Capabilities Model 7能力</span>
+    <span class="hspace"></span>
+    <button class="btn" id="addR">回答者を追加</button>
+    <button class="btn primary" id="rep">レポート出力</button>
+  </div>
+  <div class="bar2" id="tabs"></div>
+</header>
+
+<main>
+  <div>
+    <div id="form"></div>
+    <div id="aggview" class="hidden">
+      <div class="cap">
+        <div class="caphead"><span class="capcode">集計</span><span class="capname">回答者間のばらつき</span></div>
+        <div class="card" style="border-radius:0;box-shadow:none">
+          <div class="tblwrap">
+            <table class="spread"><thead><tr>
+              <th>設問</th><th style="width:34%">内容</th><th class="n">最低</th><th class="n">最高</th><th class="n">幅</th><th>示唆</th>
+            </tr></thead><tbody id="spreadBody"></tbody></table>
+          </div>
+          <p class="note"><b>幅が2以上の設問は、それ自体が発見。</b>管理層が高く実装者が低ければ制度の形骸化、実装者間で割れれば全社一律の導入計画が立たないことを意味する。集計は楽観側に寄せないため、<b>各設問とも低い側の値を採用</b>している。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <aside class="side">
+    <div class="card"><div class="cardh">判定</div><div id="verdict"></div></div>
+    <div class="card"><div class="cardh">能力別スコア</div><div class="bars" id="bars"></div></div>
+    <div class="card"><div class="cardh">レッドフラグ</div><div class="flags" id="flags"></div></div>
+    <div class="card"><div class="cardh">先に着手すべき組織開発</div><div class="steps" id="steps"></div></div>
+  </aside>
+</main>
+
+<dialog id="dlg">
+  <div class="dh"><h2>ヒアリング結果</h2><span class="hspace" style="flex:1"></span><button class="btn" id="copy">クリップボードにコピー</button><button class="btn" id="close">閉じる</button></div>
+  <textarea id="out" readonly></textarea>
+  <div class="df"><button class="btn" id="clearAll">全回答をクリア</button></div>
+</dialog>
+
+<script>
+const CAPS=[
+ {c:"C1",n:"AI方針の明確化と周知",q:[0,1,2]},
+ {c:"C2",n:"健全なデータエコシステム",q:[3,4,5]},
+ {c:"C3",n:"AIがアクセスできる社内データ",q:[6,7,8]},
+ {c:"C4",n:"強固なバージョン管理",q:[9,10,11]},
+ {c:"C5",n:"小さいバッチで進める",q:[12,13,14]},
+ {c:"C6",n:"エンドユーザー中心",q:[15,16]},
+ {c:"C7",n:"質の高い社内プラットフォーム",q:[17,18,19]}
+];
+const Q=[
+ ["生成AI・AIエージェントの業務利用に関する方針","方針が存在しない、または「禁止」だけが伝わっている","方針は文書化されているが、周知されておらず現場は内容を知らない","文書化され周知され、何をしてよく何が禁止かを現場が説明できる"],
+ ["判断に迷ったときの相談先","どこに聞けばよいか分からない","相談先はあるが、回答に時間がかかる／前例で判断が変わる","相談先が明確で、判断基準が蓄積・共有されている"],
+ ["私物端末・個人アカウントでの利用（隠れ利用）","起きている、または起きているか把握できていない","把握しており、業務端末での利用手段を整備中","業務端末で正規に利用できるため、隠れ利用の動機がない"],
+ ["開発・運用のデータ（課題管理、レビュー履歴、障害記録）の所在","担当者の手元やメールに散在している","ツールに入っているが、部署・案件ごとに別々で横断できない","一元化されており、過去の経緯を誰でも辿れる"],
+ ["用語・ID・名称の統一","同じ対象が資料ごとに別の名前で書かれている","主要な用語は揃っているが、用語集は保守されていない","用語集があり、実際に参照・更新されている"],
+ ["データ利用のルール（機密・個人情報の取扱い）","ルールがない、または古く実態に合っていない","ルールはあるが、AI利用の文脈が想定されていない","AI利用を想定したルールがあり、直近1年以内に見直されている"],
+ ["設計書・仕様書の存在","ほとんど存在しない、または実装と大きく乖離している","存在するが更新が止まっており、正しさが保証できない","存在し、変更時に更新される運用が回っている"],
+ ["「これが正である」資料の特定しやすさ","どれが最新か分からない（「最新版_v3_final」が並ぶ）","詳しい人に聞けば分かる","初めての人でも5分以内に正本に辿り着ける"],
+ ["AIツールから社内資料・コードへのアクセス","技術的にも規程上も不可能","一部可能だが、都度申請や手作業のコピーが必要","安全な形で参照できる経路が用意されている"],
+ ["バージョン管理の適用範囲","使っていない、または一部のコードのみ","コードは管理されているが、設定・スクリプト・ドキュメントは対象外","コード・設定・主要ドキュメントを含めて管理されている"],
+ ["コミットの粒度と頻度","週単位・機能単位でまとめて記録している","日次程度で記録している","1日複数回、意味のある単位で記録している"],
+ ["ロールバック","切り戻し手順が確立していない／実行したことがない","手順はあるが、実行に時間がかかり心理的な抵抗がある","日常的に安全に切り戻せる（実績がある）"],
+ ["1回のリリースに含まれる変更量","数か月分をまとめてリリースする","月次程度でまとめている","小さい変更を随時リリースできる"],
+ ["作業単位の分割","「〇〇機能一式」のような大きな単位で着手する","分割はするが、着手後に膨らむことが多い","数日で完了する単位に分割してから着手する習慣がある"],
+ ["レビューの単位","完成後にまとめて確認する","区切りごとに確認するが、対象が大きく形式的になりがち","小さい単位で確認しており、指摘が具体的に出る"],
+ ["開発着手時の目的の明確さ","依頼された内容を作ることが目的になっている","目的は語られるが、文書として残らない","何が達成できたら成功かが文書化され、関係者が同じ答えを言える"],
+ ["利用者からのフィードバック","リリース後の反応を把握する手段がない","問い合わせ・障害としては届くが、改善に繋がっていない","利用状況・評価を把握し、次の判断に使っている"],
+ ["自動テスト","ほぼ存在しない","存在するが、落ちたまま放置されているものがある／信頼されていない","整備され、落ちたら止まる運用になっている"],
+ ["CI／自動チェックの実行","仕組みがない（手動で確認している）","あるが実行に時間がかかる／一部でしか動いていない","変更のたびに自動実行され、短時間で結果が返る"],
+ ["開発環境の再現性","構築手順が属人的で、新メンバーの立ち上げに数日かかる","手順書はあるが、その通りにやっても詰まることがある","手順が自動化されており、誰でも同じ環境を再現できる"]
+];
+const FLAGS=[
+ {q:11,t:"Q12 ロールバックが2以下",r:"切り戻せない環境にAI生成物を入れるのは危険。事故が不可逆になる",test:v=>v!==null&&v<=2},
+ {q:15,t:"Q16 目的の明確さが2以下",r:"DORAは「ユーザー価値への焦点がなければAI採用は純粋に負の影響をもたらしうる」と明言",test:v=>v!==null&&v<=2},
+ {q:0,t:"Q1 AI方針が1",r:"使ってよいかが決まっていない。技術ではなく意思決定の問題",test:v=>v===1},
+ {q:8,t:"Q9 社内データへのアクセスが1",r:"AIに渡せる情報が何もない。設計書点検からの迂回策も使えない",test:v=>v===1}
+];
+const STEPS=[
+ {cap:"C6",t:"目的と成功条件を文書化する",c:"低",w:"これがないと他の投資がすべて無駄になる"},
+ {cap:"C1",t:"AI利用方針を1枚で明文化し、周知する",c:"低",w:"曖昧なままだと隠れ利用か萎縮のどちらかになる"},
+ {cap:null,t:"意思決定者と運用オーナーを決める",c:"低",w:"決裁が回らないと以降すべてが止まる"},
+ {cap:"C4",t:"バージョン管理とロールバックを機能させる",c:"中",w:"唯一の安全網。ここが立つまで本番に入れない"},
+ {cap:"C5",t:"作業とリリースの単位を小さくする",c:"中",w:"大きい塊は人もAIも判定できない"},
+ {cap:"C7",t:"正本の一元化・自動テスト・社内プラットフォーム",c:"高",w:"投資が要る。1〜5の後で判断してよい"}
+];
+const SEED=[3,2,2,2,3,2,3,2,1,4,3,2,2,3,3,2,3,2,2,3];
+
+let S={people:[],active:0,view:"p"};
+const KEY="readiness.v1";
+function load(){try{const r=localStorage.getItem(KEY);if(r){S=JSON.parse(r);return}}catch(e){}
+  S={people:[{name:"サンプル回答（削除可）",a:SEED.slice(),e:Array(20).fill("")}],active:0,view:"p"};}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const cur=()=>S.people[S.active];
+
+/* ---- scoring ---- */
+function effective(){ // aggregate = min per question
+  if(S.view==="a"){
+    return Q.map((_,i)=>{const v=S.people.map(p=>p.a[i]).filter(x=>x!==null&&x!==undefined);
+      return v.length?Math.min(...v):null;});
+  }
+  return cur().a;
+}
+function capScores(a){
+  return CAPS.map(c=>{const v=c.q.map(i=>a[i]).filter(x=>x!==null&&x!==undefined);
+    return{...c,avg:v.length?v.reduce((x,y)=>x+y,0)/v.length:null,held:c.q.length-v.length};});
+}
+function overall(a){const v=a.filter(x=>x!==null&&x!==undefined);return v.length?v.reduce((x,y)=>x+y,0)/v.length:null;}
+function band(v){return v===null?"":v>=4?"g":v>=3?"":v>=2?"w":"c";}
+function verdictOf(a){
+  const hits=FLAGS.filter(f=>f.test(a[f.q]??null));
+  const o=overall(a);
+  if(hits.length)return{k:"crit",label:"着手不能",note:"レッドフラグに該当。総合平均に関わらず、該当項目の解消が先行条件になる。"};
+  if(o===null)return{k:"",label:"未回答",note:"設問に回答すると判定が表示される。"};
+  if(o>=4)return{k:"good",label:"適用可能",note:"着手してよい水準。S2標準診断へ進み、実測で裏を取る。"};
+  if(o>=3)return{k:"warn",label:"条件付き",note:"最低スコアの能力を先に手当てすれば着手可。"};
+  if(o>=2)return{k:"warn",label:"土台構築が先",note:"フェーズ2から。AI利用の本格展開は保留する。"};
+  return{k:"crit",label:"組織開発が先行",note:"ツール導入の議論より先に、下記1〜3に着手する。"};
+}
+
+/* ---- render ---- */
+function tabs(){
+  const t=document.getElementById("tabs");t.innerHTML="";
+  S.people.forEach((p,i)=>{
+    const b=document.createElement("button");b.className="tab";
+    b.setAttribute("aria-selected",S.view==="p"&&S.active===i);
+    b.textContent=p.name;b.onclick=()=>{S.view="p";S.active=i;save();render()};
+    b.ondblclick=()=>{const n=prompt("回答者名",p.name);if(n){p.name=n;save();render()}};
+    t.appendChild(b);
+  });
+  if(S.people.length>1){
+    const a=document.createElement("button");a.className="tab agg";
+    a.setAttribute("aria-selected",S.view==="a");a.textContent="集計（低い側を採用）";
+    a.onclick=()=>{S.view="a";save();render()};t.appendChild(a);
+  }
+  const h=document.createElement("span");h.className="sub";h.style.marginLeft="6px";
+  h.textContent="タブをダブルクリックで改名";t.appendChild(h);
+}
+function form(){
+  const f=document.getElementById("form");f.innerHTML="";
+  const p=cur(),cs=capScores(p.a);
+  CAPS.forEach((c,ci)=>{
+    const sec=document.createElement("section");sec.className="cap";
+    const av=cs[ci].avg;
+    sec.innerHTML=`<div class="caphead"><span class="capcode">${c.c}</span><span class="capname">${c.n}</span>
+      <span class="capavg mono">${av===null?"—":av.toFixed(1)}</span></div>`;
+    c.q.forEach(i=>{
+      const d=document.createElement("div");d.className="q";
+      const v=p.a[i];
+      d.innerHTML=`<div class="qt"><span class="qn mono">Q${i+1}</span><span class="qtext">${Q[i][0]}</span></div>
+        <div class="scale" role="group" aria-label="Q${i+1}"></div>
+        <div class="anchors">
+          <div class="an ${v===1?"on":""}"><b>1</b><span>${Q[i][1]}</span></div>
+          <div class="an ${v===3?"on":""}"><b>3</b><span>${Q[i][2]}</span></div>
+          <div class="an ${v===5?"on":""}"><b>5</b><span>${Q[i][3]}</span></div>
+        </div>
+        <div class="ev"><label>根拠</label><input type="text" placeholder="そう判断した具体的な事実を1行（空欄なら保留扱い）"></div>`;
+      const sc=d.querySelector(".scale");
+      [1,2,3,4,5].forEach(n=>{
+        const b=document.createElement("button");b.className="sb";b.textContent=n;
+        b.setAttribute("aria-pressed",v===n);
+        b.onclick=()=>{p.a[i]=(p.a[i]===n?null:n);save();render()};
+        sc.appendChild(b);
+      });
+      const hb=document.createElement("button");hb.className="sb hold";hb.textContent="保留";
+      hb.setAttribute("aria-pressed",v===null||v===undefined);
+      hb.onclick=()=>{p.a[i]=null;save();render()};sc.appendChild(hb);
+      const inp=d.querySelector("input");inp.value=p.e[i]||"";
+      inp.oninput=e=>{p.e[i]=e.target.value;save()};
+      sec.appendChild(d);
+    });
+    f.appendChild(sec);
+  });
+}
+function spread(){
+  const b=document.getElementById("spreadBody");b.innerHTML="";
+  Q.forEach((q,i)=>{
+    const v=S.people.map(p=>p.a[i]).filter(x=>x!==null&&x!==undefined);
+    if(!v.length)return;
+    const lo=Math.min(...v),hi=Math.max(...v),w=hi-lo;
+    const tr=document.createElement("tr");if(w>=2)tr.className="split";
+    let hint="—";
+    if(w>=2)hint=i<3?"方針が周知されていない。C1は定義上ここで低評価が妥当":"認識が共有されていない。実態が案件・層で異なる";
+    else if(w===1)hint="軽微";
+    tr.innerHTML=`<td class="mono" style="white-space:nowrap">Q${i+1}</td><td>${q[0]}</td>
+      <td class="n">${lo}</td><td class="n">${hi}</td><td class="n">${w}</td><td>${hint}</td>`;
+    b.appendChild(tr);
+  });
+}
+function side(){
+  const a=effective(),cs=capScores(a),o=overall(a),vd=verdictOf(a);
+  const held=a.filter(x=>x===null||x===undefined).length;
+  const ones=a.map((v,i)=>v===1?i+1:null).filter(Boolean);
+  const valid=cs.filter(c=>c.avg!==null);
+  const min=valid.length?valid.reduce((m,c)=>c.avg<m.avg?c:m):null;
+
+  document.getElementById("verdict").innerHTML=
+    `<div class="verdict v-${vd.k}"><div class="vlabel">${vd.label}</div>
+     <div class="vnum">総合平均 <b>${o===null?"—":o.toFixed(2)}</b> / 5.00　保留 ${held}件</div>
+     <div class="vnote">${vd.note}</div>
+     ${min?`<div class="vnote">最低は <b>${min.c} ${min.n}</b>（${min.avg.toFixed(1)}）。ここが最優先の着手点。</div>`:""}
+     ${ones.length?`<div class="vnote">「1」が付いた設問：${ones.map(n=>"Q"+n).join("、")}</div>`:""}</div>`;
+
+  document.getElementById("bars").innerHTML=cs.map(c=>{
+    const w=c.avg===null?0:(c.avg/5*100);
+    const isMin=min&&c.c===min.c;
+    return `<div class="brow ${isMin?"bottleneck":""}"><span class="bcode">${c.c}</span>
+      <span class="btrack"><span class="bfill ${band(c.avg)}" style="width:${w}%"></span></span>
+      <span class="bval">${c.avg===null?"—":c.avg.toFixed(1)}</span></div>
+      <div class="brow ${isMin?"bottleneck":""}" style="grid-template-columns:24px 1fr"><span></span>
+      <span class="bname">${c.n}${c.held?`（保留${c.held}）`:""}${isMin?" ← ボトルネック":""}</span></div>`;
+  }).join("");
+
+  document.getElementById("flags").innerHTML=(()=>{
+    const rows=FLAGS.map(f=>{const on=f.test(a[f.q]??null);
+      return `<div class="flag ${on?"on":""}"><span class="fq">${on?"該当":"—"}</span>
+        <span><b>${f.t}</b><br>${f.r}</span></div>`;}).join("");
+    const n=FLAGS.filter(f=>f.test(a[f.q]??null)).length;
+    return (n?"":`<div class="ok">該当なし。総合平均で判定してよい。</div>`)+rows;
+  })();
+
+  document.getElementById("steps").innerHTML=STEPS.map((s,i)=>{
+    const c=s.cap?cs.find(x=>x.c===s.cap):null;
+    const weak=c&&c.avg!==null&&c.avg<3.5;
+    const done=c&&c.avg!==null&&c.avg>=4;
+    return `<div class="step ${weak?"hit":""} ${done?"done":""}"><span class="sn">${i+1}</span>
+      <span><b>${s.t}</b>${s.cap?` <span class="mono" style="font-size:11px;color:var(--muted)">${s.cap}</span>`:""}<br>
+      <span style="color:var(--ink-2)">${s.w}</span></span><span class="sc">${s.c}</span></div>`;
+  }).join("");
+}
+function render(){
+  tabs();
+  const agg=S.view==="a";
+  document.getElementById("form").classList.toggle("hidden",agg);
+  document.getElementById("aggview").classList.toggle("hidden",!agg);
+  if(agg)spread(); else form();
+  side();
+}
+
+/* ---- report ---- */
+function report(){
+  const a=effective(),cs=capScores(a),o=overall(a),vd=verdictOf(a);
+  const L=[];
+  L.push("# AI駆動開発 レディネスチェック 結果","",
+    `- 対象：${S.view==="a"?"集計（回答者"+S.people.length+"名・低い側を採用）":cur().name}`,
+    `- 判定：**${vd.label}**（総合平均 ${o===null?"—":o.toFixed(2)} / 5.00）`,
+    `- ${vd.note}`,"","## 能力別スコア","",
+    "| 能力 | スコア | 保留 |","|---|---|---|");
+  cs.forEach(c=>L.push(`| ${c.c} ${c.n} | ${c.avg===null?"—":c.avg.toFixed(1)} | ${c.held} |`));
+  const hits=FLAGS.filter(f=>f.test(a[f.q]??null));
+  L.push("","## レッドフラグ","");
+  L.push(hits.length?hits.map(f=>`- **${f.t}** — ${f.r}`).join("\n"):"- 該当なし");
+  L.push("","## 設問別","","| # | 設問 | 値 | 根拠 |","|---|---|---|---|");
+  Q.forEach((q,i)=>{
+    const ev=S.view==="a"?S.people.map(p=>p.e[i]).filter(Boolean).join(" / "):cur().e[i]||"";
+    L.push(`| Q${i+1} | ${q[0]} | ${a[i]??"保留"} | ${ev||"—"} |`);
+  });
+  if(S.people.length>1){
+    L.push("","## 回答者間のばらつき","","| # | 最低 | 最高 | 幅 |","|---|---|---|---|");
+    Q.forEach((q,i)=>{const v=S.people.map(p=>p.a[i]).filter(x=>x!==null&&x!==undefined);
+      if(!v.length)return;const lo=Math.min(...v),hi=Math.max(...v);
+      if(hi-lo>=2)L.push(`| Q${i+1} | ${lo} | ${hi} | ${hi-lo} |`);});
+  }
+  L.push("","## 先に着手すべき組織開発","");
+  STEPS.forEach((s,i)=>{const c=s.cap?cs.find(x=>x.c===s.cap):null;
+    const mark=c&&c.avg!==null&&c.avg<3.5?" ← 要着手":"";
+    L.push(`${i+1}. ${s.t}（コスト${s.c}）${mark} — ${s.w}`);});
+  L.push("","---","閾値は仮置き。自己申告のため、制度が形骸化している状態はこの20問では検出できない。");
+  document.getElementById("out").value=L.join("\n");
+  document.getElementById("dlg").showModal();
+}
+
+document.getElementById("addR").onclick=()=>{
+  S.people.push({name:"回答者"+(S.people.length+1),a:Array(20).fill(null),e:Array(20).fill("")});
+  S.active=S.people.length-1;S.view="p";save();render();};
+document.getElementById("rep").onclick=report;
+document.getElementById("close").onclick=()=>document.getElementById("dlg").close();
+document.getElementById("copy").onclick=async()=>{
+  const t=document.getElementById("out");t.select();
+  try{await navigator.clipboard.writeText(t.value)}catch(e){document.execCommand("copy")}
+  const b=document.getElementById("copy");b.textContent="コピーしました";setTimeout(()=>b.textContent="クリップボードにコピー",1600);};
+document.getElementById("clearAll").onclick=()=>{
+  if(!confirm("すべての回答を消去します。よろしいですか。"))return;
+  S={people:[{name:"回答者1",a:Array(20).fill(null),e:Array(20).fill("")}],active:0,view:"p"};
+  save();document.getElementById("dlg").close();render();};
+
+load();render();
+</script>
+
+</body>
+</html>

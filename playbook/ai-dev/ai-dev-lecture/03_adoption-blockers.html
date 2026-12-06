@@ -1,0 +1,365 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI駆動開発の導入を阻む要因（リストアップ）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#a">A. ドキュメント・仕様が整っていない</a></li><li><a href="#b">B. 環境・ツールが使えない</a></li><li><a href="#c">C. 開発プロセス・コードベース側の問題</a></li><li><a href="#d">D. 組織・体制</a></li><li><a href="#e">E. 人・スキル・心理</a></li><li><a href="#f">F. セキュリティ・法務・契約</a></li><li><a href="#g">G. 効果測定・投資判断</a></li><li><a href="#_1">支援プランのフェーズとの対応</a></li><li><a href="#_2">未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="ai">AI駆動開発の導入を阻む要因（リストアップ）</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="02_support-plan.html">02_support-plan.md</a> フェーズ1（診断）で洗い出す対象の候補リスト</li>
+<li>状態：<strong>ドラフト（未検証）</strong>。実案件のヒアリングで確認・取捨選択する前提</li>
+</ul>
+<hr />
+<h2 id="a">A. ドキュメント・仕様が整っていない</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1</td>
+<td>設計書が整備されていない</td>
+<td>AIに渡す前提情報がなく、毎回ゼロから説明することになる</td>
+</tr>
+<tr>
+<td>A2</td>
+<td>要件定義を書く習慣がない</td>
+<td>「作りながら決める」ため、AIの出力を正誤判定する基準が存在しない</td>
+</tr>
+<tr>
+<td>A3</td>
+<td>設計書はあるが実装と乖離している</td>
+<td>AIが古い仕様を信じて実装し、手戻りが増える</td>
+</tr>
+<tr>
+<td>A4</td>
+<td>仕様が口頭・チャットに散在している</td>
+<td>一次情報の所在が不明で、AIにも人にも参照できない</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>用語・ID・命名が統一されていない</td>
+<td>同じ対象を別名で書いた資料が並び、AIが同一性を判断できない</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>ベテランの判断基準が暗黙知のまま</td>
+<td>レビュー品質が属人化し、AIにも他メンバーにも移譲できない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="b">B. 環境・ツールが使えない</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1</td>
+<td>ツールを自由に使える環境がない</td>
+<td>触って慣れる機会がなく、経験が蓄積しない</td>
+</tr>
+<tr>
+<td>B2</td>
+<td>情報システム部門の承認プロセスが長い／前例がない</td>
+<td>検証を始める前に数か月失う</td>
+</tr>
+<tr>
+<td>B3</td>
+<td>外部SaaSへのアクセスがネットワークで遮断されている</td>
+<td>個人端末での「隠れ利用」に流れ、統制不能になる</td>
+</tr>
+<tr>
+<td>B4</td>
+<td>従量課金の予算枠がない／費用の説明がつかない</td>
+<td>使用量を抑えることが目的化し、効果が出ない</td>
+</tr>
+<tr>
+<td>B5</td>
+<td>ローカル開発環境が整っておらず再現手順が属人的</td>
+<td>AIが実行・検証できず、コード生成止まりになる</td>
+</tr>
+<tr>
+<td>B6</td>
+<td>顧客先常駐・受託で環境の裁量がない</td>
+<td>そもそも導入判断の権限が自社にない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="c">C. 開発プロセス・コードベース側の問題</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1</td>
+<td>テストコードがない</td>
+<td>AIの出力が正しいかを機械的に確認できず、レビュー負荷が全部人間に乗る</td>
+</tr>
+<tr>
+<td>C2</td>
+<td>CI/CDがない、または手動デプロイ</td>
+<td>機械チェックに固定できるものがなく、毎回人が見る</td>
+</tr>
+<tr>
+<td>C3</td>
+<td>リポジトリ構成・フォルダ構成が場当たり的</td>
+<td>AIが全体像を把握できず、探索コストが跳ね上がる</td>
+</tr>
+<tr>
+<td>C4</td>
+<td>巨大なレガシーコード／影響範囲が読めない</td>
+<td>「触ると壊れる」ため、AIに任せる範囲を切り出せない</td>
+</tr>
+<tr>
+<td>C5</td>
+<td>バージョン管理されていない資産がある（Excel設計書、共有ドライブ）</td>
+<td>差分が追えず、変更の正当性を検証できない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="d">D. 組織・体制</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>D1</td>
+<td>設計判断を下せる人が不在（決裁が回らない）</td>
+<td>仕様の曖昧さを潰す作業（尋問）が途中で止まる</td>
+</tr>
+<tr>
+<td>D2</td>
+<td>推進担当が兼務で工数が確保されていない</td>
+<td>導入作業が後回しになり、立ち消える</td>
+</tr>
+<tr>
+<td>D3</td>
+<td>現場と管理層で期待値がずれている</td>
+<td>「全自動化」を期待され、実態とのギャップで失望に終わる</td>
+</tr>
+<tr>
+<td>D4</td>
+<td>失敗を許容する評価制度になっていない</td>
+<td>誰も試さない／試しても報告されない</td>
+</tr>
+<tr>
+<td>D5</td>
+<td>導入後の運用オーナーが決まっていない</td>
+<td>伴走終了と同時に形骸化する</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="e">E. 人・スキル・心理</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E1</td>
+<td>AI出力をレビューできる技術力が不足している</td>
+<td>誤りを見抜けず、品質事故につながる</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>指示（プロンプト・仕様記述）の粒度が分からない</td>
+<td>期待外れの出力が続き、「使えない」と結論づけられる</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>自分の仕事が奪われるという不安</td>
+<td>消極的な抵抗、情報の出し渋りが起きる</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>一度試して失敗した経験がある</td>
+<td>「もう試した、ダメだった」で議論が終わる</td>
+</tr>
+<tr>
+<td>E5</td>
+<td>学習の時間が業務時間に確保されていない</td>
+<td>個人の熱意頼みになり、組織に広がらない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="f">F. セキュリティ・法務・契約</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>F1</td>
+<td>機密情報・個人情報の取り扱いルールが未整備</td>
+<td>判断できず「全面禁止」に倒れる</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>生成物の権利・責任の整理がついていない</td>
+<td>法務が止める</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>顧客との契約でAI利用が制限されている／説明義務がある</td>
+<td>受託案件で使えない</td>
+</tr>
+<tr>
+<td>F4</td>
+<td>権限設計（関所）が形だけで強制力がない</td>
+<td>事故が起き、その一件で全面禁止になる</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="g">G. 効果測定・投資判断</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>阻害要因</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>G1</td>
+<td>現状の手戻り件数・工数が計測されていない</td>
+<td>導入前後の比較ができず、効果を証明できない</td>
+</tr>
+<tr>
+<td>G2</td>
+<td>短期でのROIを求められる</td>
+<td>土台構築（フェーズ2）の期間に耐えられず打ち切られる</td>
+</tr>
+<tr>
+<td>G3</td>
+<td>成功事例が社内にない</td>
+<td>参照点がなく、意思決定が進まない</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="_1">支援プランのフェーズとの対応</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>分類</th>
+<th>主に効くフェーズ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. ドキュメント・仕様</td>
+<td>フェーズ2（土台構築）／フェーズ3（暗黙知のスキル化）</td>
+</tr>
+<tr>
+<td>B. 環境・ツール</td>
+<td>フェーズ1で早期に検知しないと着手不能。クライアント側の宿題になりやすい</td>
+</tr>
+<tr>
+<td>C. 開発プロセス・コードベース</td>
+<td>フェーズ2〜3（CIへの固定）</td>
+</tr>
+<tr>
+<td>D. 組織・体制</td>
+<td>フェーズ1（ステークホルダー特定）／フェーズ4（内製化）</td>
+</tr>
+<tr>
+<td>E. 人・スキル・心理</td>
+<td>フェーズ4（社内オーナー育成）。伴走型の強みが出る領域</td>
+</tr>
+<tr>
+<td>F. セキュリティ・法務</td>
+<td>フェーズ1で確認しないと契約後に停止するリスク</td>
+</tr>
+<tr>
+<td>G. 効果測定</td>
+<td>フェーズ1でベースラインを取得（後から遡れない）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="_2">未確定・要検討</h2>
+<ul>
+<li>上記のうち、<strong>支援側で解消できるもの</strong>と<strong>クライアント側の宿題にせざるを得ないもの</strong>の線引き</li>
+<li>フェーズ1の簡易診断チェックリストに載せる項目の絞り込み（全部は聞けない）</li>
+<li>「これがあると着手不能」という<strong>足切り条件</strong>の設定（例：B2・B3・F1が未解決なら受注しない、等）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

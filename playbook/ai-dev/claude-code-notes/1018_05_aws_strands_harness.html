@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strands harness（AWS のオープンソースのエージェントハーネス）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11-strands-harness">1.1 Strands harness とは</a></li><li><a href="#12">1.2 組み込み機能</a></li><li><a href="#13">1.3 対応モデルとデプロイ先</a></li><li><a href="#14">1.4 使い方</a></li><li><a href="#15-aws">1.5 ベンチマーク（AWS の公表）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li><li><a href="#23">2.3 確認できなかったもの</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="strands-harnessaws">Strands harness（AWS のオープンソースのエージェントハーネス）</h1>
+<ul>
+<li>出典: Publickey「AWS、AIエージェントを自作できるツール『Strandsハーネス』をオープンソースで公開…」（2026-09-29）</li>
+<li>URL: <a href="https://www.publickey1.jp/blog/26/awsaistrandsllm.html">https://www.publickey1.jp/blog/26/awsaistrandsllm.html</a></li>
+<li>一次情報: Strands の公式ブログ「Introducing Strands harness」（2026-09-21、<a href="https://strandsagents.com/blog/introducing-strands-harness/">https://strandsagents.com/blog/introducing-strands-harness/</a>）、公式ドキュメント（<a href="https://strandsagents.com/docs/user-guide/harness/">https://strandsagents.com/docs/user-guide/harness/</a>）、npm・PyPI のパッケージ情報</li>
+<li>二次情報: The Register（<a href="https://www.theregister.com/a/5297915">https://www.theregister.com/a/5297915</a>）の指摘。その他の報道（SiliconANGLE、The New Stack など）は検索結果の要約のみ</li>
+<li>検証日: 2026-10-18（パッケージは 0.x 版で更新が速い。数値や仕様はこの時点のもの）</li>
+<li>元ノート: <a href="1018_memo.html">1018_memo.md</a>（ニュース一覧の「2. コーディングエージェント・エージェント基盤」）</li>
+<li>関連ノート: <a href="1018_03_ai_agent_risk.html">1018_03_ai_agent_risk.md</a>（エージェントのリスクと統制）</li>
+<li>注意: ベンチマークの数値は<strong>AWS 自身の測定</strong>で、第三者の再現は確認していない。コードの取得・実行はしていない（読んだのはブログ、ドキュメント、パッケージ情報のみ）</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11-strands-harness">1.1 Strands harness とは</h3>
+<p>エージェントは、LLM と、それを取り巻く「ハーネス」（長期的な記憶、ファイルやネットワークへのアクセス、実行環境、権限の逸脱を防ぐ仕組みなど）で構成される。Strands harness は、このハーネスを<strong>組み込み済みで提供する、すぐ使える汎用エージェント</strong>。数行のコードで動き、モデルを選べ、Linux コンテナが動く環境ならどこにでもデプロイできる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>提供元</td>
+<td>Amazon Web Services</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>公開日</td>
+<td>2026-09-21（公式ブログ）。Publickey の記事は 09-29</td>
+<td>公式ブログ、Publickey</td>
+</tr>
+<tr>
+<td>位置づけ</td>
+<td><strong>コーディング専用ではなく汎用エージェント</strong>。Claude Code や Codex のような「すぐ動く」体験を、クラウドでも再現したい要望から作られた</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>土台</td>
+<td>Strands Harness SDK（2026年8月公開）の上に構築。既定値はすべて上書きでき、モデルの差し替え、ツールの追加、SDK レベルまでの部品の置換ができる。コードは利用者のもの</td>
+<td>公式ブログ、Publickey</td>
+</tr>
+<tr>
+<td>ライセンス</td>
+<td>Apache 2.0</td>
+<td>公式ブログ、npm・PyPI で確認（Publickey の記事には記載なし）</td>
+</tr>
+<tr>
+<td>言語</td>
+<td>Python（3.10 以上）、TypeScript</td>
+<td>PyPI、npm</td>
+</tr>
+<tr>
+<td>現在の版</td>
+<td>Python は 0.3.1、TypeScript は 0.3.0、CLI は 0.2.1（2026-10-18 時点。<strong>1.0 前</strong>）</td>
+<td>PyPI、npm のレジストリ</td>
+</tr>
+<tr>
+<td>リポジトリ</td>
+<td><a href="https://github.com/strands-agents/harness-sdk（npm">https://github.com/strands-agents/harness-sdk（npm</a> のメタデータに記載）</td>
+<td>npm</td>
+</tr>
+</tbody>
+</table></div>
+<p>インストール</p>
+<pre><code class="language-bash">pip install strands-harness                  # Python
+npm install @strands-agents/harness          # TypeScript
+npm install -g @strands-agents/cli           # CLI
+</code></pre>
+<h3 id="12">1.2 組み込み機能</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>機能</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ツール</td>
+<td>シェル、ファイル操作（read / write / edit）、Web アクセス、プログラムによるツール呼び出し、タスク管理（チェックリスト）、環境ツール</td>
+</tr>
+<tr>
+<td>サブエージェント</td>
+<td>自由度の高いサブタスクを組み込みのサブエージェントに委譲する</td>
+</tr>
+<tr>
+<td>長期メモリ</td>
+<td>実行をまたいで保持。セッション ID を指定すると、以前の会話を再開できる</td>
+</tr>
+<tr>
+<td>スキル</td>
+<td>Agent Skills があれば読み込む</td>
+</tr>
+<tr>
+<td>MCP</td>
+<td>MCP サーバーの接続に対応するページがある（詳細は未確認）</td>
+</tr>
+<tr>
+<td>コンテキスト管理</td>
+<td>既定で有効。約1,500トークンを超えるツール結果は切り詰める。コンテキストウィンドウの使用率が85%を超えると要約で圧縮する。オーバーフロー時はループ内で回復を試みる。大きなツール結果はファイルに退避し、再利用される部分はキャッシュする</td>
+</tr>
+<tr>
+<td>プロンプトキャッシュ</td>
+<td>既定で有効</td>
+</tr>
+<tr>
+<td>取り消せない操作への確認</td>
+<td>システムプロンプトに、取り消せない操作の前に確認する指針が含まれる</td>
+</tr>
+<tr>
+<td>介入（インターベンション）</td>
+<td>ツール呼び出しを制御できるとされるが、詳細は概要ページになく未確認</td>
+</tr>
+</tbody>
+</table></div>
+<p>作成されるのは標準の Strands <code>Agent</code> で、独自のラッパーはない（ドキュメントの記載）。</p>
+<h3 id="13">1.3 対応モデルとデプロイ先</h3>
+<p>対応モデル（接頭辞で指定）</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>接頭辞</th>
+<th>提供元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>bedrock/</code></td>
+<td>Amazon Bedrock（既定）</td>
+</tr>
+<tr>
+<td><code>anthropic/</code></td>
+<td>Anthropic</td>
+</tr>
+<tr>
+<td><code>openai/</code></td>
+<td>OpenAI</td>
+</tr>
+<tr>
+<td><code>google/</code></td>
+<td>Google</td>
+</tr>
+<tr>
+<td><code>ollama/</code></td>
+<td>ローカルの Ollama</td>
+</tr>
+<tr>
+<td><code>litellm/</code></td>
+<td>LiteLLM</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>モデルの指定文字列を変えるだけで、別のモデルに切り替えられる</li>
+<li>公式ブログに挙がるデプロイ先の例: Modal、Cloudflare Containers、Azure Container Apps、Google Cloud Run、Amazon ECS、Amazon Bedrock AgentCore。Linux コンテナが動けばよい</li>
+<li>つまり、<strong>AWS に縛られない</strong>（AWS 以外にも置ける）ことが売り。ただし、既定のモデルは Bedrock</li>
+</ul>
+<h3 id="14">1.4 使い方</h3>
+<p>TypeScript（Publickey が掲載した例）</p>
+<pre><code class="language-typescript">import { createHarness } from &quot;@strands-agents/harness&quot;;
+
+const agent = await createHarness({ model: &quot;anthropic/claude-opus-5&quot; });
+await agent(&quot;Research the top three vector databases, compare pricing and limits, and write it up in comparison.md&quot;);
+</code></pre>
+<ul>
+<li>モデルを <code>google/gemini-3.5-flash</code> や <code>ollama/llama3.1</code> に変えれば切り替わる（Publickey の記載）</li>
+<li>公式ドキュメントの概要ページでは、TypeScript は <code>createHarness()</code> を <code>await</code> で作り、<code>agent.invoke()</code> で実行する形で説明されている。Python は <code>create_harness()</code>。<strong>Publickey の例（<code>agent(...)</code> と直接呼ぶ形）とドキュメントの説明（<code>invoke()</code>）に表記の差がある。</strong> どちらが正しいかは、実際に動かして確認が必要</li>
+</ul>
+<p>Strands CLI（Publickey のデモの要約）</p>
+<ol>
+<li>CLI を起動し「Quickstart」を選ぶ</li>
+<li>LLM を選ぶ（デモでは Amazon Bedrock 上の Claude Opus 4.8）</li>
+<li>ツール（シェル、ファイル編集、Web アクセスなど）、プラグイン、外見を設定する</li>
+<li>エージェントに指示を出す（デモでは Playwright MCP サーバーを追加して、動画のレイテンシを確認させた）</li>
+<li>構築したエージェントを、TypeScript または Python のコードとして書き出して保存できる（<code>/export</code>）</li>
+</ol>
+<h3 id="15-aws">1.5 ベンチマーク（AWS の公表）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>測定環境</td>
+<td>Harbor フレームワークを使い、AWS の EC2 上で複数ノードで実行</td>
+<td>公式ブログ、The Register</td>
+</tr>
+<tr>
+<td>比較対象</td>
+<td>Claude Code、Codex、oh-my-pi、OpenCode、DeepSeek のハーネス</td>
+<td>The Register</td>
+</tr>
+<tr>
+<td>同じ Claude または GPT モデルを使った場合</td>
+<td>6つのベンチマークで、<strong>トークン消費が28%少ない</strong>。精度は他のハーネスと同等かそれ以上</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>DeepSeek のハーネス</td>
+<td>トークン効率は最も高いが、精度は最も低い</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>新しい Fable 5 モデルを使った場合</td>
+<td>Claude Code と比べて<strong>コストが77%少なく</strong>、Terminal-Bench 2.1 のスコアは上回る</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>Publickey の記事のグラフ</td>
+<td>Strands harness が首位（スコア69.7）、コストは56.29ドルで2位、Claude Code は最下位</td>
+<td>Publickey</td>
+</tr>
+<tr>
+<td>性能の理由</td>
+<td>既定のプロンプトキャッシュとコンテキスト管理の設定（1,500トークンの切り詰め、85%での圧縮、オーバーフロー時の回復）</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>詳細</td>
+<td>Amazon の研究者による論文を後日公開と予告</td>
+<td>公式ブログ、The Register</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AWS が公開した、汎用のオープンソースのエージェントハーネスである</td>
+<td>確認</td>
+<td>公式ブログ（Strands のサイト）</td>
+</tr>
+<tr>
+<td>ライセンスは Apache 2.0</td>
+<td>確認</td>
+<td>公式ブログ、npm と PyPI のメタデータ。<strong>Publickey の記事にはライセンスの記載がなかった</strong></td>
+</tr>
+<tr>
+<td>パッケージの実在（<code>strands-harness</code>、<code>@strands-agents/harness</code>、<code>@strands-agents/cli</code>）</td>
+<td>確認</td>
+<td>PyPI、npm のレジストリ</td>
+</tr>
+<tr>
+<td>対応モデル（Bedrock、Anthropic、OpenAI、Google、Ollama、LiteLLM）</td>
+<td>確認</td>
+<td>公式ブログ</td>
+</tr>
+<tr>
+<td>Linux コンテナが動く任意の環境にデプロイできる</td>
+<td>確認</td>
+<td>公式ブログ（デプロイ先の例が6つ挙がる）</td>
+</tr>
+<tr>
+<td>約1,500トークンの切り詰め、85%での圧縮</td>
+<td>確認</td>
+<td>公式ブログ、The Register</td>
+</tr>
+<tr>
+<td>Strands Harness SDK の上に構築</td>
+<td>確認</td>
+<td>公式ブログ、npm のリポジトリ記載（harness-sdk）</td>
+</tr>
+<tr>
+<td>長期メモリとセッション ID による再開</td>
+<td>確認</td>
+<td>公式ブログ、ドキュメント</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<ol>
+<li>
+<p><strong>ベンチマークは AWS の自己評価で、比較対象がコーディングエージェントに偏る。</strong> The Register は、AWS がこのハーネスを汎用エージェントと位置づける一方、比較対象はすべてコーディングエージェント（Claude Code、Codex、oh-my-pi、OpenCode、DeepSeek）で、汎用エージェント同士の比較では結果が変わりうること、AWS が自分で採点していて独立した第三者の評価はまだ見当たらないことを指摘している。詳細な結果は後日の論文待ち。「28%少ない」「77%少ない」は、自社の評価条件での数字として読む。</p>
+</li>
+<li>
+<p><strong>「低コストで高い能力」は、Publickey の記事の書き方より慎重に読む。</strong> Publickey は、Claude Code と比べて Strands harness の方が低コストで高い能力を示したと書くが、同じ記事のグラフではコストは2位（56.29ドル）で、最安ではない。AWS の公式ブログの主張は「同じモデルでトークン消費が28%少ない」「Fable 5 では Claude Code よりコストが77%少ない」というもの。<strong>最安という意味ではない。</strong></p>
+</li>
+<li>
+<p><strong>Publickey の記事は、Fable 5 の比較を「Claude Code と Strands harness」に絞っている。</strong> 公式ブログでは、Claude または GPT モデルでの6ベンチマークの結果（28%）と、Fable 5 での結果（77%、Terminal-Bench 2.1）が別の主張として書かれている。Publickey のグラフの条件（どのベンチマークか）は記事から確認できなかった。</p>
+</li>
+<li>
+<p><strong>サンドボックスと権限制御は、公式ブログでは扱われていない。</strong> 公式ブログは、サンドボックス、権限、ガードレールについて触れていない。ドキュメントの概要ページには、取り消せない操作の前に確認する指針が<strong>システムプロンプトに含まれる</strong>ことと、ツール呼び出しを介入機能で制御できるとの記述があるだけで、詳細は別ページ。サンドボックスは別プロジェクトの「Strands Box」が存在することだけ示されている。<strong>このハーネスはシェルとファイル編集をそのまま持つため、権限の設計は利用者側の責任になる</strong>（3 の総合評価で後述）。システムプロンプトの指針は、権限の制御の代わりにはならない（<a href="1018_03_ai_agent_risk.html">1018_03_ai_agent_risk.md</a> の PocketOS や Replit の事例では、指示があっても実行された）。</p>
+</li>
+<li>
+<p><strong>AgentCore Harness との関係は、一次情報では確認できなかった。</strong> 検索結果の要約では、AgentCore Harness と Strands harness は同じチームが作ったが、コードベースは別とされる。公式ブログは Amazon Bedrock AgentCore をデプロイ先の一つとして挙げるのみで、比較はない。The Register の記事にも記述がない。<strong>混同しやすいので、AgentCore の機能を Strands harness の機能として読まない。</strong></p>
+</li>
+<li>
+<p><strong>1.0 前の版で、変更が入りやすい。</strong> Python は 0.3.1、TypeScript は 0.3.0、CLI は 0.2.1。Strands Harness SDK は2026年8月に公開されたばかりで、harness は9月21日の公開。業務で使うなら、版を固定し、変更履歴を追う前提で選ぶ。</p>
+</li>
+<li>
+<p><strong>「モデルに依存しない」ことと「同じ品質が出る」ことは別。</strong> モデルの指定を変えるだけで切り替わるが、ツール呼び出しの正確さ、長い作業での挙動、コストはモデルによって変わる。AWS のベンチマークは Claude または GPT での結果で、Ollama などローカルの小型モデルでの性能は示されていない。</p>
+</li>
+<li>
+<p><strong>MCP、スキル、介入の詳細は、概要ページでは確認できなかった。</strong> 記事のデモは Playwright MCP を追加しているが、設定の方法、権限の扱いは別のページにある。</p>
+</li>
+<li>
+<p><strong>Publickey の記事は、GitHub のリポジトリへのリンクを含まない。</strong> 一次情報は公式ブログとドキュメント。npm のメタデータからリポジトリが <code>strands-agents/harness-sdk</code> であることは分かったが、リポジトリそのものの内容（README、課題、リリース履歴）は確認していない。</p>
+</li>
+</ol>
+<h3 id="23">2.3 確認できなかったもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>サンドボックスの仕組み（Strands Box）と、介入機能の詳細</td>
+<td>別ページで、取得していない</td>
+</tr>
+<tr>
+<td>MCP の接続方法と権限</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>モデル指定の形式の詳細（「モデルの選択」ページ）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>本番運用（デプロイ手順、観測性）</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>ベンチマークの詳細、独立した第三者の評価</td>
+<td>論文は後日公開の予定。第三者の評価は見つからなかった</td>
+</tr>
+<tr>
+<td>GitHub のリポジトリの内容（README、課題、リリース履歴）</td>
+<td>取得していない</td>
+</tr>
+<tr>
+<td>AgentCore Harness との関係</td>
+<td>検索結果の要約のみ。一次情報では未確認</td>
+</tr>
+<tr>
+<td>実機での動作</td>
+<td>コードを取得・実行していないため、未確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>位置づけ</strong>: Strands harness は、シェルとファイル操作、Web アクセス、メモリ、スキル、コンテキスト管理を<strong>最初から備えた、すぐ動くエージェント</strong>。コーディングに限らない汎用エージェントを、AWS 以外の環境にも置ける形で作る土台として見る。Claude Code のような完成品を自社のクラウド環境や好きなモデルで再現したい、という要望に合う。</li>
+<li><strong>既存の選択肢との関係</strong>:</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>状況</th>
+<th>向くもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自社でエージェントを作り、モデルや置き場所を自由に選びたい</td>
+<td>Strands harness（Apache 2.0、Python / TypeScript）</td>
+</tr>
+<tr>
+<td>コーディングの作業を手元で効率よく進めたい</td>
+<td>Claude Code などの完成品</td>
+</tr>
+<tr>
+<td>AWS が管理する実行基盤に載せたい</td>
+<td>Amazon Bedrock AgentCore へのデプロイ（Strands harness のデプロイ先の一つ）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>採用する場合の順序と条件</strong>
+  1. 実験用の隔離環境で、小さな業務で動かす。版を固定する（0.x のため）
+  2. 自社の業務の評価セットで、現在の方法と比べる。AWS のベンチマークはコーディング系に偏るため、鵜呑みにしない
+  3. <strong>権限を設計する。</strong> <a href="1018_03_ai_agent_risk.html">1018_03_ai_agent_risk.md</a> の5ステップに沿って、棚卸し、最小権限、環境の分離、取り消せない操作の人間の承認を決める。シェルとファイル編集を持つため、サンドボックス（隔離したコンテナ）、ネットワークの制限、本番の認証情報を渡さないことが前提
+  4. ログと監視、停止の手順を用意する
+  5. コスト管理は、月次の上限額と実行回数の上限をアプリ側で持つ</li>
+<li><strong>コストの観点</strong>: 「28% / 77% 少ない」は、同じモデルでの比較。モデルを切り替えて使う場合は、モデル単価の違いのほうが大きく効く。</li>
+<li><strong>モデル選択との関係（筆者の整理）</strong>: <code>litellm/</code> 接頭辞で LiteLLM に対応するため、LiteLLM を経由して他のモデル提供元に接続できる可能性がある。OpenRouter や Jev Router を経由できるかは、一次情報では確認できていない（未確認）。ルーターを通す場合は、エージェントの長い作業の途中でモデルが切り替わる影響も検討が必要。</li>
+</ul>
+<h2 id="agents">関連するエージェント（このリポジトリ）</h2>
+<p>このノートの「ハーネス（記憶、ファイルやネットワークへのアクセス、実行環境）の考え方。既定値を上書きし、ツールを足せる設計」に近い、<code>agents/</code> のエージェントです。対応づけは、このリポジトリの作者の解釈で、ノートの出典が挙げているものではありません。一覧と共通の規則は、<a href="../../../agents/README.md">agents/README.md</a>。</p>
+<table>
+<thead><tr><th>エージェント</th><th>パス</th><th>このノートとの対応</th></tr></thead>
+<tbody>
+<tr><td>researcher</td><td><a href="../../../agents/researcher.md">agents/researcher.md</a></td><td>ハーネスの設定にあたる frontmatter の例：<code>tools</code>（使える道具）を読み取りと検索に絞る</td></tr>
+<tr><td>verifier</td><td><a href="../../../agents/verifier.md">agents/verifier.md</a></td><td>同上：読み取り中心。書き換えない</td></tr>
+<tr><td>mock-builder</td><td><a href="../../../agents/mock-builder.md">agents/mock-builder.md</a></td><td><code>permissionMode</code>、<code>maxTurns</code>、<code>isolation: worktree</code>、<code>skills</code>（読み込むスキル）を指定する例</td></tr>
+<tr><td>react-builder</td><td><a href="../../../agents/react-builder.md">agents/react-builder.md</a></td><td>同上。<code>omitClaudeMd: true</code> で、余計な指示を載せない例</td></tr>
+</tbody>
+</table>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>Publickey: <a href="https://www.publickey1.jp/blog/26/awsaistrandsllm.html">https://www.publickey1.jp/blog/26/awsaistrandsllm.html</a></li>
+<li>公式ブログ（Introducing Strands harness）: <a href="https://strandsagents.com/blog/introducing-strands-harness/">https://strandsagents.com/blog/introducing-strands-harness/</a></li>
+<li>公式ドキュメント（harness）: <a href="https://strandsagents.com/docs/user-guide/harness/">https://strandsagents.com/docs/user-guide/harness/</a></li>
+<li>Strands Harness SDK のドキュメント: <a href="https://strandsagents.com/docs/user-guide/sdk/">https://strandsagents.com/docs/user-guide/sdk/</a></li>
+<li>GitHub（harness-sdk。npm のメタデータより）: <a href="https://github.com/strands-agents/harness-sdk">https://github.com/strands-agents/harness-sdk</a></li>
+<li>PyPI: <a href="https://pypi.org/project/strands-harness/">https://pypi.org/project/strands-harness/</a></li>
+<li>npm: <a href="https://www.npmjs.com/package/@strands-agents/harness">https://www.npmjs.com/package/@strands-agents/harness</a></li>
+<li>The Register: <a href="https://www.theregister.com/a/5297915">https://www.theregister.com/a/5297915</a></li>
+<li>AWS Developers の投稿（X）: <a href="https://x.com/awsdevelopers/status/2102137038912770312">https://x.com/awsdevelopers/status/2102137038912770312</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1018 ニュースメモ（AIエージェント・意思決定モデル関連）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 意思決定モデル・ルーティング</a></li><li><a href="#2">2. コーディングエージェント・エージェント基盤</a></li><li><a href="#3-ai">3. AIエージェントの活用・リスク</a></li><li><a href="#4-ai">4. 音声・その他AI</a></li></ul></details>
+<main>
+<h1 id="1018-ai">1018 ニュースメモ（AIエージェント・意思決定モデル関連）</h1>
+<ul>
+<li>取得日: 2026-10-18（記事の公開は 2026-09-18〜09-30）</li>
+<li>性格: 記事の要点を分類したメモ。<strong>一次情報での検証は未実施</strong>（status: unverified）</li>
+</ul>
+<h2 id="1">1. 意思決定モデル・ルーティング</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Jev Router</td>
+<td>タスク難易度から適切なAIモデルを選ぶルーター。OpenRouter上で利用可能。既存ルーターより高精度とされる</td>
+<td><a href="https://gigazine.net/news/20260928-openrouter-jev-router/">https://gigazine.net/news/20260928-openrouter-jev-router/</a></td>
+</tr>
+<tr>
+<td>Jeff</td>
+<td>Jev互換の小型意思決定モデル。<strong>開発元は TypeSafe AI ではなく、無関係の独立プロジェクト</strong>（README が明記。当初の記載を訂正）。無料（一部アダプタは非商用）。1回の判断が約22ms（RTX PRO 6000）、約28ms（M4 Max）</td>
+<td><a href="https://gigazine.net/news/20260929-jeff/（整理">https://gigazine.net/news/20260929-jeff/（整理</a>: 1018_04_jeff_abstract.md）</td>
+</tr>
+<tr>
+<td>d1</td>
+<td>Liquid AIの意思決定モデル。性能テストでJevを上回ったとされる</td>
+<td><a href="https://gigazine.net/news/20260930-d1-decision-model-liquid-ai/">https://gigazine.net/news/20260930-d1-decision-model-liquid-ai/</a></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>3件とも「重いLLMを呼ぶ前に、小型モデルで振り分ける」発想。Jevは2026年9月に話題になった意思決定モデル。</li>
+<li>速度・精度の数値は各社の自己申告。採用前に生ベンチマークで確認する。</li>
+</ul>
+<h2 id="2">2. コーディングエージェント・エージェント基盤</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude Code 2.1.277</td>
+<td>9月18日付で <code>AGENTS.md</code> に対応。<code>CLAUDE.md</code> が存在しない場合に自動で読み込む</td>
+<td><a href="https://www.publickey1.jp/blog/26/claude_codeagentsmdclaudemd.html">https://www.publickey1.jp/blog/26/claude_codeagentsmdclaudemd.html</a></td>
+</tr>
+<tr>
+<td>Strandsハーネス</td>
+<td>AWSがOSS公開。GPT・Claude・Gemini・Ollamaなど特定LLMに依存せず入れ替え可能。任意のコンテナ環境にデプロイできる</td>
+<td><a href="https://www.publickey1.jp/blog/26/awsaistrandsllm.html（整理">https://www.publickey1.jp/blog/26/awsaistrandsllm.html（整理</a>: <a href="1018_05_aws_strands_harness.html">1018_05_aws_strands_harness.md</a>）</td>
+</tr>
+<tr>
+<td>Google Cloud Developer Plugin for AI Coding Agents</td>
+<td>Claude Codeなどに、Google Cloudの専門知識とツールを組み込むプラグイン</td>
+<td><a href="https://www.publickey1.jp/blog/26/google_cloudgoogle_cloud_developer_plugin_for_ai_coding_agents.html">https://www.publickey1.jp/blog/26/google_cloudgoogle_cloud_developer_plugin_for_ai_coding_agents.html</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-ai">3. AIエージェントの活用・リスク</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>資料作成の自動化</td>
+<td>AIエージェントで資料作成を自動化するおすすめ10選と使い方（2026-09-27）</td>
+<td><a href="https://ainow.ai/2026/09/27/278389/">https://ainow.ai/2026/09/27/278389/</a></td>
+</tr>
+<tr>
+<td>10大リスクと事故事例</td>
+<td>AIエージェントの10大リスクと、事故事例から学ぶ管理の進め方（2026-09-30）</td>
+<td><a href="https://ainow.ai/2026/09/30/278404/（整理">https://ainow.ai/2026/09/30/278404/（整理</a>: <a href="1018_03_ai_agent_risk.html">1018_03_ai_agent_risk.md</a>）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-ai">4. 音声・その他AI</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Nemotron 3 Diarization</td>
+<td>NVIDIAのオープンモデル。最大8人の話者を識別しながらリアルタイムで文字起こしできる</td>
+<td><a href="https://gigazine.net/news/20260924-nvidia-nemotron-3-diarization/">https://gigazine.net/news/20260924-nvidia-nemotron-3-diarization/</a></td>
+</tr>
+<tr>
+<td>BirdNET-Go</td>
+<td>防犯カメラのマイクで鳥・コウモリの鳴き声を識別。ローカル実行で月額料金なし</td>
+<td><a href="https://gigazine.net/news/20260926-automatic-bird-identification-system/">https://gigazine.net/news/20260926-automatic-bird-identification-system/</a></td>
+</tr>
+</tbody>
+</table></div>
+</main>
+</div>
+</body>
+</html>

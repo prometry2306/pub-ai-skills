@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>個人情報とAI駆動開発</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#0-20267">0. 前提：制度が2026年7月に動いた</a><ul><li><a href="#_1">押さえるべき改正点</a></li></ul></li><li><a href="#1-5">1. ハードルの全体像（5分類）</a></li><li><a href="#2-h1">2. H1｜データのハードル</a></li><li><a href="#3-h2">3. H2｜環境・ツールのハードル</a></li><li><a href="#4-h3">4. H3｜統制設計のハードル（最も見落とされる）</a></li><li><a href="#5-h4">5. H4｜組織・意思決定のハードル</a></li><li><a href="#6">6. 支援設計への織り込み</a><ul><li><a href="#6-1">6-1. 個人データに触れない工程から入る（中核の方針）</a></li><li><a href="#6-2-1">6-2. フェーズ1診断への追加チェック項目</a></li><li><a href="#6-3">6-3. 足切り条件（案）</a></li></ul></li><li><a href="#7">7. 未確定・要検討</a></li><li><a href="#_2">参照</a></li></ul></details>
+<main>
+<h1 id="ai">個人情報とAI駆動開発</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="03_adoption-blockers.html">03_adoption-blockers.md</a> の分類 <strong>F（セキュリティ・法務・契約）</strong> を、個人情報の観点から掘り下げたもの</li>
+<li>状態：<strong>ドラフト</strong>。法制度の記述は公開情報に基づく整理であり、<strong>個別案件の適法性判断は弁護士・個人情報保護部門の確認が必要</strong></li>
+</ul>
+<hr />
+<h2 id="0-20267">0. 前提：制度が2026年7月に動いた</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>事項</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>令和8年改正個人情報保護法</td>
+<td>2026年7月10日成立、7月17日公布（令和8年法律第56号）</td>
+</tr>
+<tr>
+<td>施行</td>
+<td>原則、<strong>公布日から2年以内</strong>に政令で定める日（＝2028年7月17日まで）</td>
+</tr>
+<tr>
+<td>方向性</td>
+<td><strong>利活用の拡大</strong>と<strong>執行の強化</strong>が同時に入った</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>現在は移行期にある。</strong> これ自体が導入のハードルになる。</p>
+<ul>
+<li>社内規程の多くは改正前に書かれており、<strong>新設された特例を織り込んでいない</strong>（過度に厳しい）</li>
+<li>一方で課徴金など<strong>執行強化への備えもできていない</strong>（新たに緩い）</li>
+<li>法務部門は「まもなく変わるルール」で判断を求められるため、<strong>結論を先送りしやすい</strong></li>
+</ul>
+<h3 id="_1">押さえるべき改正点</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>改正点</th>
+<th>AI駆動開発への影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>統計作成等の特例</strong>（新30条の2・31条の3）— 統計情報作成や、統計作成等と整理できる <strong>AI開発を含む</strong> 目的について、一定条件下で本人同意を不要とする</td>
+<td><strong>追い風</strong>。ただし条件付き：一定事項の公表義務、提供元・提供先間の<strong>書面による合意</strong>、取得者における目的外利用・第三者提供の禁止</td>
+</tr>
+<tr>
+<td><strong>課徴金制度の新設</strong>（新148条の3〜17）— 悪質な違反に対し、違反により得た財産的利益相当額の納付命令。不適正利用・不正取得・第三者提供制限違反・統計特例違反等が対象</td>
+<td><strong>向かい風</strong>。違反時の損失額が上がるため、保守的判断が「合理的」になる</td>
+</tr>
+<tr>
+<td><strong>緊急命令</strong>（新148条）— 権利利益の侵害が切迫している場合、勧告前置なしで命令可能</td>
+<td>事故発生時の対応速度要求が上がる</td>
+</tr>
+<tr>
+<td><strong>特定生体個人情報の規律</strong>（新21条の2等）— 顔特徴データ等、本人が取得を容易に認識できない身体特徴識別符号について周知義務、オプトアウト提供の禁止</td>
+<td>該当データを扱う事業では追加対応が必要</td>
+</tr>
+<tr>
+<td><strong>16歳未満の保護強化</strong>（新40条・58条の3）</td>
+<td>該当サービスでは同意フローの再設計が必要</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>注意：</strong> 統計特例は「AI開発なら何でも同意不要」ではない。<strong>統計作成等と整理できる範囲</strong>に限られ、担保措置の履行が前提。ここを楽観的に説明すると信頼を失う。適用可否は必ずクライアントの法務判断に委ねる。</p>
+<hr />
+<h2 id="1-5">1. ハードルの全体像（5分類）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>分類</th>
+<th>本質</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1. データ</td>
+<td>AIに渡せる「実物」がない</td>
+</tr>
+<tr>
+<td>H2. 環境・ツール</td>
+<td>AIサービスそのものが使えない／使う手続きが重い</td>
+</tr>
+<tr>
+<td>H3. 統制設計</td>
+<td>従来の統制が「人が操作する」前提で作られており、自律的に動くAIに効かない</td>
+</tr>
+<tr>
+<td>H4. 組織・意思決定</td>
+<td>禁止が減点されない構造</td>
+</tr>
+<tr>
+<td>H5. 制度移行</td>
+<td>ルールが動いている最中で判断が止まる</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2-h1">2. H1｜データのハードル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>具体的に何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H1-1</td>
+<td>本番データを開発環境に持ち出せない</td>
+<td>AIに現実的な入出力例を渡せず、生成コードが実データで壊れる</td>
+</tr>
+<tr>
+<td>H1-2</td>
+<td>テストデータが用意されていない／分布が実態と乖離</td>
+<td>AIが生成したコードが「テストは通るが本番で落ちる」。<strong>マスキング済みデータの整備自体が別プロジェクト規模になる</strong></td>
+</tr>
+<tr>
+<td>H1-3</td>
+<td>障害調査で本番ログを参照できない</td>
+<td>AIに調査を任せられず、最も工数を食う作業が自動化対象から外れる</td>
+</tr>
+<tr>
+<td>H1-4</td>
+<td><strong>スキーマ・設計書自体が機微</strong></td>
+<td>テーブル定義やカラム名（病名、与信区分、被害区分など）が事業の機微に触れ、<strong>個人データを含まない設計書ですらAIに渡せない</strong>と判断されることがある。見落とされやすい</td>
+</tr>
+<tr>
+<td>H1-5</td>
+<td>プロンプト入力が「取扱い」に当たるかの整理が未了</td>
+<td>判断がつかず、結果として一律禁止に倒れる</td>
+</tr>
+<tr>
+<td>H1-6</td>
+<td>履歴・ログにデータが残る経路の把握漏れ</td>
+<td>入力は禁止したが、エラーメッセージやスタックトレース経由で流出する</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H1-4は診断で必ず確認する。</strong> ここが×だと、フェーズ2（土台構築）で扱える資産の範囲が大きく変わる。</p>
+<hr />
+<h2 id="3-h2">3. H2｜環境・ツールのハードル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>論点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H2-1</td>
+<td>外部SaaS利用が原則禁止</td>
+<td>いわゆる<strong>クラウド例外</strong>（事業者が個人データを取り扱わないことになっている場合）の射程に入るかどうか。契約条項とアクセス制御の実装で決まるため、<strong>サービス名だけでは判断できない</strong></td>
+</tr>
+<tr>
+<td>H2-2</td>
+<td>学習利用オプトアウト・ログ保持期間の確認</td>
+<td>契約プラン単位で異なる。無償版と法人版で結論が変わる</td>
+</tr>
+<tr>
+<td>H2-3</td>
+<td>越境移転（27条・28条）</td>
+<td>処理リージョンが国外の場合、追加の同意または体制整備が必要になりうる</td>
+</tr>
+<tr>
+<td>H2-4</td>
+<td>監査証跡の要件</td>
+<td>「誰が・いつ・何を入力したか」を残せないツールは、そもそも審査を通らない</td>
+</tr>
+<tr>
+<td>H2-5</td>
+<td>承認プロセスが長い／前例がない</td>
+<td>検証開始まで数か月。<strong>前例作りの最初の1件を通すこと自体が支援対象になる</strong></td>
+</tr>
+<tr>
+<td>H2-6</td>
+<td>端末・ネットワーク制限</td>
+<td>業務端末から到達できず、私物端末での<strong>隠れ利用</strong>が発生。統制上は最悪の状態</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H2-6の兆候は診断で必ず拾う。</strong> 隠れ利用が起きている組織は、正式導入の推進力が既にあることの裏返しでもあり、交渉材料になる。</p>
+<hr />
+<h2 id="4-h3">4. H3｜統制設計のハードル（最も見落とされる）</h2>
+<p>従来の統制は「人が意図をもって操作する」前提で組まれている。AIエージェントはこの前提を崩す。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>なぜ効かないか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H3-1</td>
+<td>AIが<strong>自律的に</strong>ファイルを読み、外部APIを呼ぶ</td>
+<td>「参照してよい範囲」を人の判断に委ねる従来ルールが機能しない</td>
+</tr>
+<tr>
+<td>H3-2</td>
+<td>委託先としてのAI事業者の位置づけ</td>
+<td>委託なのか、クラウド例外なのかで求められる管理が変わる</td>
+</tr>
+<tr>
+<td>H3-3</td>
+<td><strong>再委託の連鎖</strong></td>
+<td>エージェントが別のAPI・MCPサーバーを呼ぶと、データの経路が事前に確定しない。従来の再委託承認の枠組みと相性が悪い</td>
+</tr>
+<tr>
+<td>H3-4</td>
+<td>生成物に対する説明責任の所在</td>
+<td>「AIが出した」では説明にならない。誰が承認したかを記録する仕組みが要る</td>
+</tr>
+<tr>
+<td>H3-5</td>
+<td>事故時の影響範囲特定</td>
+<td>どのデータがどこに渡ったかを事後に追跡できないと、緊急命令に対応できない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>帰結：</strong> 個人情報が厳しい企業では、<a href="02_support-plan.html">02_support-plan.md</a> フェーズ2の<strong>権限設計（関所）が最重要要件に昇格する</strong>。「読む＝通す／書き換える＝人に確認／まとめて削除＝止める」を、<code>CLAUDE.md</code> への記載ではなく<strong>エージェント側の設定として強制力を持たせる</strong>ことが、審査を通す条件になる。ここは支援側の技術的な差別化点にもなる。</p>
+<hr />
+<h2 id="5-h4">5. H4｜組織・意思決定のハードル</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ハードル</th>
+<th>構造</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>H4-1</td>
+<td>禁止しても誰も減点されない</td>
+<td>解禁の決裁を取る動機が個人に存在しない</td>
+</tr>
+<tr>
+<td>H4-2</td>
+<td>法務が判断できない（前例がない）</td>
+<td>「グレーなので不可」が最も安全な回答になる</td>
+</tr>
+<tr>
+<td>H4-3</td>
+<td>個人情報保護部門とDX推進部門の分断</td>
+<td>議論の土俵がなく、稟議が往復する</td>
+</tr>
+<tr>
+<td>H4-4</td>
+<td>過去のインシデント経験</td>
+<td>一度の事故で全面禁止に倒れた組織は、再解禁のハードルが極めて高い</td>
+</tr>
+<tr>
+<td>H4-5</td>
+<td>規程が改正前の内容のまま</td>
+<td>統計特例など<strong>使える余地があるのに使われていない</strong>。規程が現実より厳しい</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>H4-5は支援側の切り口になる。</strong> 「禁止されているからできない」の多くは、法が禁じているのではなく<strong>社内規程が保守的に書かれている</strong>だけのことがある。規程の根拠を法条文まで遡って確認する作業自体が、有償の支援メニューになりうる。</p>
+<hr />
+<h2 id="6">6. 支援設計への織り込み</h2>
+<h3 id="6-1">6-1. 個人データに触れない工程から入る（<strong>中核の方針</strong>）</h3>
+<p>AI駆動開発で個人データが必要になる工程は、実は限られている。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>工程</th>
+<th>個人データの要否</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>要件整理・尋問（grilling）</td>
+<td><strong>不要</strong></td>
+</tr>
+<tr>
+<td>設計書レビュー・トレーサビリティ点検</td>
+<td><strong>不要</strong>（H1-4に該当しない限り）</td>
+</tr>
+<tr>
+<td>フォルダ設計・命名規則・<code>CLAUDE.md</code> 整備</td>
+<td><strong>不要</strong></td>
+</tr>
+<tr>
+<td>暗黙知のスキル化（レビュー観点の言語化）</td>
+<td><strong>不要</strong></td>
+</tr>
+<tr>
+<td>権限設計</td>
+<td><strong>不要</strong></td>
+</tr>
+<tr>
+<td>コード生成</td>
+<td>条件付きで不要（スキーマは要るがデータは不要）</td>
+</tr>
+<tr>
+<td>テスト実行・障害調査</td>
+<td><strong>必要</strong>（ここだけが本丸）</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>フェーズ1〜3のほぼ全域が個人データを必要としない。</strong> 個人情報の取扱いが厳しい企業に対しては、これが最も強い提案の切り口になる。「データを預からずに導入を進められる」ことを最初に示せば、H2-5（承認プロセス）とH4-1（禁止のインセンティブ）を迂回して着手できる。</p>
+<h3 id="6-2-1">6-2. フェーズ1診断への追加チェック項目</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>確認事項</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P-1</td>
+<td>社内規程の最終改定日（改正法を織り込んでいるか）</td>
+<td>改正前なら H4-5 の疑い</td>
+</tr>
+<tr>
+<td>P-2</td>
+<td>設計書・スキーマ自体が機微に該当するか</td>
+<td>×なら支援可能範囲を再設計（H1-4）</td>
+</tr>
+<tr>
+<td>P-3</td>
+<td>マスキング済みテストデータの有無と、本番との分布の近さ</td>
+<td>不在なら整備工数を別見積り（H1-2）</td>
+</tr>
+<tr>
+<td>P-4</td>
+<td>AIツールの審査・承認の前例の有無と所要期間</td>
+<td>前例ゼロなら着手までのリードタイムを長めに設定</td>
+</tr>
+<tr>
+<td>P-5</td>
+<td>私物端末・個人アカウントでの利用実態（隠れ利用）</td>
+<td>有ならリスクと同時に推進力の存在を示す材料に</td>
+</tr>
+<tr>
+<td>P-6</td>
+<td>越境移転・ログ保持・学習利用に関する契約条件の確認状況</td>
+<td>未確認なら、確認作業自体を初期タスクに組み込む</td>
+</tr>
+<tr>
+<td>P-7</td>
+<td>エージェントの権限を設定として強制できる体制か</td>
+<td>不可なら本番系への適用は見送り、開発系に限定</td>
+</tr>
+<tr>
+<td>P-8</td>
+<td>個人情報保護部門とDX部門の合同の意思決定の場の有無</td>
+<td>不在ならステークホルダー巻き込みを最優先タスクに</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="6-3">6-3. 足切り条件（案）</h3>
+<p>以下が未解決のまま受注すると、伴走が途中で停止する可能性が高い。</p>
+<ul>
+<li><strong>P-4 で承認の前例がなく、かつ審査開始の目処も立たない</strong> → 着手不能</li>
+<li><strong>P-8 で意思決定の場が作れない</strong> → 稟議が往復し続け、フェーズ2に入れない</li>
+<li><strong>クライアントが本番データを用いた成果を初期成果として求めている</strong> → 期待値の再設定が先</li>
+</ul>
+<hr />
+<h2 id="7">7. 未確定・要検討</h2>
+<ul>
+<li>統計特例（新30条の2）の実務上の射程。<strong>ガイドライン・政令の内容が未確定</strong>であり、施行までに個人情報保護委員会の指針を継続確認する必要がある</li>
+<li>「規程の根拠を法条文まで遡って確認する」支援を、単独メニューとして切り出すか、フェーズ1に含めるか</li>
+<li>支援側が負う責任範囲の契約上の整理（適法性判断は行わない旨の明記が必要）</li>
+<li>金融・医療・公共など、上乗せ規制のある業種向けの追加チェック項目</li>
+</ul>
+<hr />
+<h2 id="_2">参照</h2>
+<ul>
+<li><a href="https://www.miyake.gr.jp/notice/%E5%80%8B%E4%BA%BA%E6%83%85%E5%A0%B1%E4%BF%9D%E8%AD%B7%E6%B3%95%E7%AD%89%E6%94%B9%E6%AD%A3%E6%B3%95%E6%A1%88%E3%81%A8%E7%94%9F%E6%88%90ai%E2%80%95-2026%E5%B9%B44%E6%9C%887%E6%97%A5%E9%96%A3%E8%AD%B0/">個人情報保護法等改正法案と生成AI（三宅法律事務所）</a></li>
+<li><a href="https://www.businesslawyers.jp/articles/1521">令和8年改正個人情報保護法とは？（BUSINESS LAWYERS）</a></li>
+<li><a href="https://jtrustc.co.jp/knowledge/hogohou-kaisei-2604/">個人情報保護法改正案の閣議決定を読む（インターネットプライバシー研究所）</a></li>
+<li><a href="https://www.ppc.go.jp/news/careful_information/230602_AI_utilize_alert/">生成AIサービスの利用に関する注意喚起等について（個人情報保護委員会）</a></li>
+<li><a href="https://note.com/miuraandpartners/n/n6e2ed30722cc">クラウド例外の射程と生成AI時代の「取扱い」（三浦法律事務所）</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

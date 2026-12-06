@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude で「指示用 md」を作るステップ</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a> ・ <a href="index.html">← 一覧へ</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">全体の流れ</a></li><li><a href="#0">ステップ 0：材料を集める</a></li><li><a href="#1">ステップ 1：目的と成功条件を決める</a></li><li><a href="#2">ステップ 2：役割・入力・出力を決める</a></li><li><a href="#3">ステップ 3：与える情報とツールを決める</a></li><li><a href="#4">ステップ 4：禁止事項と承認の点を決める</a></li><li><a href="#5">ステップ 5：手順・失敗時の動きを決める</a></li><li><a href="#6-claude">ステップ 6：初稿を Claude に作らせる</a></li><li><a href="#7">ステップ 7：試験して、自己レビューで削る</a><ul><li><a href="#7-1">7-1 試験する</a></li><li><a href="#7-2">7-2 自己レビューさせる</a></li><li><a href="#7-3">7-3 削って、もう一度試験する</a></li></ul></li><li><a href="#8">ステップ 8：改善ループを、止める条件つきで回す</a></li><li><a href="#9">ステップ 9：最終確認して、導入する</a></li><li><a href="#10">ステップ 10：運用で見直す</a></li><li><a href="#md-6">指示用 md の骨組み（ステップ 6 の出力の例）</a></li><li><a href="#_2">使うときの注意</a></li></ul></details>
+<main>
+<h1 id="claude-md">Claude で「指示用 md」を作るステップ</h1>
+<p>スライド版：<a href="slide.html">slide.html</a></p>
+<p>指示用の md（<code>CLAUDE.md</code>、<code>SKILL.md</code>、エージェント用のプロンプトなど）を、Claude に作らせて終わりにせず、<strong>試験とレビューの改善ループを回して整える</strong>手順です。</p>
+<ul>
+<li>各ステップに、<strong>やること／Claude に渡す指示（コピー用）／できあがりの確認</strong>を書いています。</li>
+<li>指示の中の <code>【】</code> は、自分の内容に置き換える場所です。</li>
+<li>「長い指示が、レビューで大幅に短くなった」という話もありますが、その効果は、検証されたものではありません。このノートでは、<strong>行数を減らすこと自体を目的にせず、前後で測って確かめる</strong>手順にしています（ステップ 7）。</li>
+</ul>
+<h2 id="_1">全体の流れ</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ステップ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>材料を集める</td>
+</tr>
+<tr>
+<td>1</td>
+<td>目的と成功条件を決める</td>
+</tr>
+<tr>
+<td>2</td>
+<td>役割・入力・出力を決める</td>
+</tr>
+<tr>
+<td>3</td>
+<td>与える情報とツールを決める</td>
+</tr>
+<tr>
+<td>4</td>
+<td>禁止事項と承認の点を決める</td>
+</tr>
+<tr>
+<td>5</td>
+<td>手順・失敗時の動きを決める</td>
+</tr>
+<tr>
+<td>6</td>
+<td>初稿を Claude に作らせる</td>
+</tr>
+<tr>
+<td>7</td>
+<td>試験して、自己レビューで削る</td>
+</tr>
+<tr>
+<td>8</td>
+<td>改善ループを、止める条件つきで回す</td>
+</tr>
+<tr>
+<td>9</td>
+<td>最終確認して、導入する</td>
+</tr>
+<tr>
+<td>10</td>
+<td>運用で見直す</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="0">ステップ 0：材料を集める</h2>
+<ul>
+<li>やること: 指示用 md で解決したい作業を 1 つ決め、材料を集めます。</li>
+<li>過去にうまくいったやり取り、手順書、よく起きるミス、出力の見本（良い例と悪い例）</li>
+<li>指示（Claude に渡す）:</li>
+</ul>
+<pre><code>次の材料から、「【作業名】」を人に頼むときに、毎回必要な情報と、よく起きる失敗を抜き出してください。
+推測で補わず、材料に書かれていることだけを使い、書かれていない点は「不明」と書いてください。
+【材料を貼る】
+</code></pre>
+<ul>
+<li>確認: 「不明」の項目が、ステップ 1 以降で、自分が決める項目になっていること。</li>
+</ul>
+<h2 id="1">ステップ 1：目的と成功条件を決める</h2>
+<ul>
+<li>やること: 何を、誰のために、どうなれば成功かを、1 画面に収まる量で書きます。</li>
+<li>指示:</li>
+</ul>
+<pre><code>「【作業名】」の指示用 md を作ります。まず、次の 3 点を、私に質問しながら固めてください。
+1. 目的（1 文）  2. 成功条件（確認できる形で 3〜5 個）  3. この指示用 md が扱わないこと
+質問は 1 回に 3 つまでにして、私の答えをもとに、最後に表にまとめてください。
+</code></pre>
+<ul>
+<li>確認: 成功条件が、「良い出力」のような曖昧な言葉でなく、はい／いいえで判定できること。</li>
+</ul>
+<h2 id="2">ステップ 2：役割・入力・出力を決める</h2>
+<ul>
+<li>やること: 誰として振る舞うか（役割）、何を受け取るか（入力）、何をどの形で返すか（出力形式）を決めます。</li>
+<li>指示:</li>
+</ul>
+<pre><code>ステップ 1 の内容をもとに、次を決めて表にしてください。
+- 役割（誰として振る舞うか。1 文）
+- 入力（何を受け取るか。足りないときは、どう聞き返すか）
+- 出力の形式（見出し・表・文字数など。見本を 1 つ付ける）
+迷う点は、案を 2 つ出して、私に選ばせてください。
+</code></pre>
+<ul>
+<li>確認: 出力形式の見本が、そのまま使える形になっていること。</li>
+</ul>
+<h2 id="3">ステップ 3：与える情報とツールを決める</h2>
+<ul>
+<li>やること: 毎回読ませる情報（コンテキスト）、必要なときだけ読む情報、使うツール（MCP、外部サービス）を分けます。</li>
+<li>指示:</li>
+</ul>
+<pre><code>この作業に必要な情報とツールを、次の 3 つに分けてください。
+A. 毎回読ませる（短く）  B. 必要なときだけ読む（ファイルに分けて参照させる）  C. 使わない
+ツールは、本当に必要なものだけにしてください。理由も 1 行ずつ付けてください。
+</code></pre>
+<ul>
+<li>確認: A が長くなりすぎていないこと。長い情報は、B に回して、md には参照先だけを書きます。</li>
+</ul>
+<h2 id="4">ステップ 4：禁止事項と承認の点を決める</h2>
+<ul>
+<li>やること: やってはいけないこと、人の確認を挟む点を決めます。</li>
+<li>指示:</li>
+</ul>
+<pre><code>この作業で、起きると困ることを、実際に起きた例や、起こりうる例から挙げてください。
+それぞれについて、「禁止する」「人の承認を挟む」「注意書きにとどめる」のどれにするか、案を付けてください。
+取り消せない操作（削除、送信、公開など）は、必ず承認を挟む案にしてください。
+</code></pre>
+<ul>
+<li>確認: 禁止事項が、「注意する」のような抽象論でなく、してはいけない行動で書かれていること。</li>
+</ul>
+<h2 id="5">ステップ 5：手順・失敗時の動きを決める</h2>
+<ul>
+<li>やること: 作業を段階に分け、途中で失敗したときの動き（やり直し、聞き返し、中止）を決めます。</li>
+<li>指示:</li>
+</ul>
+<pre><code>作業を、3〜7 段階に分けてください。各段階に、完了の目印と、失敗したときの動き（再試行は何回までか、いつ私に聞くか）を付けてください。
+</code></pre>
+<ul>
+<li>確認: 再試行に上限があること（際限なく繰り返さない）。</li>
+</ul>
+<h2 id="6-claude">ステップ 6：初稿を Claude に作らせる</h2>
+<ul>
+<li>やること: ステップ 1〜5 の結果から、指示用 md の初稿を作らせます。</li>
+<li>指示:</li>
+</ul>
+<pre><code>ステップ 1〜5 の内容をもとに、指示用 md の初稿を作ってください。
+構成は次のとおりにしてください。
+# 名前と一言の説明 / ## 目的と成功条件 / ## 役割 / ## 入力と出力 / ## 手順 / ## 禁止事項と承認 / ## 失敗したとき
+決めていないことを、あなたが補わないでください。足りない点は、末尾に「未決事項」として挙げてください。
+</code></pre>
+<ul>
+<li>確認: 「未決事項」が出ていること。ゼロなら、補って書かれている疑いがあるので、本文を点検します。</li>
+</ul>
+<h2 id="7">ステップ 7：試験して、自己レビューで削る</h2>
+<p>この手順の中心です。<strong>作らせた md を、別の会話で、実際に使って試し、そのあとレビューさせます。</strong></p>
+<h3 id="7-1">7-1 試験する</h3>
+<ul>
+<li>試験用の入力を 5〜10 個用意します。内訳は、ふつうの入力、境界の入力（空、極端に長い、複数の解釈ができる）、失敗しやすい入力（過去のミスの再現）です。</li>
+<li>新しい会話で、指示用 md を読み込ませて、すべて実行します。</li>
+<li>記録するもの: 出力が成功条件を満たしたか、同じ入力を 3 回流したときのぶれ、md の行数。</li>
+</ul>
+<h3 id="7-2">7-2 自己レビューさせる</h3>
+<ul>
+<li>指示:</li>
+</ul>
+<pre><code>次の指示用 md を、レビューしてください。目的は、効果を保ったまま、短くすることです。
+次の観点で、1 行ずつ点検して、結果を表（行／判定／理由）にしてください。
+- 削除してよい: なくても、出力が変わらない行（一般論、言い換え、重複）
+- 具体化する: 抽象的で、人によって解釈が分かれる行
+- 残す: 禁止事項、承認の点、出力形式、過去の失敗に対応する行
+判定に迷う行は「残す」にして、迷った理由を書いてください。
+【指示用 md を貼る】
+</code></pre>
+<ul>
+<li>確認: 「残す」に、禁止事項・承認・出力形式が入っていること。<strong>削る前に、判定の表を、人が見ます。</strong></li>
+</ul>
+<h3 id="7-3">7-3 削って、もう一度試験する</h3>
+<ul>
+<li>判定の表のうち、人が納得した行だけを削ります。</li>
+<li>7-1 と同じ入力で、もう一度試験し、削る前と比べます。</li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>比べるもの</th>
+<th>削る前</th>
+<th>削った後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成功条件を満たした件数</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>同じ入力のぶれ（3 回中、結果が違った件数）</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>行数</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>成功した件数が減った、またはぶれが増えたときは、削りすぎです。直前の版に戻して、削った行を 1 つずつ戻して原因を探します。</li>
+</ul>
+<h2 id="8">ステップ 8：改善ループを、止める条件つきで回す</h2>
+<ul>
+<li>7-1〜7-3 を 1 周として、繰り返します。</li>
+<li>止める条件（先に決めておく）:</li>
+<li>試験の件数がすべて成功し、ぶれがなくなった</li>
+<li>2 周続けて、改善がなかった</li>
+<li>最大 3 周に達した（際限なく回さない）</li>
+<li>各周で、md に手を入れるのは、<strong>試験で失敗した原因に対応する行だけ</strong>にします。気になる点を、ついでに直しません。</li>
+<li>指示（失敗の原因を探すとき）:</li>
+</ul>
+<pre><code>次の入力で、指示用 md に従っても、期待どおりの出力になりませんでした。
+入力：【入力】  出力：【実際の出力】  期待：【期待した出力】
+md のどの行が、この結果を招いたか、または、どの指示が足りないか、根拠となる行を示して、直し方を 1 つだけ提案してください。
+</code></pre>
+<h2 id="9">ステップ 9：最終確認して、導入する</h2>
+<p>導入の前に、次の表で確認します。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>確認</th>
+<th>見るところ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的・成功条件</td>
+<td>ステップ 1 の内容が、md に残っているか</td>
+</tr>
+<tr>
+<td>指示の設計と検証</td>
+<td>ステップ 7 の試験の結果を、記録として残したか</td>
+</tr>
+<tr>
+<td>ツール・MCP</td>
+<td>使わないツールを外したか（ステップ 3 の C）</td>
+</tr>
+<tr>
+<td>コンテキスト設計</td>
+<td>毎回読ませる情報が、短いか</td>
+</tr>
+<tr>
+<td>テストケース</td>
+<td>試験の入力を、あとで再実行できる場所に保存したか</td>
+</tr>
+<tr>
+<td>エラー処理・再試行</td>
+<td>再試行に上限があるか</td>
+</tr>
+<tr>
+<td>セキュリティ・権限</td>
+<td>認証情報を md に書いていないか。取り消せない操作に承認があるか</td>
+</tr>
+<tr>
+<td>ドキュメント</td>
+<td>何のための md か、1 行の説明があるか</td>
+</tr>
+<tr>
+<td>本番前の最終確認</td>
+<td>重要な作業に使う前に、人が 1 回、通して確認したか</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>導入: 置く場所を決めて、Git で版を管理します（<code>.claude/skills/&lt;名前&gt;/SKILL.md</code>、または <code>CLAUDE.md</code>）。スキルとして配布する場合は、<code>SKILL.md</code>（指示本体）と <code>README.md</code>（使い方）の 2 ファイルを揃えます。</li>
+</ul>
+<h2 id="10">ステップ 10：運用で見直す</h2>
+<ul>
+<li>使いながら、失敗した入力と出力を、試験の入力に追加します（試験が、だんだん厚くなります）。</li>
+<li>見直す頻度の目安: 失敗が続いたとき、または、使うモデルや外部ツールが変わったとき。</li>
+<li>見直すときも、ステップ 7〜8 をそのまま使います。</li>
+</ul>
+<h2 id="md-6">指示用 md の骨組み（ステップ 6 の出力の例）</h2>
+<pre><code class="language-markdown"># 【名前】
+【何をする指示かを 1 文で】
+
+## 目的と成功条件
+- 目的：
+- 成功条件：（はい／いいえで判定できる形で 3〜5 個）
+- 扱わないこと：
+
+## 役割
+【誰として振る舞うか】
+
+## 入力と出力
+- 入力：（足りないときは、聞き返す）
+- 出力の形式：（見出し・表・文字数）
+- 出力の見本：
+
+## 手順
+1. 【段階】 完了の目印：
+2. 【段階】 完了の目印：
+
+## 禁止事項と承認
+- 禁止：
+- 承認が必要：（取り消せない操作は、必ずここに入れる）
+
+## 失敗したとき
+- 再試行：最大【n】回
+- 私に聞く条件：
+</code></pre>
+<h2 id="_2">使うときの注意</h2>
+<ul>
+<li>手順は、指示用 md を作る作業に関係することだけに絞っています。監視、スケール、組織展開などは、ステップ 10 で必要になったときに考えます。</li>
+<li>「Claude に自己レビューさせると、必ず良くなる」とは言えません。レビューは、削る候補を出す役目にとどめ、<strong>削るかどうかは、試験の結果と人の目で決めます</strong>。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

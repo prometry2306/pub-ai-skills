@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI時代のセキュリティ統制に向き合う — アウトライン</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">構成の考え方</a></li><li><a href="#0-ai">0. 導入：なぜ今、AIのセキュリティ統制が必要か</a></li><li><a href="#1-ai">1. AIガバナンス（方針と体制）</a></li><li><a href="#2-ai">2. AI利用規定（人に対するルール）</a></li><li><a href="#3-shadow-ai">3. Shadow AI 対策（実態の把握と取り込み）</a></li><li><a href="#4-ai">4. AI時代のゼロトラスト（技術による統制）</a></li><li><a href="#5-ai-identity-id">5. AI Identity ガバナンス（エージェントのID管理）</a></li><li><a href="#6">6. まとめ：段階的な導入ロードマップ</a></li><li><a href="#_3">未確定事項</a></li></ul></details>
+<main>
+<h1 id="ai">AI時代のセキュリティ統制に向き合う — アウトライン</h1>
+<ul>
+<li>作成日：2026-09-23</li>
+<li>状態：たたき台（用途・読み手・章の順番は未確定）</li>
+<li>起点：5テーマの図（AIガバナンス / AI利用規定 / AI時代のゼロトラスト / Shadow AI 対策 / AI Identity ガバナンス）</li>
+</ul>
+<h2 id="_1">構成の考え方</h2>
+<p>「方針 → ルール → 実態把握 → 技術統制 → エージェント時代の課題」の順に並べる。
+元の図ではゼロトラストが3番目だが、利用実態を把握してから技術統制に進むほうが話がつながるため、Shadow AI 対策を先に置いた。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>章</th>
+<th>テーマ</th>
+<th>問い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>AIガバナンス</td>
+<td>誰が、どこまでのリスクを許容するかを決めるか</td>
+</tr>
+<tr>
+<td>2</td>
+<td>AI利用規定</td>
+<td>人は何を使い、何を入力してよいか</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Shadow AI 対策</td>
+<td>規定の外で何が使われているか</td>
+</tr>
+<tr>
+<td>4</td>
+<td>AI時代のゼロトラスト</td>
+<td>技術でどう守り、どう記録するか</td>
+</tr>
+<tr>
+<td>5</td>
+<td>AI Identity ガバナンス</td>
+<td>自律的に動くエージェントの権限をどう管理するか</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="0-ai">0. 導入：なぜ今、AIのセキュリティ統制が必要か</h2>
+<blockquote>
+<p>調査済み（2026-09-23）。詳細と出典は <a href="0923_ai-security-governance_00_intro.html">0923_ai-security-governance_00_intro.md</a>
+IPA 10大脅威 2026「AIの利用をめぐるサイバーリスク」の整理は <a href="0923_ai-security-governance_01_ipa-ai-risk.html">0923_ai-security-governance_01_ipa-ai-risk.md</a></p>
+</blockquote>
+<ul>
+<li>生成AIの利用が「個人のツール」から「業務システム・エージェント」へ広がっている</li>
+<li>AI固有のリスク</li>
+<li>入力データからの情報漏えい</li>
+<li>プロンプトインジェクション</li>
+<li>誤った出力（ハルシネーション）の業務利用</li>
+<li>権限を持ったまま自律的に動くエージェント</li>
+<li>従来の統制（境界防御・人のID管理）では足りない部分を示す</li>
+</ul>
+<h2 id="1-ai">1. AIガバナンス（方針と体制）</h2>
+<ul>
+<li>目的：組織としてのリスク許容度を決める</li>
+<li>体制：責任者、審査の窓口、例外承認の流れ</li>
+<li>AIユースケースの台帳管理とリスク分類（高・中・低）</li>
+<li>参照する枠組み</li>
+<li>AI事業者ガイドライン（経済産業省・総務省）第1.2版（2026-03-31）</li>
+<li>AI推進法（2025-09-01 全面施行）</li>
+<li>NIST AI RMF、NIST AI 600-1（生成AIプロファイル）</li>
+<li>ISO/IEC 42001</li>
+<li>EU AI法（高リスクAIの適用は 2027-12-02 / 2028-08-02 に延期）</li>
+<li>OWASP LLM Top 10 2026、OWASP Top 10 for Agentic Applications 2026</li>
+</ul>
+<h2 id="2-ai">2. AI利用規定（人に対するルール）</h2>
+<ul>
+<li>使ってよいツールと禁止するツール（許可リスト）</li>
+<li>入力してよい情報の区分（機密・個人情報・顧客データ）</li>
+<li>出力の扱い：人による確認、著作権、社外公開時の明示</li>
+<li>教育と誓約、違反時の対応</li>
+</ul>
+<h2 id="3-shadow-ai">3. Shadow AI 対策（実態の把握と取り込み）</h2>
+<ul>
+<li>可視化：SaaS・ブラウザ拡張・個人アカウント利用の検出（CASB、プロキシのログ）</li>
+<li>「禁止」より「正規の代替手段の提供」を優先する</li>
+<li>見つかった利用を審査し、台帳（第1章）へ取り込む流れ</li>
+</ul>
+<h2 id="4-ai">4. AI時代のゼロトラスト（技術による統制）</h2>
+<ul>
+<li>前提：「社内だから安全」とみなさない。AIへの入出力もすべて検査の対象にする</li>
+<li>DLP（データ持ち出し防止）と、プロンプト・出力のフィルタリング</li>
+<li>閉域接続、テナント分離、学習に使われない設定の確認</li>
+<li>ログの取得と監査（誰が・何を・どのモデルに渡したか）</li>
+</ul>
+<h2 id="5-ai-identity-id">5. AI Identity ガバナンス（エージェントのID管理）</h2>
+<ul>
+<li>AIエージェントを「人ではないID」として管理する</li>
+<li>最小権限、有効期限の短い認証情報、代理実行時の権限の範囲</li>
+<li>MCP・外部ツール連携の審査（未検証のスキル・プラグインは命令として扱う）</li>
+<li>行動ログと、人による承認が必要な操作の定義</li>
+</ul>
+<h2 id="6">6. まとめ：段階的な導入ロードマップ</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>段階</th>
+<th>取り組み</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>第1段階</td>
+<td>利用規定の整備、Shadow AI の可視化</td>
+</tr>
+<tr>
+<td>第2段階</td>
+<td>ゼロトラストによる技術統制</td>
+</tr>
+<tr>
+<td>第3段階</td>
+<td>エージェントのID管理と継続的な監査</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="_3">未確定事項</h2>
+<ul>
+<li>[ ] 用途：スライド / 社内ガイドライン文書 / 提案書</li>
+<li>[ ] 読み手：経営層 / 情報システム部門 / 開発者（第4・5章の技術的な深さが変わる）</li>
+<li>[ ] 章の順番：元の図の順番（ゼロトラストを3番目）に合わせるか</li>
+<li>[ ] 参照する枠組み（第1章）の記載内容を一次情報で確認する</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

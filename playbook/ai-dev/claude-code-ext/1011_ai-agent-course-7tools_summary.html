@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>【全社総会】AIエージェント講座 後編｜Claude Code・Codexを使いこなす7つの道具【デジライズ社内講座を公開】</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 動画のチャプター（概要欄より）</a></li><li><a href="#12-047">1.2 原理原則（0:47〜）</a></li><li><a href="#13-71071221">1.3 7つの道具（1:07〜12:21）</a></li><li><a href="#14-1221">1.4 講師の実例（12:21〜）</a></li><li><a href="#15-1356">1.5 大企業に勝つ／宿題（13:56〜）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 解説テキストにない／動画で補足されたこと</a></li><li><a href="#23">2.3 誤り・誇張・注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="ai-claude-codecodex7">【全社総会】AIエージェント講座 後編｜Claude Code・Codexを使いこなす7つの道具【デジライズ社内講座を公開】</h1>
+<ul>
+<li>出典: YouTube 動画「チャエン【AI研究所】〜仕事で使える最新のAI情報を発信〜 Byデジライズ」チャンネル</li>
+<li>話者 / 公開日 / 分量: 代表の茶圓氏（概要欄の表記）／ 2026-10-10 公開（講演の収録は 2026-10-07 のデジライズ第5期全社総会）／ 17分09秒</li>
+<li>URL: <a href="https://youtu.be/JOqKT8C91-0（前編">https://youtu.be/JOqKT8C91-0（前編</a>: <a href="https://youtu.be/tEA7wZFxEl0">https://youtu.be/tEA7wZFxEl0</a>）</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 動画のチャプター（概要欄より）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>時刻</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0:00</td>
+<td>オープニング</td>
+</tr>
+<tr>
+<td>0:47</td>
+<td>はじめに</td>
+</tr>
+<tr>
+<td>1:07</td>
+<td>03 机の使い方（7つの道具）</td>
+</tr>
+<tr>
+<td>12:21</td>
+<td>04 茶圓の実例</td>
+</tr>
+<tr>
+<td>13:56</td>
+<td>05 大企業に勝つ</td>
+</tr>
+<tr>
+<td>15:02</td>
+<td>06 10月の宿題</td>
+</tr>
+<tr>
+<td>16:40</td>
+<td>エンディング</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-047">1.2 原理原則（0:47〜）</h3>
+<ul>
+<li>AI（のコンテキストウィンドウ）には容量の限りがある。情報を圧縮し、少ない量でたくさんの情報を伝える工夫が要る。AGENTS.md、フォルダ、スキル、MCP はそのために生まれた。</li>
+<li>7つの道具の図は、左側（青）が情報を節約して入れる技、右側がセキュリティガード。</li>
+<li>「プロンプトはあまりいらない。仕組みを整えるのが一番大切」という立場。</li>
+</ul>
+<h3 id="13-71071221">1.3 7つの道具（1:07〜12:21）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>道具</th>
+<th>講師の説明（字幕に基づく）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>AGENTS.md</td>
+<td>マークダウン形式の指示書。この名前を付けると、フォルダを開いた時に必ず最初に読まれる。名前を変えると読まれない。Web 版のカスタムインストラクションはひとつだけだが、デスクトップ型ではフォルダごとに置ける</td>
+</tr>
+<tr>
+<td>2</td>
+<td>フォルダ階層</td>
+<td>「命」。理由は2つ。(a) 検索：Claude Code／Codex はファイル名・フォルダで検索しており、名前が整っているほど探しやすい。(b) 読み込み：開いたフォルダから<strong>上位の MD を順に読む</strong>ため、上位にサービス情報、下位に顧客情報と段階的に置けば、事前入力が要らない</td>
+</tr>
+<tr>
+<td>3</td>
+<td>スキル</td>
+<td>必要な時だけ呼ぶ。AGENTS.md が「毎回出るスタメン」なのに対し、スキルは「必要な時だけ持ってくる」。コンテキストを圧縮したくないため</td>
+</tr>
+<tr>
+<td>4</td>
+<td>MCP</td>
+<td>Gmail、ドライブ、カレンダー、Slack、Salesforce など。講師は24個接続し、「許可したものは基本 OK」としている</td>
+</tr>
+<tr>
+<td>5</td>
+<td>権限（JSON）</td>
+<td>「メールを送るな」「Slack は下書きまで」「カレンダーは触るな」などを JSON に書き、システムの挙動として強制する。AGENTS.md に書くだけでは無視されることがある</td>
+</tr>
+<tr>
+<td>6</td>
+<td>モード</td>
+<td>手動／自動／バイパス。講師自身はバイパスで使うが、「MD を整え、JSON で禁止事項を設定してあるので問題ない」という前提。最初は手動で確認しながら使うのが良いとも述べている</td>
+</tr>
+<tr>
+<td>7</td>
+<td>フック</td>
+<td>「何かが終わったら何かする」という自動実行（例: 終了時に通知音を鳴らす、Slack 投稿を制限する）。工夫するとセキュリティも強固にできる</td>
+</tr>
+</tbody>
+</table></div>
+<p>補足として、次の発言があった。</p>
+<ul>
+<li>Claude Code の検索はAIによる意味検索（RAG）ではなく、完全一致に近い方式。だからファイル名と中身を整える意味がある。</li>
+<li>PowerPoint や画像、Word で置くとAIが読みにくい。MD・テキスト・CSV で残す。</li>
+</ul>
+<h3 id="14-1221">1.4 講師の実例（12:21〜）</h3>
+<ul>
+<li>議事録 約2,500個、スキル 約100個、AGENTS.md 293個（「ちょっと多すぎかも」と講師自身が述べている）。</li>
+<li>1週間〜月1回の頻度で、不要な MD がないか、フォルダ階層が適切かを AI にチェックさせている。</li>
+<li>メール・Slack などをつなぎ、「前の会議を見て次の会議の準備をして」と頼める。顧客と線で仕事をする CS・営業と相性が良い。</li>
+<li>動画編集を内製化: 外注では3日・45万円かかっていたものが、動画を投げれば約1時間で編集できる。X 投稿・YouTube などと合わせ、<strong>月約80万円のコスト削減</strong>。</li>
+<li>この講座の資料（スライド）も Claude Code で作成した。</li>
+</ul>
+<h3 id="15-1356">1.5 大企業に勝つ／宿題（13:56〜）</h3>
+<ul>
+<li>大企業はまだ使えない（何もつなげない）状態が1〜2年は続く、という見立て。その間は、スタートアップのチャンス。「1人10人分」働けるので、2年経って追いつかれても追いつけないほど差をつけたい。</li>
+<li>宿題は2つ: (1) フォルダ階層を整える、(2) アプリを作る。プロンプトのサンプルは用意されているとのこと。</li>
+<li>「数値系の仕事はAIに向かない」という反論への答え: (a) Claude Code／Codex は性能が高い、(b) 計算はコードで行えばよく、ランダムな回答を使わずに済む、(c) 開発環境なので足りないツールは作ればよい。</li>
+<li>エンディング: 「AI商社」として歌っていき、新しい時代の財閥クラスの企業を作りたい。</li>
+</ul>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>動画の実在・タイトル・チャンネル</td>
+<td>実在。チャンネルは「チャエン【AI研究所】… Byデジライズ」</td>
+<td><code>yt-dlp --print</code> の結果（2026-10-11）</td>
+</tr>
+<tr>
+<td>7つの道具の構成</td>
+<td>一致</td>
+<td>字幕 0:29〜0:41、11:57〜12:09</td>
+</tr>
+<tr>
+<td>スキル約100個、議事録約2,500個、AGENTS.md 293個</td>
+<td>本人の発言として一致</td>
+<td>字幕 0:09〜0:14、12:34〜12:39</td>
+</tr>
+<tr>
+<td>月約80万円のコスト削減</td>
+<td>本人の発言として一致</td>
+<td>字幕 13:26〜13:29</td>
+</tr>
+<tr>
+<td>週1〜月1の見直し</td>
+<td>一致</td>
+<td>字幕 12:43〜12:48</td>
+</tr>
+<tr>
+<td>宿題2つ（フォルダ整理・アプリ作成）</td>
+<td>一致</td>
+<td>字幕 15:09〜15:13</td>
+</tr>
+<tr>
+<td>「1人10人分」</td>
+<td>本人の発言として一致</td>
+<td>字幕 0:16〜0:18</td>
+</tr>
+<tr>
+<td>計算は開発環境で正確にできるという趣旨</td>
+<td>一致（理由は3つ）</td>
+<td>字幕 15:26〜16:07</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 解説テキストにない／動画で補足されたこと</h3>
+<ol>
+<li>検索が<strong>意味検索（RAG）でなく完全一致寄り</strong>であるため、命名が重要になるという説明。</li>
+<li>動画編集は、外注で<strong>3日・45万円</strong>だったものが約1時間になる。</li>
+<li>講師は<strong>バイパスモードで運用</strong>している。条件は、MD を整備し JSON で禁止事項を設定していること。</li>
+<li>MCP は <strong>24個</strong>接続。Gmail 等から情報が漏れた事例は少ない、というのが講師の見方。</li>
+<li>大企業の遅れは「何もつなげない」ためと説明されている。解説テキストにある「デスクトップアプリの制限」という言及は、字幕では<strong>確認できなかった</strong>。</li>
+</ol>
+<h3 id="23">2.3 誤り・誇張・注意点</h3>
+<ol>
+<li><strong>章立てのずれ。</strong> 解説テキストの「チャプター1〜4」は動画の実チャプターと一致しない。実際は 1.1 の表のとおり。</li>
+<li><strong>数値は講師の自己申告のまま。</strong> 議事録2,500個、80万円、45万円→1時間、「1人10人分」は、算出根拠が動画内で示されていない。</li>
+<li><strong>「1〜2年遅れる」「2年で追いつかれる」は講師の予測。</strong> 根拠の提示はなく、企業ごとの差が大きい。</li>
+<li><strong>バイパスモードの推奨は条件付き。</strong> 講師は MD と JSON の整備を前提に使っている。権限設定なしで真似るのは危険。なお「JSON なら絶対守る」という強さは、deny ルールに書いた範囲に限られる。書き漏らした操作は防げない。</li>
+<li><strong>MCP の安全性についての発言は印象論。</strong> 「大手 IT 企業が作っているので安全」「事故事例は少ない」は、検証された根拠ではない。外部から届くメール・チャットの本文経由の命令混入（プロンプトインジェクション）には触れていない。メール送信や Slack 投稿を許可する場合は、承認制にするのが無難。</li>
+<li><strong>AGENTS.md の読み込み仕様は製品により異なる。</strong> 講師は「AGENTS.md と名付ければ必ず読まれる」と述べる。Codex は AGENTS.md を読むが、Claude Code が標準で読むのは <code>CLAUDE.md</code> である。本リポジトリは <code>CLAUDE.md</code> から <code>AGENTS.md</code> を読み込ませる構成にしている。自分の環境での挙動は確認が必要（この点は動画外の一般知識であり、本ノート作成時には再確認していない）。</li>
+<li><strong>AGENTS.md 293個は多すぎる可能性。</strong> 講師自身も認めている。階層ごとに読まれる量が増えるため、定期的な見直しが前提の運用。</li>
+<li><strong>宣伝を含む。</strong> 概要欄には同社の個人向けスクールの案内がある。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<p>主張の中身は、「常時読む情報（AGENTS.md）は短く、必要な時だけ読む情報（スキル）は分け、危険な操作は設定（JSON）で縛る」と整理でき、一般的な Claude Code 運用と矛盾しない。
+講義としては入門者向けの要点整理であり、技術的な厳密さ（仕様の差、権限設定の書き方、攻撃への備え）は薄い。</p>
+<p>採用する場合の順序は次のとおり。</p>
+<ol>
+<li>フォルダ階層・命名の整理と、テキスト／MD での保管</li>
+<li>上位から下位へ段階的に AGENTS.md（Claude Code では <code>CLAUDE.md</code>）を置く。短く保つ</li>
+<li>権限設定（deny ルール）を先に固める。そのうえで、必要な範囲でモードを緩める</li>
+<li>MCP は読み取り専用から始め、送信・投稿系は承認制にする</li>
+<li>繰り返し作業をスキルとフックにする</li>
+</ol>
+<p>本リポジトリとの対応: 道具1・2・3・7 は <code>AGENTS.md</code>、<code>.file_index.tsv</code>、<code>.claude/skills/</code>、<code>.claude/hooks/</code> として実装済みである。
+未整備なのは道具5（権限設定の棚卸し）と、道具4（MCP の承認方針）とみられる。</p>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>動画（後編）: <a href="https://youtu.be/JOqKT8C91-0">https://youtu.be/JOqKT8C91-0</a></li>
+<li>動画（前編）: <a href="https://youtu.be/tEA7wZFxEl0">https://youtu.be/tEA7wZFxEl0</a></li>
+<li>関連（本リポジトリ）: AGENTS.md</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

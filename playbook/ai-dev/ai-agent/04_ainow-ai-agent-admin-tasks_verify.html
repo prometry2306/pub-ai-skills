@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェントで自動化できる事務作業10選！判断基準と導入手順を解説</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 概要</a></li><li><a href="#12-10">1.2 事務作業10選</a></li><li><a href="#13-3">1.3 任せる業務を見極める3つの基準</a></li><li><a href="#14-rpa">1.4 RPA との分担</a></li><li><a href="#15-5">1.5 導入5ステップ</a></li><li><a href="#16">1.6 選び方と注意点</a></li><li><a href="#17-4">1.7 企業事例（4件）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="ai10">AIエージェントで自動化できる事務作業10選！判断基準と導入手順を解説</h1>
+<ul>
+<li>出典: AINOW（AI専門ニュースメディア）／ AINOW編集部 ／ 2026-09-18 公開（更新日の記載なし）／ 長文（見出し約50本）</li>
+<li>URL: <a href="https://ainow.ai/2026/09/18/278369/">https://ainow.ai/2026/09/18/278369/</a></li>
+<li>関連記事: <a href="03_ainow-ai-agent-difficulty_verify.html">03_ainow-ai-agent-difficulty_verify.md</a>（同媒体 9/19 の「AIエージェントが難しい理由と難易度を下げる導入ステップ」。同じ日付フォルダに整理）</li>
+<li>原文ファイルのパス: なし（Web 上の記事を取得して確認。本文は保存していない）</li>
+<li>検証日: 2026-10-12（記事の取得と、記事が引く事例の発表ページの確認を行った日。ページの状態はこの時点のもの）</li>
+</ul>
+<blockquote>
+<p>取得方法の注意: 記事本文は WebFetch（取得内容を小型モデルで抽出する方式）で読んだ。逐語の全文ではなく、<strong>抽出結果に基づく整理</strong>である。事例の数値は、記事が引く発表ページを別に取得して照合した。</p>
+</blockquote>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 概要</h3>
+<p>事務作業の繁忙（月末の請求書処理、勤怠チェックなど）に対し、AIエージェントは「目的を与えると手順を組み立てて実行まで進める」ため有効、という立場の入門記事。誤った業務選定は現場の離反を招くとして、<strong>業務の選び方</strong>と<strong>導入手順</strong>を示す。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>比較対象</th>
+<th>整理</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AIエージェント</td>
+<td>目標を与えると工程を自ら洗い出し、社内システムや外部ツールを呼び出して実行する</td>
+</tr>
+<tr>
+<td>RPA</td>
+<td>登録された手順を正確に繰り返す。レイアウトや形式が変わると止まり、取引先ごとにシナリオを作り分ける必要がある</td>
+</tr>
+<tr>
+<td>生成AI（チャット）</td>
+<td>文章の生成で止まる。システム操作や次工程への進行は人が行う</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-10">1.2 事務作業10選</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>部門</th>
+<th>作業</th>
+<th>自動化の内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>経理</td>
+<td>請求書の受領〜仕訳入力</td>
+<td>形式の異なる請求書を読み取り、勘定科目を推定して起票。前月と大きく違う案件のみ人が確認</td>
+</tr>
+<tr>
+<td>2</td>
+<td>経理</td>
+<td>経費精算のチェックと差し戻し</td>
+<td>社内規程を読み込ませ、日付のずれ・交通費経路・接待費の人数漏れを確認し、理由付きで差し戻す</td>
+</tr>
+<tr>
+<td>3</td>
+<td>人事労務</td>
+<td>勤怠の不備確認と修正依頼</td>
+<td>打刻漏れ・時間外超過を検出し、本人にはチャット、上長には一覧で依頼</td>
+</tr>
+<tr>
+<td>4</td>
+<td>人事労務</td>
+<td>書類選考と面接日程調整</td>
+<td>要件との一致度を整理して採用担当へ。通過者には面接官の空き枠から候補日を提示し、会議登録・案内まで行う</td>
+</tr>
+<tr>
+<td>5</td>
+<td>総務</td>
+<td>社内問い合わせの一次回答</td>
+<td>規程・マニュアルを参照し、根拠の条文を添えて回答。判断が要るものは担当者へ引き継ぐ</td>
+</tr>
+<tr>
+<td>6</td>
+<td>総務</td>
+<td>契約書レビューと更新期限管理</td>
+<td>自社雛形との相違点を一覧化。締結後は期限を登録して通知</td>
+</tr>
+<tr>
+<td>7</td>
+<td>営業事務</td>
+<td>見積書・提案資料の作成</td>
+<td>商品マスタと過去の見積履歴から見積書を作り、類似案件の構成で提案資料の初稿を作る</td>
+</tr>
+<tr>
+<td>8</td>
+<td>営業事務</td>
+<td>受注データの基幹システム入力</td>
+<td>FAX・メール・EDI の注文から品番・数量・納期を抽出して登録。品番不明なら候補を添えて確認</td>
+</tr>
+<tr>
+<td>9</td>
+<td>全社</td>
+<td>議事録作成とタスク抽出</td>
+<td>録音から議事録を作り、決定事項と担当・期限付きタスクを登録、期限前に通知</td>
+</tr>
+<tr>
+<td>10</td>
+<td>全社</td>
+<td>社内文書の検索と要約</td>
+<td>ファイルサーバー・Wiki・チャット履歴を横断検索し、経緯と結論を出典ファイル名付きで整理</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13-3">1.3 任せる業務を見極める3つの基準</h3>
+<ol>
+<li><strong>判断の余地があるか</strong>: 判断を含む工程は AI エージェント向き。判断のない転記は RPA のほうが安く速い。業務を工程単位に分けて考える</li>
+<li><strong>入力データの形式が揃っているか</strong>: 揃っている業務は既存ツールで足り、ばらつきが大きい業務ほど効果が出やすい</li>
+<li><strong>誤処理時の影響範囲</strong>: 議事録は訂正できるが、支払実行・労働時間の確定は誤りが決算修正や労務トラブルにつながる。影響の小さい業務から広げる</li>
+</ol>
+<h3 id="14-rpa">1.4 RPA との分担</h3>
+<ul>
+<li>手順が固定された作業（定型転記、定期レポート、定時バックアップ）は RPA に残す</li>
+<li>例外や解釈が出る作業（取引先が増えるたびにシナリオを直している請求書処理など）を AI エージェントへ移す</li>
+<li>1つの業務フローで両方を組み合わせる（判断を要する前工程を AI エージェント、確定情報を流す後工程を RPA）</li>
+</ul>
+<h3 id="15-5">1.5 導入5ステップ</h3>
+<ol>
+<li>対象業務の洗い出しと優先順位付け（所要時間 × 年間件数と、上の3基準）</li>
+<li>業務フローの分解と自動化範囲の決定（承認は人、それ以外を AI へ）</li>
+<li>小規模な検証（1部門または特定取引先で1〜2か月分の実データ。修正率を測る）</li>
+<li>既存システムとの連携と本番運用（API がなければ RPA を挟む。エラー時の通知先も決める）</li>
+<li>効果測定と拡大（導入前後の作業時間と修正率を月次で比較）</li>
+</ol>
+<h3 id="16">1.6 選び方と注意点</h3>
+<ul>
+<li>製品の選び方: 既存システムと連携できるか／権限管理と操作ログがあるか／現場だけで設定変更できるか／データの保管場所と国内法規制に対応しているか</li>
+<li>注意点: 誤出力を後続処理に流さない（金額・日付に上限チェック）／読み込ませる機密情報の範囲を限定（人事評価・給与は接続しない）／支払実行・労働時間確定・契約締結は人が承認／現場の抵抗感への配慮</li>
+</ul>
+<h3 id="17-4">1.7 企業事例（4件）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>企業</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ヒューマンリソシア</td>
+<td>求人原稿作成で年間約4,800時間の削減見込み。月4,000件、1件約3割短縮。AI エージェント基盤と RPA を併用</td>
+</tr>
+<tr>
+<td>富士通</td>
+<td>サポートデスクで Agentforce を採用。8回のやり取りが1回に</td>
+</tr>
+<tr>
+<td>日本電設資材</td>
+<td>請求書処理（月約2,000通）で年間約1,000時間の削減を見込む</td>
+</tr>
+<tr>
+<td>大阪市</td>
+<td>通勤届の申請・審査で最大約40%短縮の可能性</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2">2. 検証結果</h2>
+<p>確認できたものだけを記載する。</p>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ヒューマンリソシア: 年間約4,800時間の削減<strong>見込み</strong>、月4,000件、1件約20分、現状年16,000時間、1件あたり約3割短縮</td>
+<td>一致</td>
+<td>発表ページ（2026-01-15）を取得して照合。16,000 × 0.3 = 4,800 で整合</td>
+</tr>
+<tr>
+<td>ヒューマンリソシア: 基盤は「つなぎAI Powered by Dify」、RPA は WinActor</td>
+<td>一致</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>日本電設資材: 請求書処理が月間約2,000通、年間約1,000時間の削減を<strong>見込む</strong></td>
+<td>一致</td>
+<td>TOKIUM の発表ページ（2026-05-12）。導入製品は TOKIUM AI明細入力・AI経費承認ほか</td>
+</tr>
+<tr>
+<td>大阪市: 通勤届、実証期間 2025年9月〜2026年3月、年間約10,000件のうち約5,000件が4月に集中</td>
+<td>一致</td>
+<td>発表ページ（2026-03-26、大阪市・日立製作所）を取得して照合</td>
+</tr>
+<tr>
+<td>大阪市: 「最大約40%短縮」</td>
+<td>条件付きで一致</td>
+<td>原文は「将来的に最大約40%短縮する<strong>可能性を確認</strong>」。実証環境での試算で、実績ではない</td>
+</tr>
+<tr>
+<td>富士通: 「Einstein Bot で8回必要だったやり取りが、Agentforce for Service では1回で解決」</td>
+<td>一致</td>
+<td>Salesforce の発表ページ（2025-01-20）。パイロット検証の結果で、その後に本番採用が決定</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<ol>
+<li><strong>事例の数値は実績ではなく、見込み・可能性・パイロットである。</strong> ヒューマンリソシアは「見込み」、日本電設資材は「見込む」、大阪市は「可能性を確認」、富士通は「パイロット検証」。導入文の「年4,000時間規模の削減を<strong>実現している</strong>企業もある」は、<strong>出典が示されておらず</strong>、事例の言い回しとも合わない（4,800時間は見込み）。</li>
+<li><strong>10選の大半に、裏付けとなる事例がない。</strong> 事例4件のうち、10選の項目に近いのは日本電設資材（1, 2）と大阪市（2 の近傍）だけ。ヒューマンリソシア（求人原稿作成）と富士通（カスタマーサポート）は10選に含まれない。#3〜#10 には、数値も事例も示されていない。</li>
+<li><strong>「判断のない転記は RPA のほうが安く速い」に根拠が示されていない。</strong> 一般論として妥当だが、費用や速度の比較データはない。</li>
+<li><strong>コスト側の記述が薄い。</strong> 導入費用は「提供形態で大きく変わるため一律に示せない」として具体額がなく、運用の工数（修正率の確認、承認、ログの保守）も効果の側にしか数えていない。削減時間の算出に、確認工数が含まれているかは記事から読み取れない。</li>
+<li><strong>「属人化が解消される」「入力ミスが減る」などの効果は、根拠の提示がない。</strong> 判断基準の言語化を通じて暗黙知が表に出る、という機序の説明にとどまる。</li>
+<li><strong>記事末尾に、媒体の関連サービスへの導線がある。</strong> メルマガ・Substack の購読、ツール掲載の募集、dip.ai、AI.Accelerator など。本文中に特定製品の購入を勧める記述はない。著者は「AINOW編集部」で、個人名の記載がない。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<p>事務作業のAIエージェント化を検討するときの<strong>入口の整理</strong>としては使える。特に、工程単位で分けること、RPA と分担すること、誤処理の影響で優先順位を付けることは、妥当で実務的である。</p>
+<p>一方、<strong>効果の数値は、実績ではなく見込み</strong>であり、10選の多くは裏付けがない。投資判断の根拠にはできない。</p>
+<p>採用する場合の順序は次のとおり。</p>
+<ol>
+<li>業務を工程に分け、記事の3基準（判断の余地、データのばらつき、誤処理の影響）で候補を絞る</li>
+<li><strong>難易度の評価は関連記事の観点で補う</strong>（手順の文書化、例外の割合、やり直しの可否、データの整備状況、承認ルール）。記事1は「効果が出やすい業務」、記事2は「失敗しにくい業務」の見方であり、<strong>両方を満たす業務</strong>から始める</li>
+<li>影響の小さい業務（議事録、社内検索、一次回答）から小規模に検証し、<strong>修正率と確認にかかる工数を実測</strong>する</li>
+<li>支払・労働時間・契約など影響の大きい工程は、人の承認を残す</li>
+<li>効果の試算は、見込みではなく、自社の実測値で行う</li>
+</ol>
+<h2 id="agents">関連するエージェント（このリポジトリ）</h2>
+<p>このノートの「任せる業務を見極める 3 つの基準（判断の余地、入力形式、誤処理時の影響範囲）と、RPA との分担」に近い、<code>agents/</code> のエージェントです。対応づけは、このリポジトリの作者の解釈で、ノートの出典が挙げているものではありません。一覧と共通の規則は、<a href="../../../agents/README.md">agents/README.md</a>。</p>
+<table>
+<thead><tr><th>エージェント</th><th>パス</th><th>このノートとの対応</th></tr></thead>
+<tbody>
+<tr><td>doc-organizer</td><td><a href="../../../agents/doc-organizer.md">agents/doc-organizer.md</a></td><td>入力の形式がばらつく資料を、決まった形の md に整える（判断を含む工程）</td></tr>
+<tr><td>requirements-writer</td><td><a href="../../../agents/requirements-writer.md">agents/requirements-writer.md</a></td><td>判断を含む工程。要望を要件にできないときは、推測で埋めず、確認が要る点として返す</td></tr>
+<tr><td>verifier</td><td><a href="../../../agents/verifier.md">agents/verifier.md</a></td><td>誤処理の影響が大きい工程の手前に置く確認役（内容を変えない）</td></tr>
+<tr><td>react-builder</td><td><a href="../../../agents/react-builder.md">agents/react-builder.md</a></td><td>定型で確定している部分は、エージェントでなく <code>check.py</code>、<code>node --test</code> のような機械の検査に任せる分担</td></tr>
+</tbody>
+</table>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事: <a href="https://ainow.ai/2026/09/18/278369/">https://ainow.ai/2026/09/18/278369/</a></li>
+<li>ヒューマンリソシア（発表）: <a href="https://prtimes.jp/main/html/rd/p/000001983.000005089.html">https://prtimes.jp/main/html/rd/p/000001983.000005089.html</a></li>
+<li>富士通 × Salesforce（発表、2025-01-20）: <a href="https://www.salesforce.com/jp/news/press-releases/2025/01/20/fujitsu-customer-news/">https://www.salesforce.com/jp/news/press-releases/2025/01/20/fujitsu-customer-news/</a></li>
+<li>日本電設資材 × TOKIUM（発表）: <a href="https://prtimes.jp/main/html/rd/p/000000462.000009888.html">https://prtimes.jp/main/html/rd/p/000000462.000009888.html</a></li>
+<li>大阪市 × 日立製作所（発表）: <a href="https://prtimes.jp/main/html/rd/p/000000563.000067590.html">https://prtimes.jp/main/html/rd/p/000000563.000067590.html</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

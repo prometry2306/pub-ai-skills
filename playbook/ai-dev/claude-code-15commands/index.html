@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code の 15 コマンド：X 投稿の主張を、公式ドキュメントで検証する</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+figure.fig{margin:0 0 1.2em}figure.fig img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px}figure.fig figcaption{color:var(--muted);font-size:.88em;margin-top:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 投稿の主張</a></li><li><a href="#12">1.2 検証の結論</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 投稿の一行説明で、抜けている点・注意点</a></li><li><a href="#23">2.3 確認できなかったもの</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="claude-code-15-x">Claude Code の 15 コマンド：X 投稿の主張を、公式ドキュメントで検証する</h1>
+<ul>
+<li>出典：X の投稿（@robiartec「rob.」、スペイン語）。2026-11-13 公開。取得時点の反応は、いいね 971、リポスト 93、返信 29、表示 45,145</li>
+<li>URL：<a href="https://x.com/robiartec/status/2121273917361045877">https://x.com/robiartec/status/2121273917361045877</a></li>
+<li>投稿の主張：「Opus 5.5 を、もっと活用するために、Anthropic の公式コマンド 15 個を覚えよう」。各コマンドに、一行の説明と、公式ドキュメントへのリンクがある</li>
+<li>検証日：2026-11-14（公式ドキュメントの状態は、この時点のもの）</li>
+<li>検証の方法：投稿が挙げた公式ドキュメント 13 ページ（<code>/commands</code> ページは 3 コマンドで共用）を、すべて取得して読み、投稿の一行説明と突き合わせた</li>
+<li>読んでいないもの：投稿に添付された動画 1 本、返信 29 件</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 投稿の主張</h3>
+<p>投稿は、「タスクを減らす → 並列のエージェント → 速い反復」という流れで、15 個のコマンドを紹介している。最後に、「まず、<code>/plan</code> → <code>/goal</code> → <code>/simplify</code> から始める」と勧める。</p>
+<figure class="fig"><p>（図は省略：15 Claude Code commands と題した一覧図。BUILD（goal、batch、subtask、deep-research、design）、CONTEXT（plan、memory、compact、branch、rewind）、CONTINUE（mcp、loop、schedule、simplify、remote-control）の 3 列に、15 個のコマンドが、アイコンと一行の説明つきで並んでいる。）</p><figcaption>図：15 コマンドの全体図。BUILD（作る）、CONTEXT（文脈を扱う）、CONTINUE（続ける）の 3 つに分かれている。出典：X の投稿に関連する図（作者は未確認）。</figcaption></figure>
+<p>図は、15 個を、次の 3 つに分けています。この分類は、図の作者によるもので、公式ドキュメントの分類ではありません。</p>
+<div class="tablewrap"><table>
+<thead><tr><th>分類</th><th>意味</th><th>コマンド</th></tr></thead>
+<tbody>
+<tr><td>BUILD</td><td>作る：目標を決め、並列に進め、調べ、設計する</td><td><code>/goal</code>、<code>/batch</code>、<code>/subtask</code>、<code>/deep-research</code>、<code>/design</code></td></tr>
+<tr><td>CONTEXT</td><td>文脈を扱う：計画し、記憶し、圧縮し、分岐し、戻す</td><td><code>/plan</code>、<code>/memory</code>、<code>/compact</code>、<code>/branch</code>、<code>/rewind</code></td></tr>
+<tr><td>CONTINUE</td><td>続ける：道具をつなぎ、繰り返し、予約し、整理し、手元から離れて続ける</td><td><code>/mcp</code>、<code>/loop</code>、<code>/schedule</code>、<code>/simplify</code>、<code>/remote-control</code></td></tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>コマンド</th>
+<th>投稿の一行説明（日本語訳）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><code>/goal</code></td>
+<td>定義した目標に達するまで、作業を続ける</td>
+</tr>
+<tr>
+<td>02</td>
+<td><code>/batch</code></td>
+<td>大きな変更を、並列のエージェントに分担させる</td>
+</tr>
+<tr>
+<td>03</td>
+<td><code>/subtask</code></td>
+<td>現在の文脈を引き継いで、委任する</td>
+</tr>
+<tr>
+<td>04</td>
+<td><code>/deep-research</code></td>
+<td>出典つきの調査を行う</td>
+</tr>
+<tr>
+<td>05</td>
+<td><code>/design</code></td>
+<td>編集できるアートボードを作る</td>
+</tr>
+<tr>
+<td>06</td>
+<td><code>/plan</code></td>
+<td>コードを変える前に、計画を確認する</td>
+</tr>
+<tr>
+<td>07</td>
+<td><code>/memory</code></td>
+<td>プロジェクトの指示を管理する</td>
+</tr>
+<tr>
+<td>08</td>
+<td><code>/compact</code></td>
+<td>重要な決定を中心に、文脈を圧縮する</td>
+</tr>
+<tr>
+<td>09</td>
+<td><code>/branch</code></td>
+<td>別の会話の枝を探索する</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>/rewind</code></td>
+<td>保存したチェックポイントに戻す</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>/mcp</code></td>
+<td>接続したツールを管理する</td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>/loop</code></td>
+<td>有効なセッションの中で、確認を繰り返す</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>/schedule</code></td>
+<td>定期的なタスクを、クラウドで自動化する</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>/simplify</code></td>
+<td>並列のレビュアーで、コードを整理する</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>/remote-control</code></td>
+<td>ローカルのセッションを、スマホから続ける</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12">1.2 検証の結論</h3>
+<ul>
+<li><strong>15 個すべてが、公式ドキュメントに実在する。</strong> 名前の違うものはない。「公式コマンド」という呼び方は、事実として正しい。</li>
+<li><strong>投稿の一行説明は、概ね正しい。</strong> ただし、前提条件、対象プラン、動作の例外が、一行では伝わらないものが多い（第 2.2 節）。</li>
+<li><strong>「コマンド」の種類が混ざっている。</strong> 15 個のうち、<code>/batch</code>、<code>/design</code>、<code>/loop</code>、<code>/simplify</code> は、組み込みの Skill、<code>/deep-research</code> は Workflow とされている。有効化の条件や、トークンの使い方が、通常のコマンドとは異なる。</li>
+</ul>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<p>判定の凡例：<strong>合</strong>＝ドキュメントと合っている、<strong>概</strong>＝概ね合っている（差分あり）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>コマンド</th>
+<th>判定</th>
+<th>ドキュメントによる説明と、確認できた点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><code>/goal</code></td>
+<td>概</td>
+<td>完了条件を設定すると、ターンごとに判定し、未達なら自動で次のターンに進む。構文は <code>/goal [condition|clear]</code>。<code>/goal clear</code> で解除。条件は 4,000 文字まで。「20 ターンで止める」のようなターン数の条件も書ける。非対話は <code>claude -p "/goal ..."</code></td>
+</tr>
+<tr>
+<td>02</td>
+<td><code>/batch</code></td>
+<td>合</td>
+<td><code>/batch &lt;instruction&gt;</code>（Skill）。コードベースを調べ、5〜30 の独立した単位に分け、計画を提示する。承認後、単位ごとに worktree 内のサブエージェントを起動し、実装・テスト・PR まで進める。例：<code>/batch migrate src/ from JavaScript to TypeScript</code></td>
+</tr>
+<tr>
+<td>03</td>
+<td><code>/subtask</code></td>
+<td>合</td>
+<td><code>/subtask &lt;task&gt;</code>。システムプロンプト、ツール、モデル、履歴を含む、現在の会話全体を引き継いだサブエージェントを起動する。結果だけが、元の会話に戻る。同じプロンプトキャッシュを共有するため、同じ文脈が要るタスクでは、新規のサブエージェントより低コスト</td>
+</tr>
+<tr>
+<td>04</td>
+<td><code>/deep-research</code></td>
+<td>合</td>
+<td><code>/deep-research &lt;question&gt;</code>（Workflow）。複数の観点で Web 検索を並列に行い、取得した出典を相互に照合し、各主張を投票で評価して、出典つきの報告書にする。照合で残らなかった主張は除外される。バックグラウンドで動き、<code>/workflows</code> で進捗を見る</td>
+</tr>
+<tr>
+<td>05</td>
+<td><code>/design</code></td>
+<td>概</td>
+<td><code>/design [brief]</code>（Skill）。UI のモック、画面フロー、ランディングページ、ポスターを、1 つのキャンバス上のアートボードとして作り、Claude Design の artifact として公開する。編集はデスクトップのブラウザで行い、自動保存される。PNG／PDF に書き出せる</td>
+</tr>
+<tr>
+<td>06</td>
+<td><code>/plan</code></td>
+<td>概</td>
+<td><code>/plan [description]</code>。説明を渡すと、その作業をプランモードで始める。<code>Shift+Tab</code> でも入れる。ファイルは読むが、ソースは編集せず、計画を書く。承認の選択肢は 3 つ（自動モードで進める／編集を手動で承認／計画を続ける）</td>
+</tr>
+<tr>
+<td>07</td>
+<td><code>/memory</code></td>
+<td>概</td>
+<td>CLAUDE.md の編集、自動メモリの有効・無効の切り替え、自動メモリの項目の表示。切り替えは、<code>~/.claude/settings.json</code> の <code>autoMemoryEnabled</code> に保存される</td>
+</tr>
+<tr>
+<td>08</td>
+<td><code>/compact</code></td>
+<td>概</td>
+<td><code>/compact [instructions]</code>。ここまでの会話を要約して、文脈に空きを作る。要約の焦点を、任意の指示で渡せる。例：<code>/compact focus on the auth bug fix</code></td>
+</tr>
+<tr>
+<td>09</td>
+<td><code>/branch</code></td>
+<td>合</td>
+<td><code>/branch [name]</code>。現在の会話を、この時点で分岐させ、新しい枝に切り替える。元の会話には <code>/resume</code> で戻れる</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>/rewind</code></td>
+<td>概</td>
+<td>別名 <code>/undo</code>。入力欄が空のときの Esc 2 回でも開く。コードと会話、またはその一方を、選んだプロンプトの時点まで戻す。会話の一部を要約することもできる</td>
+</tr>
+<tr>
+<td>11</td>
+<td><code>/mcp</code></td>
+<td>概</td>
+<td>MCP サーバーの接続状態の確認と、接続・再接続・有効／無効・OAuth 認証を管理する。引数なしで一覧、<code>reconnect (&lt;server&gt;|all)</code>、<code>enable</code>、<code>disable [&lt;server&gt;|all]</code></td>
+</tr>
+<tr>
+<td>12</td>
+<td><code>/loop</code></td>
+<td>合</td>
+<td><code>/loop [interval] [prompt]</code>（Skill。別名 <code>/proactive</code>）。セッションが開いている間、プロンプトを繰り返す。例：<code>/loop 5m check the deploy</code>。間隔を省くと、Claude が 1 分〜1 時間の範囲で決める。単位は s／m／h／d</td>
+</tr>
+<tr>
+<td>13</td>
+<td><code>/schedule</code></td>
+<td>合</td>
+<td>クラウドで動くスケジュールタスクを、対話で作成・管理する（別名 <code>/routines</code>）。<code>/schedule daily PR review at 9am</code>、<code>list</code>、<code>update</code>、<code>run</code>。PC を閉じていても動く</td>
+</tr>
+<tr>
+<td>14</td>
+<td><code>/simplify</code></td>
+<td>合</td>
+<td><code>/simplify [target]</code>（Skill）。変更したコードの整理の候補を見つけ、修正まで適用する。4 つのレビューエージェントが並列で、既存ヘルパーの再利用、簡素化、効率、抽象化の適切さを見る</td>
+</tr>
+<tr>
+<td>15</td>
+<td><code>/remote-control</code></td>
+<td>合</td>
+<td>別名 <code>/rc</code>。ローカルのセッションを、claude.ai/code や Claude アプリ（iOS／Android）から続けられるようにする。実行は自分のマシンのままで、ファイル・MCP・ツールも手元のものを使う</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 投稿の一行説明で、抜けている点・注意点</h3>
+<ol>
+<li><strong><code>/goal</code>：終わり方が、「達成」だけではない。</strong> 条件が「不可能」と判定された場合、修正が必要なエラーが出た場合、<code>/goal clear</code> で止めた場合も終わる。達成の判定は、作業をした Claude とは別のモデルが行い、そのモデルはツールを呼ばず、ファイルも読まない（Claude の出力に出た内容だけで判定する）。セッションごとに 1 つで、新しい goal は古いものを置き換える。無人で動かすには、auto mode が要る（goal は権限モードを変えない）。</li>
+<li><strong><code>/plan</code>：編集が止まるのは、承認までとは限らない。</strong> 対話型ターミナルで、バイパス許可が使える場合は、承認なしに編集が実行される。投稿の「変える前に確認する」は、既定の設定での動作として読む必要がある。</li>
+<li><strong><code>/compact</code>：「重要な決定を中心に」という限定は、ドキュメントにない。</strong> 要約の焦点は、利用者が指示で自由に決める。圧縮後も残るものは、システムプロンプト、プロジェクト直下の CLAUDE.md、自動メモリ、プランモードで書いた計画、最近編集したファイル（最大 5 件）など。</li>
+<li><strong><code>/memory</code>：「プロジェクトの指示」だけではない。</strong> CLAUDE.md に加えて、自動メモリの管理も含む。</li>
+<li><strong><code>/rewind</code>：チェックポイントは、手動で「保存」するものではない。</strong> プロンプトごとに、自動で作られる。直近 100 件を保持し、約 30 日で削除される。<strong>戻せないもの</strong>：Claude のファイル編集ツールの後に、Bash で行った変更、サブエージェントの編集、セッションの外での変更。ドキュメントは、Git などのバージョン管理の代わりにならないと明記している。</li>
+<li><strong><code>/mcp</code>：管理の対象は、「ツール」ではなく、「MCP サーバーの接続と認証」。</strong></li>
+<li><strong><code>/design</code>：使える環境が限られる。</strong> Claude Code v2.1.265 以降が要る。Anthropic API では使えるが、Bedrock、Google Cloud Agent Platform、Microsoft Foundry、Claude Platform on AWS では、artifact が使えないため、動かない。組織が Design テンプレートを無効にしている場合も動かない。なお、単独の claude.ai/design サイトは、2026 年 12 月 14 日までに終了するとの記載がある。</li>
+<li><strong><code>/deep-research</code>：トークンの消費が大きい。</strong> 既定で同時 16 エージェント、1 実行で最大 1,000 エージェント。25 エージェント超、または推定 150 万トークン超で、警告が出る。有料プランと API で使える。Pro プランでは、<code>/config</code> の Dynamic workflows で、有効化が要る。WebSearch ツールが使えることが前提。</li>
+<li><strong><code>/batch</code>：git リポジトリが要る。</strong> git リポジトリ、または worktree を作る <code>WorktreeCreate</code> フックが必要（git リポジトリ以外では、v2.1.281 以降）。計画の承認の工程があり、いきなり実行はしない。</li>
+<li><strong><code>/schedule</code>：research preview。</strong> Pro／Max／Ultra／Team／Enterprise で使える。実行は、自分のアカウントの利用量に数えられる。トリガーは、スケジュール、API、GitHub イベントの 3 種類（CLI で作れるのはスケジュールのみ）。「定期的」だけではない。</li>
+<li><strong><code>/loop</code>：セッションが開いている間だけ動く。</strong> Claude Code が起動していて、アイドルのときだけ発火する。定期タスクは、7 日で失効する。再開（<code>--resume</code>）したとき、固定間隔のタスクは復元されるが、間隔を Claude が決めるタイプは復元されない。</li>
+<li><strong><code>/remote-control</code>：始める操作は、マシン側。</strong> 起動は、手元の CLI、Desktop アプリ、VS Code で行う。スマホは、続きの操作の側。claude.ai のサブスクリプションが要る（API キーでは使えない）。Bedrock、Google Cloud Agent Platform、Microsoft Foundry、<code>api.anthropic.com</code> 以外の接続先では使えない。ZDR や HIPAA の組織では使えない。会話の転写は、Anthropic のサーバーに保存される。</li>
+<li><strong><code>/simplify</code>：バグは探さない。</strong> 正しさのバグは、<code>/code-review</code> の役割。</li>
+</ol>
+<h3 id="23">2.3 確認できなかったもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公式ページの更新日</td>
+<td>どのページにも、「最終更新」の記載がない。機能ごとの版の記載（例：<code>/goal</code> の自動リトライは v2.1.269 以降）のみ</td>
+</tr>
+<tr>
+<td>一部のページの全文</td>
+<td><code>/commands</code>（約 57,000 文字）、<code>/sub-agents</code>（約 117,000 文字）、<code>/memory</code>、<code>/mcp</code>、<code>/routines</code>、<code>/remote-control</code> は、長いため、先頭の約 40,000 文字だけが原文で、残りは、取得ツールによる要約だった</td>
+</tr>
+<tr>
+<td><code>/simplify</code> の行</td>
+<td><code>/commands</code> ページの要約からのみ確認できた。原文での確認は、できていない</td>
+</tr>
+<tr>
+<td><code>/subtask</code> の詳細</td>
+<td>Fork の節は、要約に基づく（<code>/subtask</code> の存在は、<code>/agents</code> ページの原文で確認）</td>
+</tr>
+<tr>
+<td><code>/schedule</code> の対象プラン</td>
+<td>原文で確認。ただし、claude.ai でのサインインが要る点は、要約に基づく</td>
+</tr>
+<tr>
+<td>投稿の動画、返信</td>
+<td>読んでいない</td>
+</tr>
+<tr>
+<td>「Opus 5.5」との関係</td>
+<td>投稿は、Opus 5.5 を使いこなすための 15 個としているが、これらのコマンドが、特定のモデルに依存するかは、ドキュメントからは確認できなかった（コマンドは、モデルの名前を要件としていない）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>紹介としては、信頼できる。</strong> 15 個すべてが実在し、一行説明の方向も合っている。リンクがすべて公式ドキュメントなので、元に当たりやすい。</li>
+<li><strong>ただし、一行の説明を、そのまま運用に使わない。</strong> 特に、次の 5 つは、前提を確認してから使う。</li>
+<li><code>/goal</code>：無人で動かすなら、auto mode が要る。判定は、出力の内容だけで行われる。</li>
+<li><code>/rewind</code>：Bash の変更は、戻せない。Git の代わりにしない。</li>
+<li><code>/deep-research</code>：トークンの消費が大きい。Pro では有効化が要る。</li>
+<li><code>/design</code>、<code>/remote-control</code>：使えるプラン・環境が限られる。</li>
+<li><code>/loop</code>：セッションが開いている間だけ。7 日で失効する。</li>
+<li><strong>導入の順序（投稿の勧め：<code>/plan</code> → <code>/goal</code> → <code>/simplify</code>）について。</strong> 順序そのものに、ドキュメントの根拠は、ない。ただし、各コマンドの役割とは、整合している（計画 → 目標まで自動で進める → 仕上げの整理）。<code>/simplify</code> が、バグを探さない点に、注意が要る（レビューは <code>/code-review</code>）。</li>
+<li><strong>チームで共有するなら、</strong>「公式コマンドの一覧」としてではなく、「前提・制限つき」の表（第 2.1 節と第 2.2 節）として渡すのがよい。</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>投稿：<a href="https://x.com/robiartec/status/2121273917361045877">https://x.com/robiartec/status/2121273917361045877</a></li>
+<li><code>/goal</code>：<a href="https://code.claude.com/docs/en/goal">https://code.claude.com/docs/en/goal</a></li>
+<li><code>/batch</code>、<code>/subtask</code> ほか（エージェント）：<a href="https://code.claude.com/docs/en/agents">https://code.claude.com/docs/en/agents</a></li>
+<li>サブエージェント（Fork）：<a href="https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation">https://code.claude.com/docs/en/sub-agents#fork-the-current-conversation</a></li>
+<li>ワークフロー（<code>/deep-research</code>）：<a href="https://code.claude.com/docs/en/workflows#bundled-workflows">https://code.claude.com/docs/en/workflows#bundled-workflows</a></li>
+<li>コマンド一覧（<code>/design</code>、<code>/branch</code>、<code>/simplify</code> ほか）：<a href="https://code.claude.com/docs/en/commands">https://code.claude.com/docs/en/commands</a></li>
+<li>プランモード（<code>/plan</code>）：<a href="https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode">https://code.claude.com/docs/en/permission-modes#analyze-before-you-edit-with-plan-mode</a></li>
+<li>メモリ（<code>/memory</code>）：<a href="https://code.claude.com/docs/en/memory#view-and-edit-with-memory">https://code.claude.com/docs/en/memory#view-and-edit-with-memory</a></li>
+<li>コンテキストウィンドウ（<code>/compact</code>）：<a href="https://code.claude.com/docs/en/context-window">https://code.claude.com/docs/en/context-window</a></li>
+<li>チェックポイント（<code>/rewind</code>）：<a href="https://code.claude.com/docs/en/checkpointing">https://code.claude.com/docs/en/checkpointing</a></li>
+<li>MCP（<code>/mcp</code>）：<a href="https://code.claude.com/docs/en/mcp">https://code.claude.com/docs/en/mcp</a></li>
+<li>スケジュールタスク（<code>/loop</code>）：<a href="https://code.claude.com/docs/en/scheduled-tasks">https://code.claude.com/docs/en/scheduled-tasks</a></li>
+<li>スケジュールタスク（<code>/schedule</code>）：<a href="https://code.claude.com/docs/en/routines">https://code.claude.com/docs/en/routines</a></li>
+<li>リモートコントロール：<a href="https://code.claude.com/docs/en/remote-control">https://code.claude.com/docs/en/remote-control</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

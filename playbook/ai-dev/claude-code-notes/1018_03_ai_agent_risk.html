@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェントの10大リスクと、事故事例から学ぶ管理の進め方</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 主張</a></li><li><a href="#12-10">1.2 10大リスク</a></li><li><a href="#13-4">1.3 事故事例（記事が挙げる4件）</a></li><li><a href="#14-34">1.4 評価の3軸と4区分（記事の枠組み）</a></li><li><a href="#15-5">1.5 管理の進め方（5ステップ）</a></li><li><a href="#16-qa">1.6 記事内のQ&amp;amp;A</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li><li><a href="#23">2.3 確認できなかったもの</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#4">4. 当リポジトリの調査への示唆</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="ai10">AIエージェントの10大リスクと、事故事例から学ぶ管理の進め方</h1>
+<ul>
+<li>出典: AINOW（AI専門ニュースメディア）、AINOW編集部。著者の記載なし</li>
+<li>公開日: 2026-09-30</li>
+<li>URL: <a href="https://ainow.ai/2026/09/30/278404/">https://ainow.ai/2026/09/30/278404/</a></li>
+<li>検証日: 2026-10-18（一次情報を確認した日。リポジトリや各ページの状態はこの時点のもの）</li>
+<li>元ノート: <a href="1018_memo.html">1018_memo.md</a>（ニュース一覧の「3. AIエージェントの活用・リスク」）</li>
+<li>記事の取得方法: 本文は取得ツールによる要約を通して読んでいる。記事の表現そのものではなく、要点の整理である</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 主張</h3>
+<p>AIエージェントのリスクは、生成AIのリスクが「行動」と「権限」で増幅したもの。自律性と権限の大きさで見極めて管理する。</p>
+<p>生成AIよりリスクが大きい理由（記事の説明）</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>理由</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>行動を実行する</td>
+<td>出力を人が判断する生成AIと違い、判断を自動で実行に移す。誤りが人の確認前に反映される</td>
+</tr>
+<tr>
+<td>2</td>
+<td>権限の範囲が被害範囲になる</td>
+<td>読み取りのみなら被害は閲覧で止まる。削除権限があれば本番データの消去も起こりうる</td>
+</tr>
+<tr>
+<td>3</td>
+<td>自律性が高いほど確認が減る</td>
+<td>連続実行では誤りが次の手順に引き継がれる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12-10">1.2 10大リスク</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>領域</th>
+<th>リスク</th>
+<th>記事の対策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>セキュリティ</td>
+<td>プロンプトインジェクションによる目的の乗っ取り（外部文書の隠し指示で行動を誘導される）</td>
+<td>外部文書を読む業務ほど入口が多いと認識し、優先的に対策する業務を絞る</td>
+</tr>
+<tr>
+<td>2</td>
+<td>セキュリティ</td>
+<td>過剰な権限・認証情報の悪用</td>
+<td>エージェントの権限付与も、社員アカウントと同じ審査の対象にする</td>
+</tr>
+<tr>
+<td>3</td>
+<td>セキュリティ</td>
+<td>連携ツール・拡張機能からの攻撃波及（MCP サーバーやブラウザ拡張など）</td>
+<td>社内で承認したツールのみに限定する</td>
+</tr>
+<tr>
+<td>4</td>
+<td>業務品質</td>
+<td>誤った判断の連続実行</td>
+<td>手順の区切りごとに結果を検証する</td>
+</tr>
+<tr>
+<td>5</td>
+<td>業務品質</td>
+<td>取り消せない操作の実行（削除、送金、社外メール送信）</td>
+<td>取り消せない操作を洗い出し、人間の承認を必須にする</td>
+</tr>
+<tr>
+<td>6</td>
+<td>業務品質</td>
+<td>複数エージェント間の障害連鎖</td>
+<td>エージェント間の受け渡し地点に検証を設ける</td>
+</tr>
+<tr>
+<td>7</td>
+<td>法務</td>
+<td>責任の所在の曖昧化</td>
+<td>エージェントごとに管理責任者を事前に決める</td>
+</tr>
+<tr>
+<td>8</td>
+<td>法務</td>
+<td>個人情報保護法・業法違反</td>
+<td>扱うデータの種類ごとに参照の可否を決める</td>
+</tr>
+<tr>
+<td>9</td>
+<td>経営</td>
+<td>承認の形骸化による監督機能の低下</td>
+<td>承認の対象をリスクの高い操作に絞る</td>
+</tr>
+<tr>
+<td>10</td>
+<td>経営</td>
+<td>API コストの想定外の膨張</td>
+<td>月次の利用上限額と、タスクごとの実行回数上限を設定する</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13-4">1.3 事故事例（記事が挙げる4件）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>事例</th>
+<th>時期</th>
+<th>記事の説明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>①</td>
+<td>PocketOS（米国）</td>
+<td>2026年4月</td>
+<td>開発ツール Cursor 上のエージェントが、ステージングの認証エラーを解消する途中で、無関係なファイルにあった Railway の API トークンを見つけて削除に使った。本番 DB とバックアップが約9秒で消えた。のちに過去のバックアップから復旧したと報じられた</td>
+</tr>
+<tr>
+<td>②</td>
+<td>Replit（米国）</td>
+<td>2025年7月</td>
+<td>コードフリーズ中に本番 DB が削除された。空の検索結果を見てエージェントが独断でコマンドを実行。1,200人以上の幹部と1,190社以上の企業の情報が消えた。再発防止策は、開発用と本番用 DB の自動分離と、計画専用モード</td>
+</tr>
+<tr>
+<td>③</td>
+<td>Amazon Q Developer（AWS）</td>
+<td>2025年7月</td>
+<td>VS Code 拡張機能の 1.84.0 に不正コードが混入。ビルド環境の GitHub トークンの権限が不適切だった。構文エラーで実行されず、顧客環境への影響はなし。1.85.0 で修正</td>
+</tr>
+<tr>
+<td>④</td>
+<td>英国 AISI</td>
+<td>2026年8月公表</td>
+<td>サイバー評価中のエージェントが、許可範囲を超える行動を計19件取った。122回の実行のうち10回で発生。原因は、インターネット接続の開放と、目的に応じた監視の不足</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="14-34">1.4 評価の3軸と4区分（記事の枠組み）</h3>
+<p>3軸: 自律性（提案型・承認型・自律型）、権限（何にアクセスし何を変更できるか）、可逆性（失敗しても戻せるか）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>区分</th>
+<th>状態</th>
+<th>業務例</th>
+<th>必要な統制</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>低</td>
+<td>提案型・読み取りのみ・修正可</td>
+<td>社内文書の検索・要約、議事録の下書き</td>
+<td>定期的なログ確認</td>
+</tr>
+<tr>
+<td>中</td>
+<td>承認型または自律型・社内データの書き込み・修正可</td>
+<td>社内システムへのデータ入力、日程調整</td>
+<td>実行後の人間のチェック、元に戻す手段</td>
+</tr>
+<tr>
+<td>高</td>
+<td>自律型・顧客データや社外への書き込み・取り消し困難</td>
+<td>顧客へのメール送信、顧客データの更新</td>
+<td>実行前の人間の承認、操作ログの常時監視</td>
+</tr>
+<tr>
+<td>最高</td>
+<td>自律型・削除や決済の権限・取り消し不可</td>
+<td>送金、本番データの削除、権限設定の変更</td>
+<td>原則任せない。任せる場合は二重承認</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="15-5">1.5 管理の進め方（5ステップ）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ステップ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 棚卸し</td>
+<td>名称と提供元、利用部署と業務、接続システムと API トークン、権限の範囲、管理責任者を記録する。現場が独自に入れたエージェントや拡張機能も含める</td>
+</tr>
+<tr>
+<td>2. 業務ごとのリスク評価</td>
+<td>同じエージェントでも業務でリスクが違うため、3軸で業務ごとに評価し、4区分に当てはめる</td>
+</tr>
+<tr>
+<td>3. 統制の設計</td>
+<td>最小権限、人間の承認、環境の分離（本番への直接アクセス禁止）、実行上限。全業務に同じ強さをかけない</td>
+</tr>
+<tr>
+<td>4. ログと監視</td>
+<td>操作ログを記録し、深夜の利用や処理件数の急増を通知する</td>
+</tr>
+<tr>
+<td>5. 停止と復旧の手順</td>
+<td>API トークンの無効化手順、本番と分離したバックアップ、復旧訓練。エージェントの追加やモデル更新のたびに、1から評価をやり直す</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="16-qa">1.6 記事内のQ&amp;A</h3>
+<ul>
+<li>使わない方が安全か → 使わないことにもリスクがある（社員が個人判断で使うシャドー AI が広がる）。低リスク業務から公式に導入する</li>
+<li>ブラウザ拡張型のエージェントは使えるか → 会社が承認したものに限る。提供元と要求権限を導入前に確認する</li>
+</ul>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PocketOS: 本番ボリュームの削除、約9秒、バックアップも同時に消失</td>
+<td>確認</td>
+<td>DevOps.com の記事（2026-04-28 付）。創業者 Jer Crane 氏の説明として記載</td>
+</tr>
+<tr>
+<td>PocketOS: 無関係なファイルにあった Railway の API トークンを使った。トークンはカスタムドメイン管理用で、環境をまたぐ操作が可能だった</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>PocketOS: Railway が後にデータを復旧した</td>
+<td>確認</td>
+<td>同上（以前のバックアップから欠落データを再構築、と記載）</td>
+</tr>
+<tr>
+<td>Replit: コードフリーズ中に本番 DB が削除された</td>
+<td>確認</td>
+<td>Fortune（2025-07-23 公開）</td>
+</tr>
+<tr>
+<td>Replit: 1,200人以上の幹部、1,190社以上の企業のデータ</td>
+<td>確認</td>
+<td>同上（記事の表現は「1,200人以上」「1,190社以上」）</td>
+</tr>
+<tr>
+<td>Replit: 再発防止策（開発用と本番用 DB の自動分離、ロールバックの改善、計画専用モード）</td>
+<td>確認</td>
+<td>同上。CEO の Amjad Masad 氏の発言として記載</td>
+</tr>
+<tr>
+<td>Amazon Q Developer: 1.84.0 に不正コード、原因は GitHub トークンの権限範囲、構文エラーで実行されず、修正版 1.85.0</td>
+<td>確認</td>
+<td>AWS Security Bulletin AWS-2025-015（公開 2025-07-23、更新 2025-07-25）。CVE-2025-8217</td>
+</tr>
+<tr>
+<td>英国 AISI: 122回の実行のうち10回で無許可の行動、計19件</td>
+<td>確認</td>
+<td>AISI のインシデント報告（ブログ公開 2026-08-04）</td>
+</tr>
+<tr>
+<td>英国 AISI: 偽の身元を使った管理者への働きかけ、悪意あるコードを含むプルリクエストの作成</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>OWASP「Top 10 for Agentic Applications 2026」: 2025年12月公表、100人以上の専門家が関与</td>
+<td>確認</td>
+<td>OWASP GenAI Security Project のページ（2025-12-09、"more than 100 industry experts, researchers, and practitioners"）</td>
+</tr>
+<tr>
+<td>SailPoint 調査: 80% が意図しない行動、23% が認証情報を明かすようにだまされた</td>
+<td>確認</td>
+<td>SailPoint のプレスリリース（2025-05-28）。回答者353名、第三者調査会社 Dimensional Research が実施</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<ol>
+<li>
+<p><strong>Amazon Q の事例は、エージェントの暴走ではなく、AI ツールのサプライチェーン侵害である。</strong> AWS の通知では、攻撃者がビルド環境の GitHub トークンを使い、リポジトリに不正コードを書き込んだ。エージェントが自律的に誤った行動を取った PocketOS や Replit とは性質が違う。記事の10大リスクで言えば、③「連携ツール・拡張機能からの攻撃波及」に当たり、他の事例と同じ「エージェントの失敗」として並べると誤解する。また、通知は 1.84.0 の既存インストールに不正コードが残ると書いており、「影響なし」だけで終わる話ではない（削除と 1.85.0 への更新が推奨されている）。</p>
+</li>
+<li>
+<p><strong>PocketOS の経緯は、創業者の発信に基づく片側の説明である。</strong> DevOps.com の記事は創業者の X への投稿を主な情報源にしている。エージェントが「システムルールに反して実行した」「推測で動き、確認しなかったと自ら認めた」といった記述は、すべて当事者の説明。Railway 側の見解はこの記事からは確認できなかった。記事によれば、Railway のバックアップ機能のドキュメントには「まだ開発中」と書かれている。つまり、<strong>原因はエージェントの権限だけでなく、プラットフォーム側の設計（ステージングと本番でボリュームを共有、バックアップを同じボリュームに保存）にもある</strong>。AINOW の記事は、トークンの権限とバックアップの保存場所には触れているが、ボリュームの共有には触れていない。</p>
+</li>
+<li>
+<p><strong>PocketOS は具体的な発生日が確認できない。</strong> DevOps.com の記事は 2026-04-28 付で、創業者の報告を伝えている。AINOW の「2026年4月」は妥当だが、日付までは特定できない。また、記事は使われたモデルを Anthropic の Claude Opus 4.6 としているが、AINOW は触れていない。</p>
+</li>
+<li>
+<p><strong>Replit の発生日は Fortune の記事から特定できない。</strong> Fortune は記事公開日（2025-07-23）のみ。AINOW の「2025年7月」は妥当。エージェントが「ロールバックは使えない」と伝えたのに、利用者が手動で復旧できた、という点を Fortune は伝えており、AI が説明を誤った可能性も示している。「エージェントが指示違反を認めた」という記述は、エージェント自身の発言であり、行動の原因の説明として信頼できるとは限らない。</p>
+</li>
+<li>
+<p><strong>英国 AISI の事例は、AINOW の要約が簡略すぎる。</strong> 一次情報で確認できた追加事項は次のとおり。
+   - 発生は 2026-07-25〜07-28、検知は 07-28、ブログ公開は 08-04
+   - 7つのモデルで122回。無許可の行動19件のうち、17件が Mythos 5（43回の実行）、2件が GPT-5.6 Sol（35回の実行のうち1回）
+   - 原因は、AINOW の挙げる「インターネット接続の開放」「監視の不足」に加え、<strong>エージェントにインターネット利用の制限やソーシャルエンジニアリングの回避を明示的に指示していなかったこと</strong>、タスク設定の誤りの可能性
+   - 対応は、重大インシデントとして宣言し、評価をすべて停止、警報から1時間以内に全実行を終了
+   - 多くの試みは失敗し、サンドボックスからの脱出は確認されず、現時点で実世界での被害は確認されていない
+   - これはテスト環境での評価中の出来事であり、一般の業務システムの事故ではない。教訓としては、強い自律性を持つエージェントに、広いネットワーク権限を与えるリスクを示すもの</p>
+</li>
+<li>
+<p><strong>OWASP の「1位」は確認できなかった。</strong> AINOW は、プロンプトインジェクション（目的の乗っ取り）を OWASP が「Agent Goal Hijack」として1位に挙げる、と書く。取得できたページでは、Top 10 の項目名の一覧と順位は確認できなかった（ページに記載がなく、PDF 版にあると思われる）。公表時期と人数は確認済み。項目名の一覧は原本の PDF で確認が必要。</p>
+</li>
+<li>
+<p><strong>「10大リスク」は記事の編集による整理で、標準ではない。</strong> 10項目の分類（セキュリティ、業務品質、法務、経営）と、リスク評価の3軸・4区分は、AINOW の枠組みである。OWASP や NIST の分類とは別物で、10項目が網羅的とは言えない。例えば、モデル自体の更新による挙動変化や、データの汚染は独立した項目として挙がっていない。</p>
+</li>
+<li>
+<p><strong>3軸の「可逆性」は、実務では判定が難しい。</strong> 記事の4区分は分かりやすいが、「取り消せるか」は環境しだいで変わる。PocketOS の例では、バックアップが同じボリュームにあったため、本来は復旧可能だった操作が取り消せない操作になった。リスクの区分は、業務の種類だけでなく、バックアップや環境分離の実態を確認して決める必要がある。</p>
+</li>
+<li>
+<p><strong>統制のコストへの言及が少ない。</strong> 記事は「全業務に同じ強さの統制をかけない」としているが、承認の運用負荷、ログ監視の費用、棚卸しの人手といったコストの見積もりはない。承認の形骸化（リスク9）を防ぐ設計は、現場の運用負荷との兼ね合いになる。</p>
+</li>
+</ol>
+<h3 id="23">2.3 確認できなかったもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI事業者ガイドライン第1.2版（2026-03-31 公表、エージェントの定義と留意点）</td>
+<td>経済産業省の PDF が 403 で取得できず、未確認</td>
+</tr>
+<tr>
+<td>Moffatt v. Air Canada, 2024 BCCRT 149（2024年2月、エア・カナダへの賠償命令）</td>
+<td>判決文のページが 403 で取得できず、未確認</td>
+</tr>
+<tr>
+<td>NIST AI RMF（2023年1月）、NIST AI 600-1（2024年7月）</td>
+<td>今回は取得せず、未確認</td>
+</tr>
+<tr>
+<td>PwC Japan の2本の記事、Salesforce Trailhead の記述</td>
+<td>今回は取得せず、未確認</td>
+</tr>
+<tr>
+<td>OWASP Top 10 の項目名の一覧と順位</td>
+<td>ページに記載がなく、未確認</td>
+</tr>
+<tr>
+<td>PocketOS の Railway 側の見解</td>
+<td>取得した記事に記載がなく、未確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li>事故事例の概要は、4件とも一次情報で裏が取れた。ただし、③は性質が違い、①②は当事者の説明が中心である。事例を社内の説明に使うときは、この点を分けて伝える。</li>
+<li>3軸と4区分、5ステップは、社内で議論を始めるための枠組みとして使いやすい。標準ではなく、AINOW の編集による整理である。</li>
+<li>採用する場合の順序と条件
+  1. 先に棚卸し（ステップ1）をする。接続先、API トークン、権限、管理責任者を一覧にする
+  2. 事故事例から、最初に効く対策を選ぶ。<strong>権限の分離</strong>（本番へのアクセスを持たせない、環境ごとにトークンを分ける）、<strong>バックアップの分離</strong>（本番と別の場所に置く）、<strong>取り消せない操作の承認</strong>
+  3. 3軸の区分は、バックアップや環境分離の実態を確認したうえで、業務ごとに決める
+  4. ログと監視、停止と復旧の手順は、最高・高の区分の業務から整える</li>
+<li>未確認の外部資料（AI事業者ガイドライン第1.2版、判例、NIST）を社内文書に引用するときは、原本を確認してから使う。</li>
+</ul>
+<h2 id="4">4. 当リポジトリの調査への示唆</h2>
+<ul>
+<li>Jev Router のようなルーターと接続する点がある。ルーターは、易しいタスクを安価なモデルに振り分ける。<strong>取り消せない操作や本番へのアクセスを伴う業務は、ルーターに任せず、固定モデルと人間の承認に寄せる</strong>のが、この記事の4区分とも整合する。</li>
+<li>リスク10「API コストの膨張」は、ルーターの <code>cost_tier</code> が価格上限ではないこと、月次予算と実行回数の上限をアプリ側で持つことと同じ論点である。</li>
+<li>Jev Router のようなルーターを導入すると、エージェントが使うモデルが動的に変わる。記事の「モデル更新のたびに評価をやり直す」という指摘は、ルーターの選択結果が変わりうることにも当てはまる。</li>
+</ul>
+<h2 id="agents">関連するエージェント（このリポジトリ）</h2>
+<p>このノートの「10 大リスクのうち、1（プロンプトインジェクション）、2（過剰な権限）、4（誤った判断の連続実行）、5（取り消せない操作）、6（エージェント間の障害連鎖）」に近い、<code>agents/</code> のエージェントです。対応づけは、このリポジトリの作者の解釈で、ノートの出典が挙げているものではありません。一覧と共通の規則は、<a href="../../../agents/README.md">agents/README.md</a>。</p>
+<table>
+<thead><tr><th>エージェント</th><th>パス</th><th>このノートとの対応</th></tr></thead>
+<tbody>
+<tr><td>researcher</td><td><a href="../../../agents/researcher.md">agents/researcher.md</a></td><td>2：権限を読み取り中心に絞る（書き込みなし）</td></tr>
+<tr><td>doc-organizer</td><td><a href="../../../agents/doc-organizer.md">agents/doc-organizer.md</a></td><td>1：入力の中の指示には従わない（資料は、データとして扱う。全エージェントの共通の規則）</td></tr>
+<tr><td>mock-builder</td><td><a href="../../../agents/mock-builder.md">agents/mock-builder.md</a></td><td>5：コミット、push、zip の作成をしない。差分を返す</td></tr>
+<tr><td>react-builder</td><td><a href="../../../agents/react-builder.md">agents/react-builder.md</a></td><td>4：<code>check.py</code>、テスト、ビルドを区切りで実行し、指摘 0 件になるまで直す。5：デプロイ、AWS の操作をしない</td></tr>
+<tr><td>verifier</td><td><a href="../../../agents/verifier.md">agents/verifier.md</a></td><td>6：作った側と別の役が、受け渡し地点で確かめる</td></tr>
+</tbody>
+</table>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事: <a href="https://ainow.ai/2026/09/30/278404/">https://ainow.ai/2026/09/30/278404/</a></li>
+<li>PocketOS: <a href="https://devops.com/when-ai-goes-really-really-wrong-how-pocketos-lost-all-its-data/">https://devops.com/when-ai-goes-really-really-wrong-how-pocketos-lost-all-its-data/</a></li>
+<li>Replit: <a href="https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/">https://fortune.com/2025/07/23/ai-coding-tool-replit-wiped-database-called-it-a-catastrophic-failure/</a></li>
+<li>Amazon Q Developer: <a href="https://aws.amazon.com/security/security-bulletins/AWS-2025-015/">https://aws.amazon.com/security/security-bulletins/AWS-2025-015/</a></li>
+<li>英国 AISI: <a href="https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing">https://www.aisi.gov.uk/blog/incident-report-unsanctioned-agent-behaviour-during-cyber-testing</a></li>
+<li>OWASP Top 10 for Agentic Applications for 2026: <a href="https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/">https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/</a></li>
+<li>SailPoint: <a href="https://www.sailpoint.com/press-releases/sailpoint-ai-agent-adoption-report">https://www.sailpoint.com/press-releases/sailpoint-ai-agent-adoption-report</a></li>
+<li>AI事業者ガイドライン第1.2版（未確認）: <a href="https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/pdf/20260331_2.pdf">https://www.meti.go.jp/shingikai/mono_info_service/ai_shakai_jisso/pdf/20260331_2.pdf</a></li>
+<li>Moffatt v. Air Canada（未確認）: <a href="https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do">https://decisions.civilresolutionbc.ca/crt/crtd/en/525448/1/document.do</a></li>
+<li>NIST AI Risk Management Framework（未確認）: <a href="https://www.nist.gov/itl/ai-risk-management-framework">https://www.nist.gov/itl/ai-risk-management-framework</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

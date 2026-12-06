@@ -1,0 +1,13 @@
+id	type	question	expected	note
+S001	keyword	返送料 負担	sample/20_markdown/10_return_policy.md	3節
+S002	keyword	受付票 記録する項目	sample/20_markdown/20_intake_procedure.md	2節
+S003	keyword	保管期間 削除	sample/20_markdown/30_privacy_handling.md	3節
+S004	keyword	初期不良	sample/20_markdown/40_glossary.md;sample/20_markdown/10_return_policy.md	用語集が本命。ポリシーにも語がある（複数正解として扱う）
+S005	keyword	エスカレーション 高額	sample/20_markdown/50_escalation.md	1節
+S006	keyword	年末年始 休み	sample/20_markdown/70_work_hours.md	
+S007	paraphrase	いつまでなら商品を返せますか	sample/20_markdown/10_return_policy.md	1節。本文は「返品」「対象期間」「14 日以内」
+S008	paraphrase	お客様のカード情報を聞いてもよいか	sample/20_markdown/30_privacy_handling.md	1節。本文は「クレジットカード番号は、聞き取らず」
+S009	paraphrase	判断に迷う問い合わせを上の人に回すタイミング	sample/20_markdown/50_escalation.md	本文は「リーダーへ引き継ぐ案件」
+S010	paraphrase	お金が戻ってくるまでの日数	sample/20_markdown/60_faq_shipping.md;sample/20_markdown/10_return_policy.md	返金の時期。どちらにも「7 営業日以内」（複数正解として扱う）
+S011	paraphrase	届いた商品が違うものだったときの対応	sample/20_markdown/10_return_policy.md	誤配送。ポリシー（返送料の負担）
+S012	multi	返品の受付で、期間の判定から返送料の案内、受付票の作成までの流れ	sample/20_markdown/20_intake_procedure.md;sample/20_markdown/10_return_policy.md	手順とポリシーの両方

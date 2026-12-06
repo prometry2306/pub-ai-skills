@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide Tips：仕事で使える HTML スライドの 8 つの型と、作り方</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a> ・ <a href="index.html">← 一覧へ</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1-html-8">1. 仕事で使える HTML スライドの 8 つの型</a><ul><li><a href="#_1">確認範囲</a></li><li><a href="#8">8 つの型</a></li><li><a href="#_2">型の選び方（関連する投稿への返信より）</a></li><li><a href="#html">HTML スライドを作るときのノウハウ</a></li><li><a href="#_3">未確認</a></li></ul></li></ul></details>
+<main>
+<h1 id="slide-tips-html-8">Slide Tips：仕事で使える HTML スライドの 8 つの型と、作り方</h1>
+<p>作成日：2026-11-27</p>
+<p>X で話題になった「仕事で使える HTML スライド 8 選」の投稿を、確認できた範囲でまとめ、実際にスライドを作って分かったノウハウを加えたノートです。</p>
+<h2 id="1-html-8">1. 仕事で使える HTML スライドの 8 つの型</h2>
+<h3 id="_1">確認範囲</h3>
+<ul>
+<li>確認できたのは、X の投稿の本文と、動画のサムネイル画像です（2026-11-26 の投稿）。サムネイルには、8 つの型の説明と、各型が答える問いが載っています。</li>
+<li>動画本体（動きの様子）は取得できていません。</li>
+<li>表の「構成の例」は、サムネイルの図からの筆者の解釈です。</li>
+<li>サムネイルの画像は、権利が投稿者にあるため、このノートには載せていません。</li>
+</ul>
+<h3 id="8">8 つの型</h3>
+<p>状況を読み解く 5 つ（A：情報を理解する）と、意思決定を助ける 3 つ（B：条件を変えて検討する）に分かれています。</p>
+<p><strong>A：情報を理解する</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>説明（サムネイルの記載）</th>
+<th>答える問い</th>
+<th>構成の例（解釈）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A1 深掘りする</td>
+<td>全体から内訳・詳細・根拠を確認する</td>
+<td>「その数字の内訳は？」</td>
+<td>棒グラフの 1 本を選ぶと、右に内訳が出る</td>
+</tr>
+<tr>
+<td>A2 視点を変える</td>
+<td>対象範囲や指標、分析軸を変える</td>
+<td>「自部署だけで見ると？」</td>
+<td>タブで範囲・指標を切り替え、同じグラフが変わる</td>
+</tr>
+<tr>
+<td>A3 比較する</td>
+<td>複数の対象や状態の違いを確認する</td>
+<td>「A案とB案は何が違う？」</td>
+<td>2 つを左右に並べ、同じ軸で違いを見せる</td>
+</tr>
+<tr>
+<td>A4 プロセスを把握する</td>
+<td>時間・手順・工程に沿って理解する</td>
+<td>「導入までに何をする？」</td>
+<td>時間軸の点を選ぶと、その工程の詳細が出る</td>
+</tr>
+<tr>
+<td>A5 構造を理解する</td>
+<td>要素間の関係・構造・影響範囲を確認する</td>
+<td>「この業務はどこにつながっている？」</td>
+<td>関係図で 1 つを選ぶと、つながる先が強調される</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>B：条件を変えて検討する</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>型</th>
+<th>説明（サムネイルの記載）</th>
+<th>答える問い</th>
+<th>構成の例（解釈）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>B1 試算する</td>
+<td>前提条件を変えて結果を算出する</td>
+<td>「受注率が5%上がったら？」</td>
+<td>スライダーを動かすと、折れ線と数値が変わる</td>
+</tr>
+<tr>
+<td>B2 調整する</td>
+<td>要素の配置・配分・組み合わせを調整する</td>
+<td>「予算内でどの施策を実行する？」</td>
+<td>配分のスライダーを動かすと、円グラフが変わる</td>
+</tr>
+<tr>
+<td>B3 評価する</td>
+<td>判断基準に基づいて優劣や妥当性を判断する</td>
+<td>「どの案が最適なのか？」</td>
+<td>案を選ぶと、基準に基づく順位が出る</td>
+</tr>
+</tbody>
+</table></div>
+<p>共通の特徴：どの型も、クリックや操作で内容が変わることです。静止した図ではなく、「操作して確かめる」ことが前提の HTML スライドです。</p>
+<h3 id="_2">型の選び方（関連する投稿への返信より）</h3>
+<ul>
+<li>ページを見た人に「何を分かってほしいか」を、先に 1 つ決める。</li>
+<li>前月差を知ってほしいなら、比較の図。次の対応を決めてほしいなら、選択肢ごとの試算。同じ数字でも、使う場面で見せ方が変わる。</li>
+</ul>
+<h3 id="html">HTML スライドを作るときのノウハウ</h3>
+<p>実際に作ってみて確認できたことです。作ったスライドは、A1「深掘りする」（1 項目 1 枚）と、B3「評価する」（A〜D の段階）の考え方に近いものでした。ただし、投稿の型は操作で変わる HTML を前提にしていますが、作ったのは静止したスライドでした。</p>
+<ul>
+<li><strong>1 ファイルで完結させる</strong>：HTML・CSS・JS を 1 ファイルにまとめると、配布と共有が簡単。</li>
+<li><strong>舞台を固定する</strong>：1280×720 の舞台を作り、画面サイズに合わせて拡縮する。レイアウトが崩れない。</li>
+<li><strong>操作</strong>：← → ／クリック／スワイプで移動、F で全画面、P で印刷（<code>@page { size: 1280px 720px }</code> で 1 スライド 1 ページ）。ページ番号とフッターを付ける。</li>
+<li><strong>配色</strong>：CSS 変数で色を決め、<code>prefers-color-scheme</code> でダークモードに対応する。</li>
+<li><strong>1 枚 1 メッセージ</strong>：1 枚の中で、「主張」「分かっていること」「注意」「評価」のように、役割ごとのカードに分ける。</li>
+<li><strong>評価の基準を先に見せる</strong>：A〜D の意味を導入で示し、全体の一覧と分布を見せてから、個別の項目に入る。</li>
+<li><strong>量産は生成する</strong>：同じ構造の項目が多い場合は、データ（Python のリスト）から HTML を生成すると、直しが 1 か所で済む。</li>
+<li><strong>はみ出しを機械で確認する</strong>：ヘッドレス Chrome に確認用のスクリプトを入れ、各スライドの要素の下端がフッターを越えていないかを検査した。最初は一覧表 2 枚がはみ出し、行の余白とバッジを小さくして解消した。</li>
+<li><strong>確認できていないことは、スライドに書く</strong>：出典の末尾に「原典との突き合わせはしていない」と明記する。</li>
+</ul>
+<h3 id="_3">未確認</h3>
+<ul>
+<li>投稿の動画を見て、各型の実際の動き（どの操作で何が変わるか）を補う。</li>
+<li>8 つの型ごとに、サンプルのスライド（1 枚）を作る。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

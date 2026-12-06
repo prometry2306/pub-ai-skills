@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>返品の理由と返送方法（架空の例）</title><link rel="stylesheet" href="../css/mock.css"></head>
+<body>
+<!-- 要件：FR-003、FR-004、FR-005、FR-006、FR-012、FR-013 -->
+<header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
+<main>
+<ol class="steps"><li class="">1 注文番号</li><li class="">2 商品</li><li class="on">3 理由</li><li class="">4 返送方法</li><li class="">5 確認</li></ol>
+<h1>返品の理由と返送方法</h1>
+<div class="notice">返品できる期間を過ぎています（期間は、設定の画面で変えられます）。</div>
+<label>返品の理由
+<select id="reason"><option>サイズ違い</option><option>イメージ違い</option><option selected>破損</option><option>誤配送</option><option>その他</option></select></label>
+<label>「その他」のときだけ書く<textarea rows="2" disabled placeholder="理由が「その他」のときだけ入力できます"></textarea></label>
+<div class="guide"><strong>返送方法の案内（理由が「破損」のとき）</strong><br>送料は当店が負担します。着払いか、集荷のどちらかをご案内します。<br><span class="tag">※案内文の文面は、確認が要る点（Q8）。この例の文面は、仮のものです。</span></div>
+<div class="btns"><a class="btn" href="01_order.html">戻る</a><a class="btn primary" href="03_confirm.html">次へ（確認）</a></div>
+</main>
+<script src="../js/mock.js"></script>
+</body></html>

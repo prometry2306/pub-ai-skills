@@ -1,0 +1,153 @@
+diff --git a/src/components/FontSizeSwitcher.jsx b/src/components/FontSizeSwitcher.jsx
+new file mode 100644
+index 0000000..72b7da0
+--- /dev/null
++++ b/src/components/FontSizeSwitcher.jsx
+@@ -0,0 +1,32 @@
++// 要件：FR-009
++// 文字の大きさを、小／中／大の 3 段階で切り替えるボタン群。全画面で共通に使う（画面設計書 S002-FN-06-01）
++// 段階の値は仮（Q14）。選んだ大きさは、ブラウザに保存しない（残すかは未決）。再読み込みで、既定の段階に戻る
++import { useEffect, useState } from "react";
++import { DEFAULT_FONT_SIZE_ID, FONT_SIZE_LEVELS } from "../config.js";
++import { normalizeLevelId, pxFor } from "../fontSize.js";
++
++export default function FontSizeSwitcher() {
++  const [levelId, setLevelId] = useState(DEFAULT_FONT_SIZE_ID);
++
++  useEffect(() => {
++    const px = pxFor(FONT_SIZE_LEVELS, normalizeLevelId(FONT_SIZE_LEVELS, levelId, DEFAULT_FONT_SIZE_ID));
++    document.documentElement.style.setProperty("--fs", `${px}px`);
++  }, [levelId]);
++
++  return (
++    <div className="fontsize" role="group" aria-label="文字の大きさ" data-testid="font-size">
++      <span>文字の大きさ</span>
++      {FONT_SIZE_LEVELS.map((l) => (
++        <button
++          key={l.id}
++          type="button"
++          className={l.id === levelId ? "primary" : ""}
++          aria-pressed={l.id === levelId}
++          onClick={() => setLevelId(l.id)}
++        >
++          {l.label}
++        </button>
++      ))}
++    </div>
++  );
++}
+diff --git a/src/config.js b/src/config.js
+index b9f3701..a98b168 100644
+--- a/src/config.js
++++ b/src/config.js
+@@ -1,4 +1,4 @@
+-// 要件：FR-006
++// 要件：FR-006、FR-009
+ // 例の設定値。どれも、要件で決まっていない「仮」の値（要件 §5 の確認が要る点）。実際の運用では、回答で決める
+ 
+ // Q1：返品できる期間の日数。発言が食い違っている（14 日、30 日）。仮に 14 日
+@@ -9,3 +9,13 @@ export const PERIOD_STARTS_FROM = "orderDate";
+ 
+ // 画面の例を、いつ開いても同じ結果にするための「今日」（JST の日付）。実際の運用では、当日の日付を使う
+ export const DEMO_TODAY = "2026-12-06";
++
++// FR-009 / Q14：文字の大きさの 3 段階の値（px）。要件では決まっていない。**仮**（小 14、中 16、大 20。中は、いまの標準の 16px）
++export const FONT_SIZE_LEVELS = [
++  { id: "small", label: "小", px: 14 },
++  { id: "medium", label: "中", px: 16 },
++  { id: "large", label: "大", px: 20 },
++];
++
++// Q14：最初の段階。仮に「中」。選んだ大きさは残さない（ブラウザに保存しない。残すかは未決）
++export const DEFAULT_FONT_SIZE_ID = "medium";
+diff --git a/src/fontSize.js b/src/fontSize.js
+new file mode 100644
+index 0000000..83798c5
+--- /dev/null
++++ b/src/fontSize.js
+@@ -0,0 +1,14 @@
++// 要件：FR-009
++// 文字の大きさの段階に関する、画面に依存しない純粋な関数。テストは fontSize.test.mjs
++// 段階の値は、config.js の仮の値（Q14）。引数で受けるので、決まったら config.js だけを替える
++
++// 段階の id から、px の値を返す。知らない id のときは、null
++export function pxFor(levels, id) {
++  const level = levels.find((l) => l.id === id);
++  return level ? level.px : null;
++}
++
++// 段階の id が有効か。無効なら、既定の id を返す
++export function normalizeLevelId(levels, id, fallbackId) {
++  return levels.some((l) => l.id === id) ? id : fallbackId;
++}
+diff --git a/src/fontSize.test.mjs b/src/fontSize.test.mjs
+new file mode 100644
+index 0000000..50faac3
+--- /dev/null
++++ b/src/fontSize.test.mjs
+@@ -0,0 +1,25 @@
++import { test } from "node:test";
++import assert from "node:assert/strict";
++import { pxFor, normalizeLevelId } from "./fontSize.js";
++import { FONT_SIZE_LEVELS, DEFAULT_FONT_SIZE_ID } from "./config.js";
++
++test("FR-009：段階は 3 つで、大きさが小さい順に増える", () => {
++  assert.equal(FONT_SIZE_LEVELS.length, 3);
++  const px = FONT_SIZE_LEVELS.map((l) => l.px);
++  assert.ok(px[0] < px[1] && px[1] < px[2]);
++});
++
++test("FR-009：3 段階を順に選ぶと、段階ごとに別の大きさになる", () => {
++  const values = FONT_SIZE_LEVELS.map((l) => pxFor(FONT_SIZE_LEVELS, l.id));
++  assert.equal(new Set(values).size, 3);
++});
++
++test("pxFor：知らない id は null", () => {
++  assert.equal(pxFor(FONT_SIZE_LEVELS, "huge"), null);
++});
++
++test("normalizeLevelId：無効な id は既定に戻す", () => {
++  assert.equal(normalizeLevelId(FONT_SIZE_LEVELS, "large", DEFAULT_FONT_SIZE_ID), "large");
++  assert.equal(normalizeLevelId(FONT_SIZE_LEVELS, "x", DEFAULT_FONT_SIZE_ID), DEFAULT_FONT_SIZE_ID);
++  assert.equal(normalizeLevelId(FONT_SIZE_LEVELS, undefined, DEFAULT_FONT_SIZE_ID), DEFAULT_FONT_SIZE_ID);
++});
+diff --git a/src/main.jsx b/src/main.jsx
+index b082997..3ad7730 100644
+--- a/src/main.jsx
++++ b/src/main.jsx
+@@ -1,9 +1,10 @@
+-// 要件：FR-012
++// 要件：FR-012、FR-009
+ // ルートの定義。HashRouter を使う（どの置き場所でも、サーバーの設定なしで動く）
+ import { StrictMode } from "react";
+ import { createRoot } from "react-dom/client";
+ import { HashRouter, Route, Routes } from "react-router-dom";
+ import { SessionProvider } from "./session.jsx";
++import FontSizeSwitcher from "./components/FontSizeSwitcher.jsx";
+ import Guard from "./components/Guard.jsx";
+ import Order from "./screens/Order.jsx";
+ import Reason from "./screens/Reason.jsx";
+@@ -14,7 +15,10 @@ createRoot(document.getElementById("root")).render(
+   <StrictMode>
+     <SessionProvider>
+       <HashRouter>
+-        <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong></header>
++        <header>
++          <strong>あおば雑貨店 返品・交換の受付（架空の例）</strong>
++          <FontSizeSwitcher />
++        </header>
+         <main>
+           <Routes>
+             <Route path="/" element={<Order />} />
+diff --git a/src/styles.css b/src/styles.css
+index 4c46b7c..877f099 100644
+--- a/src/styles.css
++++ b/src/styles.css
+@@ -19,3 +19,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
+ .guide{background:#eef5f0;border:1px solid #b9d4c3;padding:8px;border-radius:6px;margin:8px 0}
+ .mask{font-family:monospace}
+ .tag{font-size:.75em;color:#666}
++header{display:flex;justify-content:space-between;align-items:center;gap:12px}
++.fontsize{display:flex;align-items:center;gap:6px;font-size:.85em}
++.fontsize button{padding:2px 10px;border-color:#fff}
++.fontsize button.primary{background:#1d4d36;border-color:#fff}

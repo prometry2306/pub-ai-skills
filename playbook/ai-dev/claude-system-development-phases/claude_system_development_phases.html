@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>システム開発の工程ごとに、Claude に何をさせるか</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a> ・ <a href="index.html">← 一覧へ</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">基本の考え方</a></li><li><a href="#_2">工程の一覧</a></li><li><a href="#_3">工程ごとの詳細</a><ul><li><a href="#1">1 要件定義</a></li><li><a href="#2">2 基本設計</a></li><li><a href="#3">3 詳細設計</a></li><li><a href="#4">4 実装</a></li><li><a href="#5">5 テスト</a></li><li><a href="#6">6 レビュー・セキュリティ</a></li><li><a href="#7">7 リリース</a></li><li><a href="#8">8 運用・保守</a></li></ul></li><li><a href="#_4">工程をまたぐ受け渡し</a></li><li><a href="#_5">工程を通して使う共通の指示のひな形</a></li><li><a href="#_6">導入の進め方（成熟度レベルの当てはめ）</a></li><li><a href="#_7">使うときの注意</a></li></ul></details>
+<main>
+<h1 id="claude">システム開発の工程ごとに、Claude に何をさせるか</h1>
+<p>スライド版：<a href="slide.html">slide.html</a></p>
+<p>システム開発の工程（要件定義から運用・保守まで）ごとに、Claude に何をさせ、人が何を決めるかを整理したものです。考え方は、目的と成功条件を決める、小さく作る、検証する、人が承認する、改善ループを回す、の 5 つです。
+これは<strong>提案</strong>で、実際の案件で効果を測った結果ではありません。</p>
+<h2 id="_1">基本の考え方</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>原則</th>
+<th>工程での意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Claude には「下書き・点検・洗い出し」をさせる</td>
+<td>決める（方式、優先順位、仕様）のは人。Claude は、選択肢と根拠を出す</td>
+</tr>
+<tr>
+<td>工程の出口に、確認できる条件を置く</td>
+<td>「設計書ができた」ではなく、「画面項目の欠落が 0 件」のように、はい／いいえで判定できる形にする</td>
+</tr>
+<tr>
+<td>成果物は md で残し、次の工程の入力にする</td>
+<td>会話の中だけに置かない。工程をまたぐと、文脈が消えるため</td>
+</tr>
+<tr>
+<td>取り消せない操作は、必ず人が承認する</td>
+<td>削除、本番反映、権限変更、外部への送信</td>
+</tr>
+<tr>
+<td>作らせたら、必ず点検させる</td>
+<td>同じ会話で作らせたものを、別の会話でレビューさせる（自己レビュー）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_2">工程の一覧</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>工程</th>
+<th>Claude にさせること</th>
+<th>人がやること</th>
+<th>成果物</th>
+<th>工程の出口（例）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 要件定義</td>
+<td>材料から要件の候補を抜き出す／曖昧な点を質問に変える／観点の漏れを挙げる</td>
+<td>要件の取捨選択、優先順位、合意</td>
+<td>要件一覧、未決事項の表</td>
+<td>未決事項に、決める人と期限が付いている</td>
+</tr>
+<tr>
+<td>2 基本設計</td>
+<td>方式の案を比較する／画面遷移・機能一覧・データの案を作る／設計書の抜けを点検する</td>
+<td>方式の決定、範囲の決定</td>
+<td>基本設計書、方式比較表</td>
+<td>設計書の機械点検で、欠落が 0 件</td>
+</tr>
+<tr>
+<td>3 詳細設計</td>
+<td>画面項目・API・DB・エラー・ログの定義を起こす／既存の設計との矛盾を探す</td>
+<td>仕様の確定、レビューの承認</td>
+<td>詳細設計書</td>
+<td>設計書どうしの整合の点検で、矛盾が 0 件</td>
+</tr>
+<tr>
+<td>4 実装</td>
+<td>小さい単位で作る／既存コードを読んで合わせる／自己レビューする</td>
+<td>設計意図との照合、マージの判断</td>
+<td>コード、変更の説明</td>
+<td>ビルドと既存のテストが通る</td>
+</tr>
+<tr>
+<td>5 テスト</td>
+<td>観点とケースを設計する／境界・失敗例を足す／テストコードを書く／結果とログを読む</td>
+<td>試験範囲の決定、不具合の判断</td>
+<td>試験項目書、試験結果</td>
+<td>設計書の項目と試験項目の対応に、抜けがない</td>
+</tr>
+<tr>
+<td>6 レビュー・セキュリティ</td>
+<td>コードレビュー、脆弱性の点検、権限・認証情報の確認</td>
+<td>指摘の採否、例外の承認</td>
+<td>レビュー結果</td>
+<td>重大な指摘が 0 件、または、承認済みの例外</td>
+</tr>
+<tr>
+<td>7 リリース</td>
+<td>手順書・チェックリストを作る／デプロイの前に、現状を読み取りで確認する</td>
+<td>実行の承認（特に本番、削除、権限）</td>
+<td>リリース手順、実施記録</td>
+<td>実行前の確認項目がすべて済み</td>
+</tr>
+<tr>
+<td>8 運用・保守</td>
+<td>ログの要約、障害の一次切り分け、コスト・失敗率の集計、変更の影響調査、資料の更新</td>
+<td>対応の判断、優先順位</td>
+<td>運用レポート、更新された設計書</td>
+<td>運用で出た修正が、設計書に反映済み</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_3">工程ごとの詳細</h2>
+<h3 id="1">1 要件定義</h3>
+<ul>
+<li>指示の例（材料から要件を起こす）:</li>
+</ul>
+<pre><code>次の議事録と資料から、要件の候補を抜き出してください。
+各要件に、根拠（どの資料の、どの部分か）を付けてください。資料に書かれていない内容は、補わずに「不明」としてください。
+最後に、決まっていない点を、「誰が・いつまでに決めるか」の欄つきの表にしてください。
+【材料を貼る】
+</code></pre>
+<ul>
+<li>指示の例（曖昧さを潰す）: 要件の一覧を渡して、「実装を始める前に、仕様が曖昧で、後で手戻りになりそうな点を、質問の形で挙げてください。質問は、1 回に 3 つまでにしてください」と頼みます。</li>
+<li>やらせない: 要件の優先順位づけと、「これで十分」という判断。</li>
+</ul>
+<h3 id="2">2 基本設計</h3>
+<ul>
+<li>指示の例（方式の比較）:</li>
+</ul>
+<pre><code>【課題】を解決する方式の案を 3 つ出し、次の観点で比較する表にしてください。
+観点：実現の難しさ／運用の負担／コスト／将来の変更のしやすさ／リスク
+案ごとに、前提となる条件と、採用しない場合の理由も書いてください。推奨は、最後に 1 つだけ、理由つきで書いてください。
+</code></pre>
+<ul>
+<li>指示の例（設計書の点検）: 設計書を渡して、「項目の欠落、用語の揺れ、設計書どうしの矛盾を、一覧にしてください。判断が要るものは、別の表に分けてください」と頼みます。</li>
+<li>やらせない: 方式の最終決定。</li>
+</ul>
+<h3 id="3">3 詳細設計</h3>
+<ul>
+<li>指示の例:</li>
+</ul>
+<pre><code>基本設計書の「【機能名】」について、詳細設計の下書きを作ってください。
+含めるもの：入力項目（型・必須・桁数・検証）／正常時の出力／エラー時の出力と画面表示／ログに残す内容。
+基本設計書に書かれていない仕様は、補わず、末尾の「未決事項」に挙げてください。
+</code></pre>
+<ul>
+<li>確認: 「未決事項」が出ていること。ゼロなら、補って書かれた疑いがあるので、本文を点検します。</li>
+</ul>
+<h3 id="4">4 実装</h3>
+<ul>
+<li>進め方:
+  1. まず、プロジェクトを読ませて、構成と規約を要約させる（人が、合っているか確認する）
+  2. 1 回の依頼を、小さい単位（1 画面、1 API）にする
+  3. 作らせたら、別の会話で自己レビューさせる
+  4. 変更は、Git の小さなコミットに分ける</li>
+<li>指示の例:</li>
+</ul>
+<pre><code>設計書の【画面名】を実装してください。
+既存の同種の画面（【ファイル名】）の書き方に合わせてください。設計書にない機能は、追加しないでください。
+終わったら、変更したファイルと、設計書との対応を表にしてください。
+</code></pre>
+<ul>
+<li>やらせない: 設計にない機能の追加、認証情報の記述、依頼範囲外のファイルの変更。</li>
+</ul>
+<h3 id="5">5 テスト</h3>
+<ul>
+<li>指示の例（試験項目を起こす）:</li>
+</ul>
+<pre><code>詳細設計書の【機能名】から、試験項目を作ってください。
+分類：正常／境界値（空、最大長、特殊文字）／異常（必須の欠落、権限なし、通信失敗）。
+各項目に、設計書のどの項目に対応するかを付けてください。設計書にあって試験がない項目と、試験があって設計書にない項目を、別に一覧にしてください。
+</code></pre>
+<ul>
+<li>指示の例（失敗の読み取り）: 失敗したテストのログを渡して、「原因の候補を、根拠の行つきで 3 つまで挙げ、確かめる方法を添えてください。修正は、私が決めたあとに依頼します」と頼みます。</li>
+<li>やらせない: テストを通すために、期待値や試験の内容を書き換えること。</li>
+</ul>
+<h3 id="6">6 レビュー・セキュリティ</h3>
+<ul>
+<li>指示の例:</li>
+</ul>
+<pre><code>次の変更を、バグ、権限、認証情報の扱い、入力の検証、エラー時の情報漏えいの観点でレビューしてください。
+指摘は、重大度（高・中・低）、該当の行、理由、直し方の順に、表にしてください。確信が持てないものは、「要確認」としてください。
+</code></pre>
+<ul>
+<li>確認: 指摘を、すべて採用する必要はありません。採用しないものは、理由を残します。</li>
+</ul>
+<h3 id="7">7 リリース</h3>
+<ul>
+<li>進め方: 実行の前に、現状を<strong>読み取りだけで</strong>確認させ、その結果を見てから、実行の承認を出します。</li>
+<li>指示の例:</li>
+</ul>
+<pre><code>【環境】へのデプロイの手順書を作ってください。各手順に、実行前の確認（読み取りコマンド）、実行内容、失敗したときの戻し方を付けてください。
+取り消せない操作は、手順書の中で明示してください。実行は、私が承認するまで、しないでください。
+</code></pre>
+<p>操作を、読み取り／作成・更新／削除・権限の変更に分けて、確認の度合いを変えるのが、安全です。
+- やらせない: 本番への反映、削除、権限・ネットワークの変更の、承認なしの実行。</p>
+<h3 id="8">8 運用・保守</h3>
+<ul>
+<li>指示の例:</li>
+</ul>
+<pre><code>添付のログ（【期間】）から、エラーを種類ごとに集計し、増えているものと、新しく出たものを挙げてください。
+各エラーの、考えられる原因と、最初に確認すべきことを添えてください。原因の断定は、しないでください。
+</code></pre>
+<ul>
+<li>運用の中で出た修正は、設計書にも反映させます（反映しないと、次の変更で、設計書が嘘になります）。</li>
+</ul>
+<h2 id="_4">工程をまたぐ受け渡し</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>受け渡し</th>
+<th>渡すもの</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>要件 → 基本設計</td>
+<td>要件一覧と、未決事項の表</td>
+<td>未決事項が残ったまま進むときは、仮置きの前提を明記する</td>
+</tr>
+<tr>
+<td>基本設計 → 詳細設計</td>
+<td>基本設計書</td>
+<td>設計書を更新したら、詳細設計側の点検をやり直す</td>
+</tr>
+<tr>
+<td>詳細設計 → 実装</td>
+<td>詳細設計書と、既存コードの規約</td>
+<td>実装中に設計の不備を見つけたら、実装で吸収せず、設計書を直す</td>
+</tr>
+<tr>
+<td>設計書 → テスト</td>
+<td>設計書の項目一覧</td>
+<td>対応表で、試験の抜けを確認する</td>
+</tr>
+<tr>
+<td>実装・テスト → リリース</td>
+<td>変更の説明と、試験結果</td>
+<td>試験が通っていない箇所を、手順書に明記する</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_5">工程を通して使う共通の指示のひな形</h2>
+<p>役割／目的／前提情報／手順／回答形式／注意点の順に書く、共通のひな形です。</p>
+<pre><code># 役割
+【この工程での役割。例：詳細設計のレビュー担当】
+# 目的
+【この依頼で得たいもの】
+# 前提情報
+【対象の資料・コード。使ってよい範囲。使ってはいけない情報】
+# 手順
+【段階に分けた進め方。迷ったら、私に質問する】
+# 回答形式
+【表、見出し、文字数。見本】
+# 注意点
+- 資料にないことは、補わず「不明」とする
+- 取り消せない操作は、実行せず、私の承認を待つ
+- 根拠（資料の箇所、コードの行）を付ける
+</code></pre>
+<h2 id="_6">導入の進め方（成熟度レベルの当てはめ）</h2>
+<p>AI 活用の成熟度（学習 → 構築 → 導入 → 最適化 → 拡張）を、開発チームの導入に当てはめた例です。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>レベル</th>
+<th>この案件での進め方の例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 学習</td>
+<td>個人が、工程 4・5 など、成果を確かめやすい工程で試す</td>
+</tr>
+<tr>
+<td>2 構築</td>
+<td>工程ごとの指示のひな形を、md にして作る（<a href="../claude-instruction-md-steps/claude_instruction_md_steps.html">指示用 md を作るステップ</a>）</td>
+</tr>
+<tr>
+<td>3 導入</td>
+<td>1 つの機能の開発で、全工程に通して使う。工程の出口の条件を、実際に測る</td>
+</tr>
+<tr>
+<td>4 最適化</td>
+<td>測った結果をもとに、指示用 md を見直す。効果のない工程には、使うのをやめる</td>
+</tr>
+<tr>
+<td>5 拡張</td>
+<td>効果が確かめられた手順を、チームの標準にする</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="_7">使うときの注意</h2>
+<ul>
+<li>工程の出口の条件は、<strong>案件ごとに決め直してください。</strong> 上の例は、一例です。</li>
+<li>Claude の出力は、根拠が付いていても、人が確認します。特に、要件・仕様・本番への操作は、人が決めます。</li>
+<li>効果は、実際に測ってから判断します（修正の手戻りの件数、設計書の欠落の件数、試験の抜けの件数など）。</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

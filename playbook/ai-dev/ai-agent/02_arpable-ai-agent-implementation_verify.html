@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェント導入ガイド2026｜PoC・本番移行・ガバナンス設計（Arpable）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 概要</a></li><li><a href="#12-6">1.2 導入6ステップ</a></li><li><a href="#13-5">1.3 失敗しないための5原則</a></li><li><a href="#14-it">1.4 経営・IT・現場の役割</a></li><li><a href="#15">1.5 まとめ</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="ai2026pocarpable">AIエージェント導入ガイド2026｜PoC・本番移行・ガバナンス設計（Arpable）</h1>
+<ul>
+<li>出典: Arpable（運営: 株式会社アープ）／ 著者・監修: ケニー狩野、Arpable 編集部 ／ 初版 2024-11-15、最終更新 2026-09-11（ページの表示）</li>
+<li>URL: <a href="https://arpable.com/artificial-intelligence/agent/ai-agent-implementation/">https://arpable.com/artificial-intelligence/agent/ai-agent-implementation/</a></li>
+<li>関連ノート: <a href="01_anthropic-building-effective-agents_verify.html">01_anthropic-building-effective-agents_verify.md</a>（設計の考え方）、<a href="03_ainow-ai-agent-difficulty_verify.html">03_ainow-ai-agent-difficulty_verify.md</a>（難所とチェックリスト）</li>
+<li>原文ファイルのパス: なし（Web 上の記事を取得して確認。本文は保存していない）</li>
+<li>検証日: 2026-10-12（ページの状態はこの時点のもの）</li>
+</ul>
+<blockquote>
+<p>取得方法の注意: 本文は WebFetch（取得内容を小型モデルで抽出する方式）で読んだ。逐語の全文ではなく、<strong>抽出結果に基づく整理</strong>である。</p>
+</blockquote>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 概要</h3>
+<p>「PoC では動いたが本番に移せない」状態（PoC の壁）の原因は、AI の性能不足だけではなく、<strong>業務課題・責任境界・データ・権限・評価・本番判定を、正しい順番で設計していない</strong>ことにある、とする導入ガイド。AI エージェントは「答える AI」ではなく「仕事を進める AI」で、誤実行や権限の濫用が、そのまま業務事故になる。問うべきは「何ができるか」ではなく、<strong>どの業務を任せ、どこで人が承認し、失敗時に誰が止めるか</strong>。PoC の成功は、本番導入の許可証ではない。</p>
+<h3 id="12-6">1.2 導入6ステップ</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>目的</th>
+<th>やること・観点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 業務課題と KPI</td>
+<td>何を改善し、何を成功とするかを決める</td>
+<td>時間がかかる作業、判断待ちが出る作業、複数システムにまたがる作業を洗い出す。処理時間・一次対応率・人のレビュー時間などの KPI を置く。最初は、頻度が高く、手順を文書化でき、失敗の影響が限られ、人がレビューできる業務から。<strong>工数削減だけでなく、レビュー・監査・例外対応という新しい運用コストも同じ土俵で見る</strong></td>
+</tr>
+<tr>
+<td>2. 責任境界</td>
+<td>AI の自律度と、人が承認する境界を設計する</td>
+<td>AI が業務の状態をどこまで変えられるかで、<strong>行動を4つに分ける</strong>: 閲覧・検索／生成・下書き／更新・登録／外部実行（送信・削除・契約・支払い）。全部を人の承認に戻すと効果が薄れ、全部を AI に任せると事故の影響が大きい。リスクに応じて人の関与（HITL）を配置する</td>
+</tr>
+<tr>
+<td>3. データ・システム・権限</td>
+<td>実行環境（接続先、ID、権限、ログ）を確認する</td>
+<td>「データ × 接続先システム × 実行 ID × 権限」を整理する。AI 専用の ID・サービスアカウント、最小権限、監査ログ、承認ポイント、停止手段を設計する。<strong>人の強い権限を、そのまま AI に渡す設計は危険</strong></td>
+</tr>
+<tr>
+<td>4. 導入方式</td>
+<td>既製サービス・ローコード・独自開発から選ぶ</td>
+<td>業務要件から逆算する。最も高性能な AI を選ぶのではなく、業務・データ・権限・監査に合う方式を選ぶ。既製は既存基盤との相性とデータ利用条件、ローコードは複雑化したときの保守性、独自開発は評価・監視・運用まで自社の責任になる点を確認する</td>
+</tr>
+<tr>
+<td>5. PoC</td>
+<td>価値・品質・安全・運用を検証する</td>
+<td>4つの層で評価する: 価値（業務時間・品質・コスト）／品質（成功率・誤実行・再現性）／安全（権限逸脱・承認抜け・危険操作）／運用（レビュー・監視・障害対応を回せるか）。失敗率だけでなく、<strong>失敗時の影響</strong>まで見る（例: 100件中90件成功でも、残りに顧客への誤送信があれば不十分）</td>
+</tr>
+<tr>
+<td>6. Go / No-Go</td>
+<td>本番の可否を判断し、限定本番から広げる</td>
+<td>PoC・限定本番・本番拡大の3段階で確認事項を分ける。限定本番では、対象のユーザー・業務・データ・権限を絞る。実運用で見えた失敗を、Step 2・3・5 に戻して再設計する。本番後は評価から観測へ移り、入力・参照情報・ツール実行・エラー・再試行・コストを継続的に追う</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13-5">1.3 失敗しないための5原則</h3>
+<ol>
+<li>業務課題を先に立て、AI は手段として選ぶ</li>
+<li>自律性は段階的に広げる（読み取り、下書き、更新、外部実行を分ける）</li>
+<li>データと権限を先に確認する（技術選定より前）</li>
+<li>業務要件を決めてからツールを選ぶ</li>
+<li>PoC の成功と、本番の許可を分けて考える</li>
+</ol>
+<p>5つの失敗は、すべて「順番を飛ばした結果」として説明できる、という整理。</p>
+<h3 id="14-it">1.4 経営・IT・現場の役割</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>役割</th>
+<th>担当</th>
+<th>関わるステップ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>経営</td>
+<td>目的、投資判断、リスク許容、責任体制</td>
+<td>1、5、6</td>
+</tr>
+<tr>
+<td>IT</td>
+<td>データ、接続、ID、権限、監査、運用基盤</td>
+<td>2、3、4、6</td>
+</tr>
+<tr>
+<td>現場</td>
+<td>業務の分解、例外条件、人の関与、品質評価、改善</td>
+<td>1、2、5、6</td>
+</tr>
+</tbody>
+</table></div>
+<p>Go / No-Go では、最終判断者と承認の経路を、事前に文書にしておく。</p>
+<h3 id="15">1.5 まとめ</h3>
+<p>進める順序は「業務課題 → 責任境界 → データ・権限 → 導入方式 → PoC → Go / No-Go」。ツールの比較は、その途中の一判断にすぎない。問うのは「どの AI が最も優れているか」ではなく、「<strong>どの仕事を、どの条件で、どこまで AI に任せるか</strong>」。始めるなら、時間がかかる・複数システムにまたがる・判断待ちが多い業務を1つ選び、現在の時間とコストを書き出す。</p>
+<h2 id="2">2. 検証結果</h2>
+<p>確認できたものだけを記載する。</p>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>初版 2024-11-15、最終更新 2026-09-11、運営は株式会社アープ、著者はケニー狩野</td>
+<td>一致</td>
+<td>記事ページの表示</td>
+</tr>
+<tr>
+<td>記事が引用する AWS「AIエージェントとは？」の定義</td>
+<td>一致</td>
+<td>ページに「環境と対話し、データを収集し、そのデータを使用して自己決定タスクを実行して、自主的な目標を達成するためのソフトウェアプログラム」とある。日付の表示はない</td>
+</tr>
+<tr>
+<td>記事が引用する NIST AI RMF</td>
+<td>一致</td>
+<td>ページの目的は「AI 製品・サービス・システムの設計・開発・利用・評価に信頼性への配慮を組み込む能力を高める」こと。AI RMF 1.0 は2023-01-26公開、生成AIプロファイル（NIST AI 600-1）は2024-07-26公開。<strong>ページには、AI RMF の改訂作業が進められているとの記載がある</strong></td>
+</tr>
+<tr>
+<td>記事が参考文献とする MCP 仕様（2026-07-28版）</td>
+<td>実在</td>
+<td>ページの目的は「LLM アプリケーションと外部のデータ・ツールを統合する標準的な方法」。この版のページが公開されている</td>
+</tr>
+<tr>
+<td>記事が参考文献とする A2A Protocol</td>
+<td>実在</td>
+<td>公式ページに「AI エージェント同士の通信と協働のためのオープンな標準」とある。もとは Google が開発し、Linux Foundation に寄贈。v1.0 の案内がある</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 注意点</h3>
+<ol>
+<li><strong>外部の調査や統計は引用されていない。</strong> 引用は、定義と枠組み（AWS、NIST、MCP、A2A）に限られる。6ステップや5原則を裏づける実測データは示されていない。</li>
+<li><strong>「100件中90件成功」は例示である。</strong> 実測値ではない。</li>
+<li><strong>末尾に自社製品（SetROBO）、著書、問い合わせフォームへの導線がある。</strong> 本文中にも、同サイトの別記事への誘導が複数ある。</li>
+<li><strong>NIST のページに、AI RMF の改訂作業が進められているとの記載がある。</strong> 記事の参照時点より後に、内容が変わる可能性がある。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<p>導入の<strong>進める順序</strong>と、<strong>責任境界の切り方</strong>を整理するのに、使いやすい。特に次の2点は、他の記事に少ない切り口である。</p>
+<ul>
+<li><strong>AI の行動を4段階に分け</strong>（閲覧・検索／下書き／更新・登録／外部実行）、段階ごとに人の承認の置き方を決める</li>
+<li><strong>データ × システム × ID × 権限</strong>の4つを、技術選定より前に確認する</li>
+</ul>
+<p>一方、<strong>実測データによる裏づけはない</strong>ため、数値や閾値は、自社の実測で置き換える。</p>
+<p>採用する場合の順序は次のとおり。</p>
+<ol>
+<li>業務と KPI を決める（運用コストも含めて見る）</li>
+<li>行動を4段階に分け、承認の置き方を決める</li>
+<li>データ・接続先・実行 ID・権限を整理し、AI 専用の ID と最小権限、停止手段を設計する</li>
+<li>導入方式を、業務要件から逆算して選ぶ</li>
+<li>PoC は、価値・品質・安全・運用の4層で評価する</li>
+<li>限定本番から始め、実運用の失敗を Step 2・3・5 に戻す</li>
+</ol>
+<p>そのうえで、<strong>エージェントが要るのかという最初の判断</strong>は <a href="01_anthropic-building-effective-agents_verify.html">Anthropic の設計ガイドのノート</a>、<strong>難所の見積もり（業務・データ・体制のチェックリスト）</strong>は <a href="03_ainow-ai-agent-difficulty_verify.html">AINOW の記事のノート</a> で補う。</p>
+<h2 id="agents">関連するエージェント（このリポジトリ）</h2>
+<p>このノートの「導入 6 ステップ（特に、2. 責任境界、5. PoC、6. Go / No-Go）と、自律性を段階的に広げる原則」に近い、<code>agents/</code> のエージェントです。対応づけは、このリポジトリの作者の解釈で、ノートの出典が挙げているものではありません。一覧と共通の規則は、<a href="../../../agents/README.md">agents/README.md</a>。</p>
+<table>
+<thead><tr><th>エージェント</th><th>パス</th><th>このノートとの対応</th></tr></thead>
+<tbody>
+<tr><td>researcher</td><td><a href="../../../agents/researcher.md">agents/researcher.md</a></td><td>読み取りだけの段階。道具を、読むものと検索に絞り、書き込みを持たせない（責任境界の「読み取り」）</td></tr>
+<tr><td>doc-organizer</td><td><a href="../../../agents/doc-organizer.md">agents/doc-organizer.md</a></td><td>下書きの段階。依頼された出力先にだけ書き、入力は変えない（「下書き」）</td></tr>
+<tr><td>mock-builder</td><td><a href="../../../agents/mock-builder.md">agents/mock-builder.md</a></td><td>更新の段階。変えてよい範囲を指定のフォルダに限り、コミット、push は人が行う（「更新」まで。「外部実行」は持たせない）</td></tr>
+<tr><td>react-builder</td><td><a href="../../../agents/react-builder.md">agents/react-builder.md</a></td><td>同上。依存の追加、AWS の操作、デプロイをしない（外部実行を持たせない）</td></tr>
+<tr><td>verifier</td><td><a href="../../../agents/verifier.md">agents/verifier.md</a></td><td>PoC の「品質」の層。内容を書き換えず、裏が取れた点と取れなかった点に分ける</td></tr>
+</tbody>
+</table>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事: <a href="https://arpable.com/artificial-intelligence/agent/ai-agent-implementation/">https://arpable.com/artificial-intelligence/agent/ai-agent-implementation/</a></li>
+<li>AWS「AIエージェントとは？」: <a href="https://aws.amazon.com/jp/what-is/ai-agents/">https://aws.amazon.com/jp/what-is/ai-agents/</a></li>
+<li>NIST AI Risk Management Framework: <a href="https://www.nist.gov/itl/ai-risk-management-framework">https://www.nist.gov/itl/ai-risk-management-framework</a></li>
+<li>Model Context Protocol 仕様（2026-07-28）: <a href="https://modelcontextprotocol.io/specification/2026-07-28">https://modelcontextprotocol.io/specification/2026-07-28</a></li>
+<li>A2A Protocol: <a href="https://a2a-protocol.org/latest/">https://a2a-protocol.org/latest/</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

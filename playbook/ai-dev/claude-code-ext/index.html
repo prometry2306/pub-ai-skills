@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code の拡張（スキル・プラグイン・運用術）と、Claude 関連の記事検証</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 収録一覧</a></li><li><a href="#2">2. 記事ごとの結論</a></li><li><a href="#3-4">3. 4本に共通する結論</a></li><li><a href="#4-4">4. 統合した導入順序（4本の検証から）</a></li><li><a href="#5">5. 導入前の共通チェック（外部スキル・プラグイン・フック）</a></li><li><a href="#6">6. 検証で裏が取れなかった事項（集約）</a></li><li><a href="#7">7. 更新の手順</a></li></ul></details>
+<main>
+<h1 id="claude-code">Claude Code の拡張（スキル・プラグイン・運用術）と、Claude 関連の記事検証</h1>
+<ul>
+<li>作成日：2026-10-17</li>
+<li>対象：2026年8月〜4月に公開された Claude Code 関連の外部記事7本と動画1本。うち記事6本と動画1本は検証ノートあり、記事1本（Zenn Book）は未検証</li>
+<li>方針：記事の主張をそのまま写さず、一次情報（リポジトリ、公式ドキュメント、レジストリ）で突き合わせ、裏が取れた点と取れなかった点を分けて記載する</li>
+</ul>
+<h2 id="1">1. 収録一覧</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>記事（出典ファイル。改名しない）</th>
+<th>著者・公開日</th>
+<th>検証ノート</th>
+<th>検証日</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>I Tried Dozens of Claude Skills. These are the 5 Must-Haves!（出典ファイルは削除済み）</td>
+<td>Infinity、2026-08-07</td>
+<td><a href="0823_claude-skills_verify.html">0823_claude-skills_verify.md</a></td>
+<td>2026-08-23</td>
+</tr>
+<tr>
+<td>2</td>
+<td>10 Claude Code extensions, skills, and tools that can keep your token bill under $13 a day（出典ファイルは削除済み）</td>
+<td>Nitin Gavhane、2026-08-21</td>
+<td><a href="1017_token-bill-under-13usd_verify.html">1017_token-bill-under-13usd_verify.md</a></td>
+<td>2026-10-17</td>
+</tr>
+<tr>
+<td>3</td>
+<td>9 Claude Code Plugins Every Developer Should Install in 2026（出典ファイルは削除済み）</td>
+<td>Mohit Vaswani、2026年8月</td>
+<td><a href="1017_9-plugins_verify.html">1017_9-plugins_verify.md</a></td>
+<td>2026-10-17</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Claude Code Best Practices: 12 Patterns Agentic Engineers Use（出典ファイルは削除済み）</td>
+<td>huizhou92、2026-04-15</td>
+<td><a href="1017_12-patterns_verify.html">1017_12-patterns_verify.md</a></td>
+<td>2026-10-17</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Claude Code本番運用ガイド — CI/CDに組み込む自律エージェント設計（Zenn Book）。要点整理・全文（HTML版あり）</td>
+<td>はんぺん (hampen2929)、取得 2026-09-26</td>
+<td><strong>未作成</strong>（unverified）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>6</td>
+<td>動画「【全社総会】AIエージェント講座 後編｜Claude Code・Codexを使いこなす7つの道具」（YouTube、デジライズ）</td>
+<td>チャエン、2026-10-10</td>
+<td><a href="1011_ai-agent-course-7tools_summary.html">1011_ai-agent-course-7tools_summary.md</a>（要約と検証）</td>
+<td>2026-10-11</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Medium「I tested 100+ Claude Skills. Only 7 survived.」（AI Engineering Simplified）</td>
+<td>Divy Yadav、2026年</td>
+<td><a href="1013_seven-skills_deep-dive.html">1013_seven-skills_deep-dive.md</a>（一次情報での深掘り）</td>
+<td>2026-10-13</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Medium「Becoming a Claude Architect (Even If Your Company Isn't a Partner)」（Dare To Be Better、Sep 29）</td>
+<td>—</td>
+<td><a href="1013_claude-architect_verify.html">1013_claude-architect_verify.md</a>（Anthropic の公式情報での検証。Claude の認定資格・パートナー制度）</td>
+<td>2026-10-13</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>記事1〜4の出典ファイルは、日本語の検証ノートにまとめたため削除した（2026-10-17）</li>
+<li>記事5：Zenn Book の要点整理。要点整理は著者の主張の要約であり、一次情報での検証はしていない</li>
+</ul>
+<h2 id="2">2. 記事ごとの結論</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>題材</th>
+<th>実在・コマンド</th>
+<th>事実・数値の主張</th>
+<th>欠落</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>スキル5＋1本（grill-me、frontend-design、teach、ADHD、improve-codebase-architecture、caveman）</td>
+<td>ほぼ正しい。6本のコマンドが解決する</td>
+<td>弱い。caveman の 65% は提供元自身の「正直な数字」と食い違う。ADHD は自己申告のベンチ</td>
+<td>セキュリティ、コスト、自動発動の可否</td>
+</tr>
+<tr>
+<td>2</td>
+<td>トークン削減の10項目（codesight、superpowers、cost-mode、rtk、Headroom、組み込み運用など）</td>
+<td>6件のリポジトリ／パッケージが実在し、コマンドも README と一致</td>
+<td>弱い。「1日 $13」は Anthropic の平均値の借用で、積み上げの実測はない。削減率は自分の対象部分にしか効かない</td>
+<td>固定コスト、テレメトリ、フック／<code>curl \| sh</code> の自動実行リスク、名前衝突（rtk）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>プラグイン9本</td>
+<td>9本とも実在。公式マーケットに8本（claude-mem のみ個人マーケット）</td>
+<td>弱い。「5月にマーケットが出た」は誤り（機構は v2.0.12、お知らせは 2025-10-09）。claude-mem の star は古い。security-guidance、code-review、Chrome DevTools の説明が実体と違う</td>
+<td>Opus 呼び出しの追加費用、常駐プロセス、外部送信（統計、CrUX、クエリ）</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ベストプラクティス12パターン</td>
+<td>リポジトリは実在（記事公開時は 69 Tips、現在は 83 件）</td>
+<td>中程度。核の引用（84%、<code>--bare</code> の10倍、200行、Gotchas）は裏が取れた。<code>&lt;important if&gt;</code>、<code>/btw</code>、<code>/loop</code>、ultrathink、「60行が最適」は公式と食い違う</td>
+<td>セキュリティ、コスト、バージョン依存</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-4">3. 4本に共通する結論</h2>
+<ol>
+<li><strong>実在とコマンドは信頼できるが、数値と効能は弱い。</strong> 4本とも、紹介物の実在とインストールコマンドはおおむね正しい。一方、削減率・効果の数値は、提供元の宣伝や自己申告、推定式に基づくものが多い。</li>
+<li><strong>「導入すると得をする」側だけが書かれている。</strong> 追加コスト（固定のトークン、Opus の追加呼び出し）、常駐・外部送信、フックによる任意コマンドの自動実行、名前衝突といった負の側面が、4本とも欠落していた。</li>
+<li><strong>機能の細部は、公式ドキュメントを正とする。</strong> 組み込み機能（<code>/compact</code>、<code>/clear</code>、<code>/context</code>、サブエージェント、モデル切替）の方向性は公式と整合するが、<code>/btw</code>、<code>/loop</code>、ultrathink、<code>/compact</code> のコストなど、細部に誤りがあった。バージョンで挙動が変わる点（<code>/loop</code> の期限、Task ツールの改名）にも注意が必要。</li>
+<li><strong>記事の来歴は不明確。</strong> 変換後のファイルに元 URL がなく、「GitHub #1」「Boris の意見」「Anthropic の記事」といった引用元を特定できないものがあった。</li>
+<li><strong>最も安全な順序は「組み込み機能 → 公式マーケット → 外部ツール」。</strong> 追加導入なしで効果が出るものから始める。</li>
+</ol>
+<h2 id="4-4">4. 統合した導入順序（4本の検証から）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>順</th>
+<th>取り組み</th>
+<th>条件・注意</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>組み込み機能と運用の見直し：<code>/usage</code> で現状を測る、<code>/clear</code> をタスク区切りで使う、CLAUDE.md を200行未満にし、ルールは <code>paths:</code> で分割する</td>
+<td>追加導入が不要。「1日 $13」を目標にする前に、自分の現状を測る</td>
+<td>記事2・4</td>
+</tr>
+<tr>
+<td>2</td>
+<td>権限の絞り込みと実行の隔離：<code>/permissions</code> の規則、<code>/sandbox</code>、読み取り専用エージェント、<code>context: fork</code></td>
+<td><code>tools</code> の許可リストを明示。<code>excludedCommands</code> は最小にする</td>
+<td>記事4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>副作用が小さく仕様が明確なプラグイン：LSP（使う言語1つ）、skill-creator、frontend-design、grill-me</td>
+<td>導入前に詳細画面の「Will install」と「Context cost」を確認する</td>
+<td>記事1・3</td>
+</tr>
+<tr>
+<td>4</td>
+<td>必要な場面に限定する公式プラグイン：security-guidance（Opus の追加費用を理解して個人環境から）、code-review（GitHub の PR を使うチームのみ）、Context7（外部にクエリが出る前提）</td>
+<td>社内コードの送信が許されない案件では無効化の設定を確認する</td>
+<td>記事3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>出力の圧縮ツール：rtk、Headroom</td>
+<td><code>settings.json</code> の差分確認、前後比較（<code>rtk gain</code> と <code>/usage</code>）。Headroom は通信経路が変わるため、機密のない環境で検証する</td>
+<td>記事2</td>
+</tr>
+<tr>
+<td>6</td>
+<td>品質のためのワークフロー：Superpowers</td>
+<td>節約の根拠にはしない。小さな修正が多い保守案件では過剰になりうる</td>
+<td>記事2・3</td>
+</tr>
+<tr>
+<td>7</td>
+<td>常駐・外部連携を伴うもの：claude-mem、Chrome DevTools MCP</td>
+<td>機密を扱う案件では導入しない。専用プロファイルで使い、ログイン済みのアカウントを渡さない</td>
+<td>記事3</td>
+</tr>
+<tr>
+<td>後回し</td>
+<td>caveman、ADHD、<code>/loop</code>、ultrathink、<code>/btw</code></td>
+<td>自分のワークロードで A/B を取ってから。無人実行は権限を絞ってから</td>
+<td>記事1・4</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5">5. 導入前の共通チェック（外部スキル・プラグイン・フック）</h2>
+<p>AGENTS.md「外部スキルの取り扱い」に従い、次を確認する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>確認</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全文を読む</td>
+<td>SKILL.md、フック定義、インストーラ（<code>curl \| sh</code> を含む）、MCP の起動コマンド</td>
+</tr>
+<tr>
+<td>何が走るか</td>
+<td>フックで任意のシェルが実行されるか、常駐プロセスを起動するか、シェルの設定を書き換えるか</td>
+</tr>
+<tr>
+<td>どこへ送るか</td>
+<td>クエリ・コード・使用統計が外部へ出るか。停止する設定（環境変数、フラグ）はあるか</td>
+</tr>
+<tr>
+<td>いくらかかるか</td>
+<td>固定のトークン、追加のモデル呼び出し（費用の出所）、サブエージェントによる増加</td>
+</tr>
+<tr>
+<td>来歴</td>
+<td>提供元、ライセンス、最終更新、公式マーケットにあるか。名前の衝突はないか</td>
+</tr>
+<tr>
+<td>効果の測定</td>
+<td>導入前後に <code>/usage</code> 等で測る。効かなければ外す</td>
+</tr>
+<tr>
+<td>範囲</td>
+<td>まず個人環境・機密のない環境で試す。認証情報や本番アクセスのある環境では動かさない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6">6. 検証で裏が取れなかった事項（集約）</h2>
+<p>各ノートの末尾に詳細がある。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>区分</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>記事の来歴</td>
+<td>3本の元 URL（変換後のファイルに記載なし）。「GitHub Trending #1」「Boris Cherny の X 投稿本体」「Anthropic の『maximizing value』記事」の原典</td>
+</tr>
+<tr>
+<td>数値の出所</td>
+<td>「200k〜400k トークン／日」、superpowers の「9〜14% 減」、cost-mode の「30〜60%」、「effort を下げて出力 45% 減」、著者の体験談の数値（40分→18分 など）</td>
+</tr>
+<tr>
+<td>現行の挙動</td>
+<td><code>/brainstorm</code> <code>/write-plan</code> <code>/execute-plan</code> が現行の superpowers で使えるか、<code>@marketplace</code> を省いた <code>/plugin install</code> が通るか</td>
+</tr>
+<tr>
+<td>実コードの安全性</td>
+<td>各ツール・プラグインのコードは、取得も実行もしていない（README とマニフェストの確認にとどまる）</td>
+</tr>
+<tr>
+<td>実測</td>
+<td>各プラグインの実トークン消費・待ち時間、claude-mem が外部へ送る具体的内容</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7">7. 更新の手順</h2>
+<ul>
+<li>記事を追加するとき：出典を置く（改名しない）→ 検証ノートを <code>MMDD_&lt;主題&gt;_verify.md</code> で書く → 本ファイルの 1・2 章に1行ずつ足す</li>
+<li>記事の状況は動く（star 数、版、マーケットの掲載）。引用するときは、検証日とセットで書く</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

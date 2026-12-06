@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIエージェントによる自律攻撃（ECサイト侵害キャンペーン）の検証と対策整理</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 事件の概要</a></li><li><a href="#12">1.2 攻撃の流れ</a></li><li><a href="#13">1.3 主な数値（原典）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a><ul><li><a href="#31">3.1 本件が示すこと</a></li><li><a href="#32">3.2 対策（記事・原典を踏まえて私が整理したもの）</a></li><li><a href="#33">3.3 対策を実施すれば情報漏洩事故は防げるか（結論）</a></li><li><a href="#34-10">3.4 優先対策10選</a></li><li><a href="#35">3.5 未確認事項・次の確認</a></li></ul></li><li><a href="#_5">参考リンク</a></li></ul></details>
+<main>
+<h1 id="aiec">AIエージェントによる自律攻撃（ECサイト侵害キャンペーン）の検証と対策整理</h1>
+<ul>
+<li>出典（紹介記事）: GIGAZINE「AIエージェントが自律的にサイバー攻撃を仕掛けている」</li>
+<li>著者 / 公開日: log1i_yk / 2026年10月7日</li>
+<li>URL（紹介記事）: <a href="https://gigazine.net/news/20261007-ai-agents-autonomous-attack/">https://gigazine.net/news/20261007-ai-agents-autonomous-attack/</a></li>
+<li>原典: Gambit Security「AI Agents Are Hacking Online Retailers for $25 a Company」（著者 Eyal Sela、2026年9月22日公開の中間報告）</li>
+<li>URL（原典）: <a href="https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company">https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company</a></li>
+<li>原文ファイルのパス: なし（Web 上の記事を取得して確認。ファイルとしては保存していない）</li>
+<li>検証日: 2026-10-10（原典の状態はこの時点のもの。原典自体が「中間報告」であり、今後改訂される可能性がある）</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 事件の概要</h3>
+<p>金銭目的の攻撃者が、オープンソースのAIツールを組み合わせ、多数のオンライン小売業者を自律的に攻撃したキャンペーンの報告です。
+Gambit Security が攻撃者のステージングサーバーを回収し、キャンペーンを再構築しました。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ツール</th>
+<th>役割</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hermes</td>
+<td>オーケストレーション用のコンソール。攻撃ジョブの起動と次の指示を担当</td>
+</tr>
+<tr>
+<td>Strix</td>
+<td>AIペネトレーションテストツール。標的の脆弱性を探索</td>
+</tr>
+<tr>
+<td>Cairn</td>
+<td>目標ドメインと目的（シェル取得、管理者権限など）を受け取り、端から端まで自律的に攻撃</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="12">1.2 攻撃の流れ</h3>
+<ol>
+<li>標的選定: トラフィックランキングから通販カテゴリを選び、大手の ECプラットフォーム利用店を除外して、独自開発の店舗を狙う</li>
+<li>脆弱性探索（Strix）</li>
+<li>自律侵入（Cairn）: 数時間単位で、経路を実行中に選択する。被害企業ごとに手法がほぼ異なる</li>
+<li>カード情報の窃取、データ消去</li>
+<li>決済ページへのスキマー設置と、cron による再設置（永続化）</li>
+</ol>
+<p>報告された連鎖の一例は、認証不要の SQLインジェクション、MFAバイパス、管理画面、ファイルアップロードによるRCE、root取得、内部NW移動、AWS Secrets Manager の全ダンプ、Magento DB、暗号鍵の抽出、カード番号の復号です。</p>
+<h3 id="13">1.3 主な数値（原典）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Strix の実行</td>
+<td>8/23〜8/31 に 138ホスト・146回。スキャナー時間633時間を実時間195時間で処理</td>
+</tr>
+<tr>
+<td>Cairn の攻撃プロジェクト</td>
+<td>9/10〜9/15 の6日間で105件</td>
+</tr>
+<tr>
+<td>侵害された企業</td>
+<td>少なくとも27社</td>
+</tr>
+<tr>
+<td>スキマー注入の指示 / 稼働確認</td>
+<td>27社以上 / 19社</td>
+</tr>
+<tr>
+<td>関連スキマーに感染した追加サイト</td>
+<td>100サイト超（研究者 Varys の協力）</td>
+</tr>
+<tr>
+<td>窃取されたカード情報</td>
+<td>2社から60万件以上（未失効）。米国発行が488,372件（79.0%）</td>
+</tr>
+<tr>
+<td>人間の入力</td>
+<td>260セッション・1,951プロンプト</td>
+</tr>
+<tr>
+<td>攻撃コスト</td>
+<td>4週間で7,005.71ドル。総額は 12,000〜18,000ドルと推定。1スキャン平均25.46ドル（最安3.13ドル、最高79.31ドル）</td>
+</tr>
+<tr>
+<td>侵害までの時間</td>
+<td>多くは1日未満、数時間のケースも多い</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2">2. 検証結果</h2>
+<p>検証手段は、原典ブログの取得と、紹介記事との突き合わせです。
+原典は WebFetch（小型モデルによる要約付き取得）で読んでおり、<strong>原文の一字一句の照合はしていません</strong>。数値の転記ミスの可能性は残ります。
+紹介記事の疑わしい4項目は、追加取得で個別に照合しました（2.2 の項目6）。</p>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>調査元が Gambit Security、使用ツールが Hermes / Strix / Cairn</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>1,951プロンプト・260セッション</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>Strix 146回・138ホスト・633時間・195時間</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>Cairn 6日間で105件、27社以上が侵害</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>19社でスキマー稼働、100サイト超の追加感染</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>60万件超、米国488,372件（79.0%）</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>コスト 7,005.71ドル・平均25.46ドル・3.13ドル・79.31ドル</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+<tr>
+<td>180テーブルの消去</td>
+<td>一致</td>
+<td>原典の記載（自転車小売業者。名前に「ZQ」または「Backup」を含むテーブルを削除）</td>
+</tr>
+<tr>
+<td>cron による再設置</td>
+<td>一致</td>
+<td>原典の記載（ワイン小売業者。JBossのログディレクトリで2分ごとにファイルサイズを確認し、スキマーを再追記）</td>
+</tr>
+<tr>
+<td>スキマー設置手法（JS末尾追記、外部scriptタグ、Googleタグ、S3書き込み権限）</td>
+<td>一致</td>
+<td>原典の記載</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<ol>
+<li><strong>紹介記事は、原典が示した使用モデルを省いています。</strong> 原典では、Hermes のモデルは opus-4.6（新しいモデルは要求を拒否したため）、Strix は GLM 5.2 と後に DeepSeek v4 Pro、Cairn は DeepSeek v4.1 Flash とされています。商用モデルの拒否が効いた事実と、安価なモデルで攻撃が成立する事実の両方が重要です。</li>
+<li><strong>紹介記事は「対策の提言なし」としていますが、原典には示唆があります。</strong> 独立した「Recommendations」節はありません。ただし本文に、次の提言が含まれます。
+   - 攻撃は人間の速度を前提にした検知閾値・変更ウィンドウ・オンコール体制を超えつつあり、セキュリティスタックをAIの速度に合わせる必要がある
+   - 「レジリエンス優先」へ移行し、パッチ適用だけでなく復旧の速さを重視する
+   - データ損失は、攻撃者以外のクリーンアップ処理の副作用でも起こりうると想定する
+   - 最小限の事業継続に必要なシステム（minimum viable business）を関係者と合意し、攻撃条件下で復旧できることを実証する。「DBを復元した」だけでは不十分である</li>
+<li><strong>紹介記事は日本企業の事案と結びつけて導入していますが、原典にその記載は確認できませんでした。</strong> 紹介記事は冒頭でタイムズカー、GMO、焼肉きんぐなどの事案を挙げ、AI悪用の進行を述べています。原典は ECサイトのカード窃取キャンペーンを扱っており、これらの個別事案との因果は原典から読み取れません。「AIが原因で事故が急増している」という見立ては、本件だけでは裏付けにならないと考えます。</li>
+<li><strong>「2社から」と「5社」の関係に注意が必要です。</strong> 原典は、60万件超の窃取は2社分、スキマー設置が実環境で確認できたのは5社分、稼働確認は19社分と、確認の水準が異なる数字を併記しています。</li>
+<li><strong>原典は中間報告で、AI の出力に基づく主張を含みます。</strong> 証拠は「サーバー上の直接証拠」「実環境で確認した侵害」「ログ・AI出力（一部のみ独立検証）」に区分されています。実際の規模はさらに大きいという見積もりが併記されています。</li>
+<li><strong>紹介記事の4項目を、原典の追加取得で照合しました（2026-10-10）。</strong> 結果は次のとおりです。
+   - <strong>617,938件</strong>: 原典に合計値の明記はありません。国別表の数値を足すと617,938件になります（米国488,372件で79.0%、UAE 13,559件で2.2%、サウジアラビア6,785件で1.1%、英国6,522件で1.0%、その他196か国64,025件で10.4%）。本文の表現は「at least 600,000」です。紹介記事の合計値は、表からの合算と見られます。
+   - <strong>48件の段階分類</strong>: 原典の本文に<strong>記載がありません</strong>。原典は、105件のうち48件の状態をチャートで示し、残り57件は削除されて分析できなかったと述べています。チャートは画像のため、本文からは読み取れません。紹介記事の「偵察のみ、限定的アクセス、RCE、データ持ち出し、スキマー設置」という分類は、チャート由来か紹介記事側の整理かを確認できていません。
+   - <strong>Fortune 500などの被害</strong>: 原典に記載があります（Fortune 500の宿泊関連企業、米国の大手航空会社、米国の大規模な産業用品販売会社、米国のオンラインファッション小売業者）。ただし、いずれも「some level of access」とされ、アクセスの深さは不明です。
+   - <strong>OTPによるMFA突破</strong>: 原典に記載があります。認証不要のSQLi（ログインの email パラメータ、error-based の EXTRACTVALUE）から、OTPテーブルの<strong>平文のOTP</strong>を読み取り、管理画面へ到達した、という攻撃チェーン中の1行のみです。詳細な手順はありません。
+   - <strong>日本企業への言及</strong>: 原典に、タイムズカー、GMO、焼肉きんぐへの言及はありません（項目3の確認結果と一致）。日本関連は、日本の旅行予約サイトに vla.js が配信されていた事例のみで、社名はありません。</li>
+<li><strong>攻撃者のコストは低いが、無視できない側面があります。</strong> 1社あたり数十ドルは「限界コスト」で、準備（Hermesのスキル121種、うち攻撃系78）や総額 12,000〜18,000ドルは別に発生しています。ただし、標的を増やす追加コストが小さい点は変わりません。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<h3 id="31">3.1 本件が示すこと</h3>
+<ul>
+<li>新しい脆弱性が使われたのではなく、<strong>基本的な脆弱性（SQLi、アップロード不備、秘密情報の置き方）が、AIで安く速く連鎖的に突かれた</strong>ことが本質です。</li>
+<li>「狙われるほど価値のある企業か」という経済的な壁が下がります。中小規模の独自開発サイトも標的になります。</li>
+<li>人間の速度を前提にした運用（営業時間内の対応、週次パッチ、ダッシュボードの目視確認）が破られます。</li>
+</ul>
+<h3 id="32">3.2 対策（記事・原典を踏まえて私が整理したもの）</h3>
+<p>原典の提言は 2.2 の項目2に示したとおりです。以下は攻撃の流れに対応させた整理で、<strong>原典の提言ではなく、当方の考察を含みます</strong>。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>段階</th>
+<th>対策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>入口</td>
+<td>SQLi対策（プリペアドステートメント）、アップロードの厳格化（実行不可領域への保存）、独自開発部分の脆弱性診断、管理画面の非公開化、パッチの迅速な適用、自社へのAIによる事前診断</td>
+</tr>
+<tr>
+<td>侵入後</td>
+<td>OTP等の秘密情報をDBに平文で置かない、最小権限、NW分離、クラウド認証情報の短期化、カード情報を自社で持たない（トークン化、ホステッドペイメント）</td>
+</tr>
+<tr>
+<td>検知</td>
+<td>決済ページのCSP/SRI・スクリプト改ざん検知（PCI DSS 4.0 の 6.4.3 / 11.6.1）、ファイル整合性監視、新規管理者・cron追加のアラート、24時間監視、ログの別系統保管</td>
+</tr>
+<tr>
+<td>排除・復旧</td>
+<td>再設置の仕組み（cron等）の探索、認証情報の総入れ替え、別アカウント・書き換え不可のバックアップ、復旧演習（minimum viable business の復旧実証）</td>
+</tr>
+<tr>
+<td>運用</td>
+<td>資産棚卸し、脆弱性対応のSLA短縮、サードパーティスクリプト管理、事故時の連絡手順</td>
+</tr>
+</tbody>
+</table></div>
+<p>優先順位の目安は次のとおりです。</p>
+<ol>
+<li>カード情報を自社で持たない構成にする</li>
+<li>管理画面の公開をやめ、秘密情報の保存方法を見直す</li>
+<li>決済ページの CSP/SRI と改ざん検知</li>
+<li>独自開発部分の脆弱性診断</li>
+<li>別系統のバックアップとログ集約、24時間監視</li>
+</ol>
+<h3 id="33">3.3 対策を実施すれば情報漏洩事故は防げるか（結論）</h3>
+<p><strong>完全には防げません。</strong> 対策で下げられるのは、事故の「起きやすさ」と「被害の大きさ」です。以下は当方の考察で、原典の主張ではありません。ただし方向性は、原典の「resilience-first」「minimum viable business」と一致します。</p>
+<h4 id="_1">防ぎきれない理由</h4>
+<ul>
+<li>攻撃側が有利です。防御側はすべての穴を塞ぐ必要があり、攻撃側は1か所見つければ足ります。本件のように1社あたりの攻撃コストが数十ドルまで下がると、この差はさらに広がります。</li>
+<li>未知の脆弱性や設定ミスを、事前にすべて見つけることはできません。診断やペンテストが保証するのは、診断した時点で見つけられた範囲だけです。</li>
+<li>人と運用が絡みます。設定変更、委託先、退職者のアカウント、サードパーティのスクリプトなど、構成が変わるたびに穴が生まれます。</li>
+<li>「必要なだけ」の上限が見えません。どこまでやれば十分かは、リスクとコストの判断になります。</li>
+</ul>
+<h4 id="_2">対策の目的の置き方</h4>
+<p>パッチで守りきる発想から、<strong>侵入される前提で、被害と復旧を設計する</strong>発想へ切り替えます。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>狙い</th>
+<th>例</th>
+<th>効果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>侵入の確率を下げる</td>
+<td>脆弱性対策、管理画面の非公開化、MFA</td>
+<td>割に合わない標的にする</td>
+</tr>
+<tr>
+<td>侵入されても漏れないようにする</td>
+<td>カード情報を持たない、暗号化と鍵の分離、最小権限</td>
+<td>事故が漏洩にならない</td>
+</tr>
+<tr>
+<td>早く気づく</td>
+<td>改ざん検知、24時間監視</td>
+<td>被害の拡大を止める</td>
+</tr>
+<tr>
+<td>早く戻す</td>
+<td>別系統のバックアップ、復旧演習</td>
+<td>事業への影響を限定する</td>
+</tr>
+</tbody>
+</table></div>
+<p>特に効くのは「侵入されても漏れないようにする」です。漏れて困るデータを自社で持たなければ、侵入されても漏洩事故になりません。本件のカード情報は、トークン化やホステッドペイメントで自社に置かない構成にできる種類のものでした。</p>
+<h4 id="_3">運用上の整理</h4>
+<ul>
+<li>目標は「ゼロにする」ではなく、「許容できる水準まで確率と被害を下げ、残るリスクは保険・体制・手順で受ける」と置きます。</li>
+<li>経営への説明は、「対策をすれば事故が起きない」ではなく、「起きたときに被害を小さくし、早く復旧できる」とします。</li>
+<li>事故が起きたときに説明責任を果たせるよう、何をどこまで実施していたかを記録に残します。これも対策の一つです。</li>
+</ul>
+<h3 id="34-10">3.4 優先対策10選</h3>
+<p>選定の基準は、「攻撃チェーンのどこを断つか」と「費用対効果」です。当方の考察で、原典の提言ではありません。上から順に着手します。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>優先</th>
+<th>対策</th>
+<th>断つ攻撃段階</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>カード情報など機微データを自社で持たない</td>
+<td>窃取（最終目的）</td>
+<td>トークン化、ホステッドペイメント、iframe方式。侵入されても漏洩事故にならない構成にする</td>
+</tr>
+<tr>
+<td>2</td>
+<td>管理画面・管理系の外部非公開化とMFA</td>
+<td>管理画面の掌握</td>
+<td>IP制限、VPN、ゼロトラスト経由。管理者アカウントを棚卸しする</td>
+</tr>
+<tr>
+<td>3</td>
+<td>独自開発部分のSQLi・アップロード不備の是正</td>
+<td>初期侵入、RCE</td>
+<td>プリペアドステートメント、保存先を実行不可領域にする、拡張子とMIMEの検証。標的は独自コードの店舗だった</td>
+</tr>
+<tr>
+<td>4</td>
+<td>認証情報・OTP・鍵の保管見直し</td>
+<td>MFA突破、横展開、復号</td>
+<td>OTPをDBに平文で置かない。クラウド認証情報は短期トークンにし、Secrets Managerなどの権限を絞る。暗号鍵は別系統で管理する</td>
+</tr>
+<tr>
+<td>5</td>
+<td>決済ページの改ざん検知</td>
+<td>スキマー設置</td>
+<td>CSP、SRI、スクリプト一覧の管理、ファイル整合性監視（PCI DSS 4.0 の 6.4.3 / 11.6.1）</td>
+</tr>
+<tr>
+<td>6</td>
+<td>最小権限とネットワーク分離</td>
+<td>権限拡大、内部NW移動</td>
+<td>Web層、DB層、管理系を分離する。アプリ用DBアカウントに過剰な権限を持たせない</td>
+</tr>
+<tr>
+<td>7</td>
+<td>継続的な診断・資産棚卸し・パッチSLA短縮</td>
+<td>標的選定、初期侵入</td>
+<td>外部公開資産の棚卸し、許可を得た自社へのAI診断、致命的な脆弱性は数日以内に対応する</td>
+</tr>
+<tr>
+<td>8</td>
+<td>24時間の検知体制</td>
+<td>全段階（拡大の阻止）</td>
+<td>新規管理者作成、cron追加、大量のDB読み取りにアラート。ログは別系統へ保管。数時間で侵入されるため夜間・休日の空白をなくす</td>
+</tr>
+<tr>
+<td>9</td>
+<td>別系統・書き換え不可のバックアップと復旧演習</td>
+<td>データ消去、事業停止</td>
+<td>本番と別アカウント・別認証で保管。最小限の事業継続に必要なシステムを決め、復旧を実証する（原典の提言）</td>
+</tr>
+<tr>
+<td>10</td>
+<td>インシデント対応手順と記録</td>
+<td>排除、復旧、説明責任</td>
+<td>連絡網、カード会社・規制当局への報告基準。再設置の仕組みの探索、認証情報の総入れ替え、対応記録の保存</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="_4">補足</h4>
+<ul>
+<li>1〜4は「侵入の連鎖を途中で断つ」対策で、5〜8は「起きたことに早く気づく」対策、9〜10は「被害と復旧を限定する」対策です。</li>
+<li>費用の面で最初に着手しやすいのは、2（公開範囲の見直し）と4（秘密情報の置き場所の見直し）です。</li>
+<li>1は構成の変更を伴うため時間がかかりますが、効果は最も大きくなります。対象システムの契約や決済基盤の方針と合わせて早めに検討します。</li>
+<li>自社の構成に合わせた優先度は、システムごとに入れ替わります。例えばカード情報を扱わないシステムでは、1を「個人情報」に読み替えます。</li>
+</ul>
+<h4 id="4otp">補足：優先対策4（OTP等の保管見直し）の方式別の整理</h4>
+<p>原典が示したのは、OTPテーブルに平文のOTPが残っていたことで、DBを読まれた時点でMFAが無効化された、という点です。方式によって、DBが読まれたときの影響が異なります。以下は当方の整理で、原典の記載ではありません。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>方式</th>
+<th>サーバーに残るもの</th>
+<th>DBが読まれたときの影響</th>
+<th>主な対策</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>サーバー生成OTP（SMS・メール送信を含む）</td>
+<td>照合用のコード</td>
+<td>平文なら即座に突破される</td>
+<td>ハッシュ化して保存、有効期限は数分、使用後に即無効化、試行回数の制限</td>
+</tr>
+<tr>
+<td>TOTP（認証アプリ。RFC 6238）</td>
+<td>利用者ごとの共有秘密鍵</td>
+<td>鍵が漏れると、攻撃者が正しいコードを計算できる</td>
+<td>鍵を暗号化し、暗号鍵はDBとは別系統（KMS/HSM）で管理する。復号できる権限を絞る</td>
+</tr>
+<tr>
+<td>FIDO2 / パスキー</td>
+<td>公開鍵のみ</td>
+<td>公開鍵が漏れても認証には使えない</td>
+<td>可能な範囲で採用する。フィッシングにも強い</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>TOTP</strong>: コードは共有秘密鍵と現在時刻から、アプリ側とサーバー側がそれぞれ計算します。コード自体はDBに残りませんが、<strong>共有秘密鍵はサーバーが持つ必要がある</strong>ため、この鍵の保管が弱点になります。</li>
+<li><strong>FIDO2 / パスキー</strong>: 秘密鍵は利用者の端末（またはセキュリティキー）の中にあり、サーバーは公開鍵だけを持ちます。サーバー側のDBが読まれても、そこから認証を突破する材料は得られません。認証が正規サイトのドメインに結びつくため、偽サイトへの入力（フィッシング）にも強くなります。</li>
+<li><strong>SMS・メールのOTP</strong>: 送信経路の弱点（SIMスワップ、メールの乗っ取り、フィッシング）があるため、可能であれば TOTP か FIDO2 へ移行します。</li>
+<li>管理者アカウントなど影響の大きい対象から先に FIDO2 / パスキーへ切り替えると、費用対効果が高くなります。</li>
+<li>端末の紛失に備え、回復手順（バックアップコードの扱い、本人確認の流れ）を事前に決めます。ここが弱いと、攻撃者に回復手順を悪用されます。</li>
+</ul>
+<h4 id="poc">補足：小規模・PoC向けの最小構成</h4>
+<p>IdP（Entra ID、Okta など）の新規導入は、小規模開発やPoCでは費用と手間が過剰になりがちです。新しい基盤は入れず、<strong>すでに使っているものと無料枠で固める</strong>構成を整理します。以下は当方の整理で、原典の記載ではありません。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>順</th>
+<th>方法</th>
+<th>手間</th>
+<th>効果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>PoCに実データを入れない</td>
+<td>ほぼなし</td>
+<td>ダミーデータなら、侵入されても漏洩事故にならない（優先対策1の最小コスト版）</td>
+</tr>
+<tr>
+<td>2</td>
+<td>管理画面を公開しない（メッシュVPN〔Tailscale など〕、またはIP制限）</td>
+<td>小（数十分）</td>
+<td>管理画面への攻撃経路そのものをなくせる</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cloudflare Access などで前段に認証を挟み、ログインに Google / GitHub アカウントを使う</td>
+<td>小（数時間）</td>
+<td>新しいIdPを作らず、既存アカウントを流用できる</td>
+</tr>
+<tr>
+<td>4</td>
+<td>その Google / GitHub アカウント側で、パスキー / セキュリティキーを必須にする</td>
+<td>小（設定のみ）</td>
+<td>アプリ改修なしでFIDO2を実現できる</td>
+</tr>
+<tr>
+<td>5</td>
+<td>管理画面を自作しない（マネージドの管理機能、クラウドコンソールを使う）</td>
+<td>設計次第</td>
+<td>攻撃対象となる独自コードが減る。原典でも独自開発の店舗が狙われていた</td>
+</tr>
+<tr>
+<td>6</td>
+<td>認証を自作しない。必要ならマネージド認証（Auth0、Clerk、Supabase Auth、Firebase Auth、Cognito など）を使う</td>
+<td>小〜中</td>
+<td>OTPの保管やWebAuthnの実装不備を避けられる</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>最小の組み合わせ</strong>: 2（VPNの内側に管理画面を置く）だけで、今回のような公開された管理画面への攻撃はほぼ防げます。これに4（アカウント側のパスキー必須）を加えれば、アカウント乗っ取りにも強くなります。導入は数時間程度です。</li>
+<li><strong>避けること</strong>:</li>
+<li>管理画面を独自実装し、OTPを自前でDBに保存する（今回の事案と同じ構造です）。</li>
+<li>「PoCだから」と、SMSや簡易パスワードの例外を残す。</li>
+<li>PoCの環境をそのまま本番へ引き継ぐ。本番移行の時点で、3.4 の優先対策10選を改めて適用します。</li>
+<li><strong>注意</strong>: 無料枠の条件、パスキー対応の範囲、利用人数の上限はサービスごとに変わります。導入時に公式情報で確認します。今回の調査では確認していません。</li>
+</ul>
+<h3 id="35">3.5 未確認事項・次の確認</h3>
+<ul>
+<li>48件の段階分類は、原典のチャート画像を直接見て照合する（本文では確認できていない）</li>
+<li>原典は2回とも WebFetch（要約付き取得）で読んでいる。全文を目視で照合したわけではない</li>
+<li>Gambit の後続報告の有無（中間報告のため）</li>
+<li>国内の個別事案（タイムズカー、GMO、焼肉きんぐ）の原因が、AI による攻撃かどうかは各社の公表を確認する</li>
+<li>PCI DSS 4.0 の要件番号は一般知識に基づく記載で、今回の一次確認はしていない</li>
+</ul>
+<h2 id="_5">参考リンク</h2>
+<ul>
+<li>GIGAZINE（紹介記事）: <a href="https://gigazine.net/news/20261007-ai-agents-autonomous-attack/">https://gigazine.net/news/20261007-ai-agents-autonomous-attack/</a></li>
+<li>Gambit Security（原典）: <a href="https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company">https://gambit.security/blog-posts/autonomous-ai-agents-online-retailers-25-a-company</a></li>
+<li>日本経済新聞（タイムズカー、紹介記事内のリンク）: <a href="https://www.nikkei.com/article/DGXZQOUC052TF0V01C26A0000000/">https://www.nikkei.com/article/DGXZQOUC052TF0V01C26A0000000/</a></li>
+<li>NHK（GMO）: <a href="https://news.web.nhk/newsweb/na/nd-20261006de55007">https://news.web.nhk/newsweb/na/nd-20261006de55007</a></li>
+<li>NHK（焼肉きんぐ）: <a href="https://news.web.nhk/newsweb/na/nd-20261005de54760">https://news.web.nhk/newsweb/na/nd-20261005de54760</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

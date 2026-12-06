@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「3年後に何も残らないAI投資」を避けるには？ 松尾研究所と考える「AI資産」の作り方</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 概要</a></li><li><a href="#12-ai">1.2 AI を活用する開発で重要な視点</a></li><li><a href="#13">1.3 質疑応答の要点</a></li><li><a href="#14">1.4 総括</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 注意点</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="3ai-ai">「3年後に何も残らないAI投資」を避けるには？ 松尾研究所と考える「AI資産」の作り方</h1>
+<ul>
+<li>出典: Goodpatch Blog（株式会社グッドパッチ）／ 勉強会レポート（登壇者: 株式会社松尾研究所 AI開発事業ディレクター 東稔さん）／ 2026-07-03 公開、2026-07-05 更新（ページの表示）</li>
+<li>URL: <a href="https://goodpatch.com/blog/2026-06-matsuo-institute">https://goodpatch.com/blog/2026-06-matsuo-institute</a></li>
+<li>取材: 2026年5月にグッドパッチが松尾研究所を招いて開いた AI 勉強会（社員約100人が参加）のダイジェスト。講演の要約と、参加者からの質疑応答で構成されている</li>
+<li>著者: 本文に執筆者の明記なし（末尾に別の人物のプロフィールが載っているが、執筆者かどうかは確認できない）</li>
+<li>関連ノート: <a href="../ai-agent/01_anthropic-building-effective-agents_verify.html">01_anthropic-building-effective-agents_verify.md</a>、<a href="../ai-agent/02_arpable-ai-agent-implementation_verify.html">02_arpable-ai-agent-implementation_verify.md</a>、<a href="../ai-agent/03_ainow-ai-agent-difficulty_verify.html">03_ainow-ai-agent-difficulty_verify.md</a></li>
+<li>原文ファイルのパス: なし（Web 上の記事を取得して確認。本文は保存していない）</li>
+<li>検証日: 2026-10-12（ページの状態はこの時点のもの）</li>
+</ul>
+<blockquote>
+<p>取得方法の注意: 本文は WebFetch（取得内容を小型モデルで抽出する方式）で読んだ。逐語の全文ではなく、<strong>抽出結果に基づく整理</strong>である。</p>
+</blockquote>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 概要</h3>
+<p>AI への投資が「できることから」「短期の成果から」に偏ると、作った AI がすぐ陳腐化し、<strong>3年後に何も残らない</strong>。モデルが進化しても価値が変わらない対象（自社データ、暗黙知）に投資し、<strong>AI を「資産」として積み上げる</strong>考え方（BS 思考）が要る、という講演の整理。</p>
+<h3 id="12-ai">1.2 AI を活用する開発で重要な視点</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>視点</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>BS 思考（資産への投資）</strong></td>
+<td>短期の成果（PL）だけでなく、残り続けるもの（BS）に投資する。業務自動化から始めると、作った AI が技術の進化に追いつけず陳腐化する、という指摘</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>アプリケーション層と、それを支える仕組みを分けて考える</strong></td>
+<td>チャットボットやエージェントなどの「アプリケーション層」と、下支えする「仕組み」（自社データや暗黙知を、AI が使いやすい形で整理・蓄積する<strong>データの資産化</strong>）を分ける</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>暗黙知の扱いを選ぶ</strong></td>
+<td>(a) 形式知にする: 基本の方法だが、思考の全体は言語化できず、プロンプトが複雑になり、形式知にした時点から古くなる。(b) 暗黙知のまま学習させる: 出力へのフィードバックを繰り返して考え方そのものを学習させる。この方法の特化型モデルが、精度・時間・コストの全てで RAG を上回った実例がある、とされる（具体名・数値の記載なし）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>調達の方式で、成果の出方が違う</strong></td>
+<td>既製品（SaaS）は効果が個人の生産性にとどまりやすく、企業全体の利益に結びつきにくい。自社開発は成功率33%。共同開発（自社の業務知見 + 外部の AI の知見）は導入コストが高いが成功率66%、と整理している</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>「成功」を定義する</strong></td>
+<td>ここでの成功は「プロジェクトの結果が実用に到達し、企業の PL に影響を与えること」</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>複雑なタスクにも、適切な方法で精度を上げられると伝える</strong></td>
+<td>単純なタスクは AI に任せたい人が70%、複雑なタスクは人に任せたい人が90%（若手社員へのアンケートとして紹介）。ChatGPT などで満足な回答が得られなかった経験の反映とみる。適切なアプローチで精度を上げられるため、可能性を正しく伝える必要がある</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>精度のコストと確率的な性質を前提にする</strong></td>
+<td>AI は「それっぽいもの」を1日で作れるが、業務が求める精度まで上げるには一定以上のコストがかかる。生成 AI は確率的で、100%にはならない。<strong>Human in the Loop</strong> を使いながら、どの程度の精度を許容するかを決める</td>
+</tr>
+<tr>
+<td>8</td>
+<td><strong>効果を、定量と定性・短期と中長期に分けて説明する</strong></td>
+<td>稟議書には定量的な工数削減が書かれがちだが、定性的な効果も要る。PL 思考を否定せず、<strong>抜けている視点を足す</strong>という伝え方なら反発が少ない。顧客と一緒に言語化することが前進の鍵</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13">1.3 質疑応答の要点</h3>
+<ul>
+<li>現場に BS 思考を取り入れる方法: 「PL は大事だが、PL だけではだめ」という立場で、短期と中長期の効果を分けて整理する</li>
+<li>AI プロジェクトの工程・品質管理は変わるか: 品質は「どこまでの精度を許容するか」で決める。精度は確率的で、人の関与（Human in the Loop）を前提にする</li>
+</ul>
+<h3 id="14">1.4 総括</h3>
+<p>AI を導入すること自体は難しくなくなった。<strong>実務に使える精度まで引き上げ、継続的に改善して競争力に変える</strong>ことが、依然として大きな課題である。</p>
+<h2 id="2">2. 検証結果</h2>
+<p>確認できたものだけを記載する。</p>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公開日 2026-07-03、更新 2026-07-05、掲載元 Goodpatch Blog、登壇者は松尾研究所の東稔さん、取材は2026年5月の社内勉強会</td>
+<td>一致</td>
+<td>記事ページの表示</td>
+</tr>
+<tr>
+<td>松尾研究所は、AI ソリューションの開発事業と AI 教育事業を行い、産学共創のエコシステムを掲げている</td>
+<td>一致</td>
+<td>松尾研究所の公式サイトの記載</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 注意点</h3>
+<ol>
+<li><strong>成功率（自社開発33%、共同開発66%）と、アンケート（70%、90%）の出典が、記事内で示されていない。</strong> 調査主体・対象・時期が分からないため、数値は参考として扱う。とくに成功率は、「成功」の定義（PL への影響）の測り方も示されていない。</li>
+<li><strong>「既製品の効果は個人の生産性にとどまる」に、数値や出典がない。</strong> 3つの方式の比較は、既製品だけ成功率が示されていない。</li>
+<li><strong>暗黙知を学習させた特化型モデルが RAG を上回ったという実例は、具体名も数値も示されていない。</strong> 一般化できる根拠としては使えない。</li>
+<li><strong>登壇者の肩書き（AI 開発事業ディレクター）は、松尾研究所の公式サイトで確認できなかった。</strong> 記事の表記による。</li>
+<li><strong>記事は、受託開発を行う企業（グッドパッチ）のブログで、末尾に自社サービス（Goodpatch AX）の資料ダウンロード、相談窓口、実績ページなどの導線がある。</strong> 共同開発を推す内容は、こうした事業との関係を踏まえて読む。</li>
+</ol>
+<h2 id="3">3. 総合評価</h2>
+<p>「AI を使う」ことよりも「<strong>使ううちに何が残るか</strong>」を問う視点が、他の導入ガイドに少ない切り口である。特に次の3点が、AI を活用する開発の設計に使える。</p>
+<ul>
+<li><strong>作るものを2層に分ける</strong>（アプリケーション層と、データ・暗黙知の蓄積）。業務の自動化だけで終わらせない</li>
+<li><strong>精度の許容範囲を先に決め、人の関与を前提にする</strong>（確率的な性質を、設計に織り込む）</li>
+<li><strong>効果を、定量・定性、短期・中長期の両方で説明する</strong>（稟議や合意形成のために）</li>
+</ul>
+<p>一方、<strong>数値の根拠が示されていない</strong>ため、成功率や調査結果は、判断材料にしない。</p>
+<p>他の導入ノートとの対応は次のとおり。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>論点</th>
+<th>このノート</th>
+<th>補う資料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>そもそもエージェントが要るか／設計の考え方</td>
+<td>触れない</td>
+<td><a href="../ai-agent/01_anthropic-building-effective-agents_verify.html">Anthropic の設計ガイド</a>（単純な解から始める、評価で最適化する）</td>
+</tr>
+<tr>
+<td>導入の段取り（責任境界、権限、Go/No-Go）</td>
+<td>触れない</td>
+<td><a href="../ai-agent/02_arpable-ai-agent-implementation_verify.html">arpable の導入ガイド</a></td>
+</tr>
+<tr>
+<td>難所と着手前のチェック</td>
+<td>精度のコストと許容範囲（視点7）</td>
+<td><a href="../ai-agent/03_ainow-ai-agent-difficulty_verify.html">AINOW の難しい理由</a>（評価基準、撤退基準）</td>
+</tr>
+<tr>
+<td>何に投資するか（残るもの）</td>
+<td><strong>視点1・2・3</strong></td>
+<td>本ノートの独自の観点</td>
+</tr>
+</tbody>
+</table></div>
+<p>採用する場合の順序は次のとおり。</p>
+<ol>
+<li>作る対象を、アプリケーション層と、データ・暗黙知の蓄積に分けて整理する</li>
+<li>自社に蓄積すべきデータ・暗黙知は何かを決める（モデルが変わっても残るもの）</li>
+<li>業務で許容する精度と、人が関与する地点を決める</li>
+<li>調達方式（既製・自社・共同）を、蓄積したいものと体制から選ぶ</li>
+<li>効果を、短期の定量と、中長期の定性に分けて、関係者と言語化する</li>
+</ol>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事: <a href="https://goodpatch.com/blog/2026-06-matsuo-institute">https://goodpatch.com/blog/2026-06-matsuo-institute</a></li>
+<li>松尾研究所: <a href="https://matsuo-institute.com/">https://matsuo-institute.com/</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

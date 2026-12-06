@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI駆動開発 導入支援 — 検討ノート一式</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">ストーリー</a></li><li><a href="#_2">一覧</a></li><li><a href="#_3">通底する設計判断</a></li><li><a href="#_4">次にやること</a></li><li><a href="#_5">未確定（系列横断）</a></li></ul></details>
+<main>
+<h1 id="ai">AI駆動開発 導入支援 — 検討ノート一式</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>目的：外部組織（クライアント企業）に対する <strong>AI駆動開発の導入支援サービス</strong>の設計。伴走型を軸とする</li>
+<li>位置づけ：<strong>仮想のプロジェクトを想定した設計例</strong>。実在の事業・客先・価格を示すものではない</li>
+<li>状態：全体として<strong>検討段階</strong>。閾値・工数は仮置きであり、実案件での校正が未了</li>
+</ul>
+<hr />
+<h2 id="_1">ストーリー</h2>
+<pre><code>01 前提知識      AIエージェントは「器（ハーネス）」で決まる
+      ↓
+02 サービス骨格   だから座学ではなく、実プロジェクトに入る伴走型で支援する
+      ↓
+03 阻害要因      しかし導入は阻まれる。何が阻むのかを7分類33項目で洗い出す
+      ↓
+04 診断の全体設計  阻害要因は感覚ではなく測る。診断の柱を6本に整理し、段階化する
+      ↓
+05-09 各柱の測り方  柱ごとに、手法・ステップ・尺度・閾値を定義する
+      ↓
+10    業種別上乗せ  業種固有の制約を、汎用の診断に重ねる（第1弾＝銀行）
+      ↓
+11    打ち手        測った先の処方。まずレビューア体制（フェーズ3・4に接続）
+</code></pre>
+<hr />
+<h2 id="_2">一覧</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>文書</th>
+<th>内容</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="01_harness-guide.html">01_harness-guide.md</a></td>
+<td>ハーネス・6部品・フォルダ設計の入門ガイド（外部動画の調査ノート）。フェーズ1〜2でのクライアント説明に使える</td>
+<td>調査済み</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="02_support-plan.html">02_support-plan.md</a></td>
+<td>支援プラン本体。伴走型を選ぶ理由、4フェーズ（診断／土台構築／暗黙知のスキル化／定着・内製化）、差別化、KPI、リスク</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="03_adoption-blockers.html">03_adoption-blockers.md</a></td>
+<td>導入を阻む要因のリスト。A〜Gの7分類・33項目と、フェーズとの対応</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="04_assessment-pillars.html">04_assessment-pillars.md</a></td>
+<td><strong>診断の全体設計</strong>。柱の導出原則、6柱、網羅性の検証、対象外の明示、工数と段階設計（S1簡易／S2標準／S3詳細）</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>05</td>
+<td><a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a></td>
+<td>柱1：ドキュメント・仕様の整備レベル。6軸 × L0〜L4、機械スキャン／サンプリング突き合わせ／AI実地テスト</td>
+<td>ドラフト（閾値=仮）</td>
+</tr>
+<tr>
+<td>06</td>
+<td><a href="06_pillar2-requirements.html">06_pillar2-requirements.md</a></td>
+<td>柱2：要件整理の習熟度・定着度。7ステップ、P軸×E軸の4象限、実技課題と日付検証</td>
+<td>ドラフト（閾値=仮）</td>
+</tr>
+<tr>
+<td>07</td>
+<td><a href="07_pillar3-code-judgment.html">07_pillar3-code-judgment.md</a></td>
+<td>柱3：リファクタリング＝コードに対する判断力。6軸、検出力×指示力の2象限、AI出力レビュー課題</td>
+<td>ドラフト（閾値=仮）</td>
+</tr>
+<tr>
+<td>08</td>
+<td><a href="08_pillar4-verification-base.html">08_pillar4-verification-base.md</a></td>
+<td>柱4：検証基盤（テスト・CI）。<strong>機械</strong>が出力を判定する仕組み</td>
+<td><strong>未着手</strong></td>
+</tr>
+<tr>
+<td>09</td>
+<td><a href="09_pillar5-privacy-constraints.html">09_pillar5-privacy-constraints.md</a></td>
+<td>柱5の素材：個人情報の取扱いが厳しい企業でのハードル。令和8年改正法を踏まえた5分類と診断チェック項目</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>10</td>
+<td><a href="10_industry-banking.html">10_industry-banking.md</a></td>
+<td><strong>業種別オーバーレイ</strong>：銀行固有のハードル。FISC第14版・AIディスカッションペーパー1.1版を踏まえた5分類、銀行版チェック項目</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>11</td>
+<td><a href="11_reviewer-development.html">11_reviewer-development.md</a></td>
+<td><strong>打ち手側の第1弾</strong>：レビューア体制の設計と育成。役割の変質、育成5手法、5段階、レビュー容量から逆算する原則</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>12</td>
+<td><a href="12_data-literacy.html">12_data-literacy.md</a></td>
+<td>データサイエンススキルの要否。職能としては不要だが、統計的推論・実験設計は必須。効果測定と範囲決定の工程に効く</td>
+<td>ドラフト</td>
+</tr>
+<tr>
+<td>13</td>
+<td><a href="13_research-notes.html">13_research-notes.md</a></td>
+<td><strong>外部証拠</strong>：DORA 2025／METR／GitClear／エージェントPR研究／古典理論。本系列の主張との対応表と、<strong>反証の記録</strong></td>
+<td>一次確認済み</td>
+</tr>
+<tr>
+<td>14</td>
+<td><a href="14_dora-org-transformation.html">14_dora-org-transformation.md</a></td>
+<td>DORA 2025を組織変革の枠組みとして使う。7能力・7類型の分解、6柱との対応とギャップ、提案での使い方3案</td>
+<td>一次確認済み（二次情報ベース）</td>
+</tr>
+<tr>
+<td>15</td>
+<td><a href="15_readiness-check.html">15_readiness-check.md</a></td>
+<td><strong>S1簡易診断の実体</strong>：レディネスチェック20問・5段階。7能力のスコア化、レッドフラグ、<strong>最低限やる組織開発の着手順</strong></td>
+<td>ドラフト（閾値=仮）</td>
+</tr>
+<tr>
+<td>15t</td>
+<td><a href="15_readiness-check-tool.html">15_readiness-check-tool.html</a></td>
+<td>上記を実施するヒアリング票（単一HTML）。複数回答者・ばらつき集計・レポート出力に対応</td>
+<td>動作版</td>
+</tr>
+<tr>
+<td>17</td>
+<td><a href="17_free-learning-resources.html">17_free-learning-resources.html</a></td>
+<td><strong>無料の学習リソース13選</strong>の整理。目的別分類・用途別おすすめ・本系列での使いどころ。研修で紹介する予習資料の素材</td>
+<td>ドラフト（未確認あり）</td>
+</tr>
+</tbody>
+</table></div>
+<p>※ 柱6（組織・意思決定）は独立文書を作らず、柱5と統合したチェックリストにする方針（<a href="04_assessment-pillars.html">04</a> 7章）。
+※ 01〜10 は「測る」側、11〜12 は「直す」側、13〜14 は<strong>外部証拠と枠組み</strong>、15 は<strong>実際に配れる診断票</strong>。
+※ 16 は<strong>開発の実践</strong>の関連資料。内容は別ページに置き、ここからはリンクで参照する。</p>
+<hr />
+<h2 id="_3">通底する設計判断</h2>
+<p>各文書に個別に書いてある方針のうち、系列全体で共通するもの。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>判断</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>自己申告では測らない</strong></td>
+<td>「設計書はあります」「要件定義はやっています」の中身は組織ごとに全く異なる。実物・実技・履歴で測る</td>
+</tr>
+<tr>
+<td><strong>能力（習熟度）と仕組み（定着度）を分けて測る</strong></td>
+<td>打ち手が正反対になる。特に<strong>形骸化型</strong>（様式は回るが中身がない）は、実技を課さない限り検出できない</td>
+</tr>
+<tr>
+<td><strong>総合判定は平均ではなく最小値</strong></td>
+<td>AIは最も欠けている箇所で詰まる。平均を採るとボトルネックが高得点軸に隠れる</td>
+</tr>
+<tr>
+<td><strong>割合の閾値には足切り条件を併記</strong></td>
+<td>「重大な不一致が1件でもあればL3以上にしない」など。割合だけでは危険な状態を見逃す</td>
+</tr>
+<tr>
+<td><strong>診断は読み取り専用</strong></td>
+<td>改善はフェーズ2以降。診断で既存資産を触らない</td>
+</tr>
+<tr>
+<td><strong>人事評価には使わない旨を明言</strong></td>
+<td>実技を伴う診断は、評価と受け取られた時点で実力が出なくなる</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="_4">次にやること</h2>
+<ol>
+<li><strong>柱4（検証基盤）の文書を作成する</strong> — 最優先。分類Cが未診断のまま残っている</li>
+<li>柱5・柱6のチェックリストを1枚に統合する（S1簡易診断の実体になる）</li>
+<li>S1簡易診断の様式を確定させる（<a href="02_support-plan.html">02</a> 7章の「簡易診断ツール」の中身）</li>
+<li><a href="02_support-plan.html">02_support-plan.md</a> のフェーズ1の期間記述を、段階設計（S1/S2/S3）に合わせて修正する</li>
+<li>仮閾値の校正（実案件2〜3件）</li>
+</ol>
+<hr />
+<h2 id="_5">未確定（系列横断）</h2>
+<ul>
+<li>料金体系（診断単体で売るか、フェーズ課金か、月額伴走か）</li>
+<li>対象とする企業規模・業種（すべての規模に同じフェーズ構成が適するとは限らない）</li>
+<li>提供体制（何人で何案件を並行できるか）</li>
+<li>6柱の判定結果を1枚に統合する様式</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

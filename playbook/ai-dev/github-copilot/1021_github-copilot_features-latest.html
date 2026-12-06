@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Copilot でできること（2026年10月時点の整理）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. できること（機能マップ）</a></li><li><a href="#2-20266">2. プランと課金（2026年6月に従量課金へ移行）</a><ul><li><a href="#21-2">2.1 プラン（※2、公式プラン表）</a></li><li><a href="#22">2.2 課金の要点</a></li></ul></li><li><a href="#3-2026910">3. 直近の変更（2026年9〜10月）</a></li><li><a href="#4">4. 運用で効くノウハウ</a></li><li><a href="#5">5. 検証できなかった点</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="github-copilot-202610">GitHub Copilot でできること（2026年10月時点の整理）</h1>
+<ul>
+<li>目的：Copilot の機能・プラン・課金・直近の変更の整理</li>
+<li>検証日：2026-10-21（GitHub Docs と GitHub Changelog を確認。以降の変更は含まない）</li>
+<li>注意：Copilot は機能名・課金・ポリシーの変化が速い。利用前に必ず公式で再確認する</li>
+</ul>
+<h2 id="1">1. できること（機能マップ）</h2>
+<p>公式の整理では、機能は「補助（Assistive）」「自律（Agentic）」「カスタマイズ」「外部エージェント・モデル・ツール」に分かれる。
+利用可否はプラン・クライアント・組織ポリシーで変わる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>区分</th>
+<th>機能</th>
+<th>要点</th>
+<th>状態・確認元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>補助</td>
+<td>インライン補完／Next Edit</td>
+<td>入力中の続きを提案。<strong>補完は AI Credits を消費しない（無制限）</strong>。Free は月2,000回まで</td>
+<td>課金発表（※1）、プラン表（※2）</td>
+</tr>
+<tr>
+<td>補助</td>
+<td>Chat（IDE／github.com／Mobile）</td>
+<td>質問・説明・コード生成</td>
+<td>公式</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>IDE のエージェントモード</td>
+<td>手元で複数ファイルを編集し、ツールも実行</td>
+<td>公式</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>Copilot cloud agent</td>
+<td>GitHub 上のクラウド環境で調査→計画→実装→PR。起動は Issue／PR／チャット／エージェントパネル／コードスキャンアラート割当／定期実行の Automations／Slack・Teams</td>
+<td>公式（※3）</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>Copilot CLI</td>
+<td>ターミナルで動くエージェント。ローカルモデル（Ollama 等）の検出に対応</td>
+<td>全プランで利用可（※2）</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>Copilot app（デスクトップ）</td>
+<td>並列セッションを worktree で実行。Issue・PR・自動化を一画面で管理。macOS／Windows／Linux</td>
+<td>2026-06 GA、07 に全プランへ（※4）</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>dynamic workflows</td>
+<td>手順をコードで定義し、並列実行・相互検証・チェックポイント再開ができる。<code>/fleet</code> との違いは「手順が決定的」なこと</td>
+<td><strong>パブリックプレビュー</strong>、全プラン（※5）</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>コードレビュー</td>
+<td>PR を読んで指摘。ルールセットで自動依頼も可</td>
+<td>公式（※6）</td>
+</tr>
+<tr>
+<td>自律</td>
+<td>コードスキャンの agentic autofix</td>
+<td>アラートを Copilot に割り当てると修正案を作り、CodeQL を再実行して解消を確認し、ドラフト PR を作成</td>
+<td><strong>GA</strong>（2026-10-15、※7）</td>
+</tr>
+<tr>
+<td>カスタマイズ</td>
+<td>指示ファイル・プロンプト・スキル・カスタムエージェント</td>
+<td><code>.github/copilot-instructions.md</code>、<code>*.instructions.md</code>、<code>AGENTS.md</code> など</td>
+<td>公式（※8）</td>
+</tr>
+<tr>
+<td>外部連携</td>
+<td>MCP サーバー、サードパーティのコーディングエージェント</td>
+<td>組織ポリシーで制御</td>
+<td>公式（※8）</td>
+</tr>
+<tr>
+<td>統制</td>
+<td>ローカルサンドボックス</td>
+<td>CLI・app・VS Code（Agent Host）でツール実行を OS レベルで制限。組織が必須化でき、開発者は緩められない。追加費用なし</td>
+<td><strong>GA</strong>（2026-10-07、※9）。既定は無効との報道あり（未確認）</td>
+</tr>
+<tr>
+<td>統制</td>
+<td>コンピュータ操作（computer use）</td>
+<td>デスクトップアプリをエージェントが操作</td>
+<td>2026-10-01 リリース（一覧のみ確認。対象・状態は未確認）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-20266">2. プランと課金（2026年6月に従量課金へ移行）</h2>
+<h3 id="21-2">2.1 プラン（※2、公式プラン表）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>プラン</th>
+<th>月額</th>
+<th>月間 AI Credits</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Free</td>
+<td>無料</td>
+<td>割当あり（数値は表に記載なし）</td>
+</tr>
+<tr>
+<td>Student</td>
+<td>無料（認証済み学生）</td>
+<td>割当あり（同上）</td>
+</tr>
+<tr>
+<td>Pro</td>
+<td>10 USD</td>
+<td>1,500（基本1,000＋フレックス500）</td>
+</tr>
+<tr>
+<td>Pro+</td>
+<td>39 USD</td>
+<td>7,000（基本3,900＋フレックス3,100）</td>
+</tr>
+<tr>
+<td>Max</td>
+<td>100 USD</td>
+<td>20,000（基本10,000＋フレックス10,000）</td>
+</tr>
+<tr>
+<td>Business</td>
+<td>19 USD／席</td>
+<td>1,900／ユーザー</td>
+</tr>
+<tr>
+<td>Enterprise</td>
+<td>39 USD／席</td>
+<td>3,900／ユーザー</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>1 AI Credit ＝ 0.01 USD。使用量はモデルのトークン単価で決まる（※1）。</li>
+<li>cloud agent は Free が対象外、Student〜Max が対象。<strong>Business／Enterprise は取得した表に記載がなく未確認</strong>（契約形態次第なので管理者に確認する）。</li>
+<li>GitHub Enterprise Server では現時点で Copilot は利用不可（※2）。</li>
+</ul>
+<h3 id="22">2.2 課金の要点</h3>
+<ul>
+<li>旧「プレミアムリクエスト」は AI Credits に置き換わった（2026-06-01）。年額契約の Pro／Pro+ は満了まで旧方式（※1）。</li>
+<li><strong>コードレビューは AI Credits に加えて GitHub Actions 分数も消費する</strong>（※1、※6）。</li>
+<li>組織向けに、コードレビューの課金先を「メンバー（既定）」か「組織」から選べる（2026-10-08）。メンバーの枠が尽きるとレビューは失敗する。組織課金には AI Credits の従量課金の有効化が必要（※10）。</li>
+<li>Business／Enterprise は 2026-10-01 から既存顧客にも座席ごとの前払い請求が始まる（クレカ・PayPal 払いの顧客。※11）。</li>
+<li>含まれるクレジットは繰り越されず、超過分は予算を設定した場合のみ課金される（検索結果の記述。公式の該当ページでは確認できず、<strong>要確認</strong>）。</li>
+</ul>
+<h2 id="3-2026910">3. 直近の変更（2026年9〜10月）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>日付</th>
+<th>変更</th>
+<th>影響</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>09-28</td>
+<td>コードレビューの既定 effort が Lite → <strong>Balanced</strong></td>
+<td>既存リポジトリにも適用。Lite を明示選択していれば維持（※6）</td>
+</tr>
+<tr>
+<td>09-28以降（最短）</td>
+<td>cloud agent と github.com／Mobile の Chat を<strong>単一の体験・ポリシーに統合</strong></td>
+<td>Business／Enterprise 管理者は事前にポリシー確認が必要。チャット保持期間が28日→アカウント存続期間に変わる（※11）</td>
+</tr>
+<tr>
+<td>10-01</td>
+<td>dynamic workflows（プレビュー）、computer use</td>
+<td>§1</td>
+</tr>
+<tr>
+<td>10-02</td>
+<td>コードレビューを REST／GraphQL API から依頼可能（effort も指定可）。Pro 以上で GA</td>
+<td>PR 以外の起点から自動化できる（※6）</td>
+</tr>
+<tr>
+<td>10-07</td>
+<td>ローカルサンドボックス GA、シークレット検出専用モデル、Claude Haiku 5.5 提供</td>
+<td>§1</td>
+</tr>
+<tr>
+<td>10-08</td>
+<td>コードレビューの組織課金オプション、「許可ユーザーのみがトリガー可」設定</td>
+<td>個人ライセンスでの外部レビュー依頼を止められる（※10）</td>
+</tr>
+<tr>
+<td>10-13</td>
+<td>Gemini 4 Argon 提供</td>
+<td>—</td>
+</tr>
+<tr>
+<td>10-15</td>
+<td>コードスキャンの agentic autofix GA、Slack／Teams 連携が複数リポジトリ対応</td>
+<td>—</td>
+</tr>
+<tr>
+<td>10-19</td>
+<td>Copilot モデルポリシー API、一部モデルを非推奨化。11月中旬にも非推奨化予定</td>
+<td><strong>非推奨モデルの一覧は未確認</strong>。使用モデルを固定している場合は個別に確認</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4">4. 運用で効くノウハウ</h2>
+<ol>
+<li><strong>ポリシーの階層を先に確認する</strong>：エンタープライズ設定（AI controls）が組織設定より優先される。上位で決まる項目は組織管理者に頼んでも変わらない。</li>
+<li><strong>cloud agent の制約を前提に Issue を切る</strong>：1回の実行は1リポジトリ・1ブランチ・1 PR、最大59分。大きな作業は分割する。リポジトリルールやブランチ保護と非互換だとブロックされる（※3）。</li>
+<li><strong>コストはモデルとトークンで決まる</strong>：長いセッションや高価なモデルほど消費が大きい。補完は無料枠扱いなので、補完は広く、エージェントは用途を絞る運用が合理的。</li>
+<li><strong>コードレビューは二重に課金される</strong>：AI Credits と Actions 分数。課金先（メンバー／組織）と予算を導入前に決める。</li>
+<li><strong>統制はサンドボックスと指示ファイルの二段構え</strong>：ローカルのエージェントには除外設定が効かない場面があるため、サンドボックスで実行範囲を制限し、必須化を検討する。</li>
+<li><strong>プレビュー機能は本番ルールに載せない</strong>：dynamic workflows など。仕様が変わる前提で試行に留める。</li>
+</ol>
+<h2 id="5">5. 検証できなかった点</h2>
+<ul>
+<li>Business／Enterprise で cloud agent・コードレビューがどのプランに含まれるか（プラン表の取得が途中で切れた）。</li>
+<li>cloud agent の AI Credits 消費の具体的な計算（公式の課金ページには記載なし）。</li>
+<li>9/28 の体験統合が実際にいつ有効になったか（「最短」の予告のみ確認）。</li>
+<li>非推奨になったモデルの具体名（変更履歴の見出しのみ）。</li>
+<li>Pro の含有クレジット：公式プラン表は1,500 credits、検索結果の一部は「10ドル分」と記述しており食い違う。<strong>プラン表を採用</strong>したが要確認。</li>
+<li>第三者ブログの価格・上限値は公式と食い違うものが多く、採用していない。</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>※1 <a href="https://github.blog/news-insights/company-news/github-copilot-is-moving-to-usage-based-billing/">GitHub Copilot is moving to usage-based billing</a> ／ <a href="https://github.blog/changelog/2026-06-01-updates-to-github-copilot-billing-and-plans/">Updates to GitHub Copilot billing and plans</a> ／ <a href="https://docs.github.com/en/billing/concepts/product-billing/github-copilot-billing">Copilot billing（Docs）</a></li>
+<li>※2 <a href="https://docs.github.com/en/copilot/get-started/plans">Plans for GitHub Copilot（Docs）</a></li>
+<li>※3 <a href="https://docs.github.com/en/copilot/concepts/agents/cloud-agent/about-cloud-agent">About Copilot cloud agent（Docs）</a></li>
+<li>※4 <a href="https://github.blog/changelog/2026-06-17-github-copilot-app-generally-available/">Copilot app GA</a> ／ <a href="https://github.blog/changelog/2026-07-07-github-copilot-app-available-to-all/">全プランへ提供</a></li>
+<li>※5 <a href="https://github.blog/changelog/2026-10-01-dynamic-workflows-in-copilot-cli-and-the-copilot-app/">Dynamic workflows</a></li>
+<li>※6 <a href="https://github.blog/changelog/2026-10-02-copilot-code-review-api-support-and-new-default-effort-level/">Copilot code review: API support and new default effort level</a></li>
+<li>※7 <a href="https://github.blog/changelog/label/copilot/">Changelog（copilot ラベル）</a></li>
+<li>※8 <a href="https://docs.github.com/en/copilot/get-started/features">GitHub Copilot features（Docs）</a></li>
+<li>※9 <a href="https://github.blog/changelog/2026-10-07-local-sandboxing-for-gitHub-copilot-now-generally-available">Local sandboxing GA</a></li>
+<li>※10 <a href="https://github.blog/changelog/2026-10-08-copilot-code-review-new-organization-billing-options-and-controls/">Copilot code review: New organization billing options and controls</a></li>
+<li>※11 <a href="https://github.blog/changelog/2026-08-28-upcoming-changes-to-github-copilot-policies-and-billing/">Upcoming changes to GitHub Copilot policies and billing</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

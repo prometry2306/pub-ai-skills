@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>柱4｜検証基盤（テスト・CI）のアセスメント</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#_1">なぜこの柱が要るか</a></li><li><a href="#_2">測る対象（案）</a></li><li><a href="#_3">想定工数</a></li><li><a href="#_4">未着手の検討事項</a></li></ul></details>
+<main>
+<h1 id="4ci">柱4｜検証基盤（テスト・CI）のアセスメント</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="04_assessment-pillars.html">04_assessment-pillars.md</a> の柱4。<a href="03_adoption-blockers.html">03_adoption-blockers.md</a> の <strong>分類C（開発プロセス・コードベース）</strong> に対応</li>
+<li>状態：<strong>未着手（スロット確保のみ）</strong>。本系列で最も優先度の高い未作成文書</li>
+</ul>
+<hr />
+<h2 id="_1">なぜこの柱が要るか</h2>
+<p><a href="07_pillar3-code-judgment.html">07_pillar3-code-judgment.md</a> は「<strong>人</strong>が出力を判定する能力」を測る。その対になる「<strong>機械</strong>が出力を判定する仕組み」が、現状どの柱でも診断されていない。</p>
+<p>AIは人間より桁違いに速く大量のコードを出すため、人によるレビューだけでは物理的に追いつかない。テストとCIがなければ、<strong>柱3の能力が高くても検証がボトルネックになり、柱1〜3の診断結果そのものが意味を失う</strong>。</p>
+<hr />
+<h2 id="_2">測る対象（案）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>論点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>テストの有無・カバレッジ・<strong>信頼性</strong></td>
+<td>落ちるテストが放置されていないか。信頼されていないテストは無いのと同じ</td>
+</tr>
+<tr>
+<td>CI/CDの有無と<strong>実行時間</strong></td>
+<td>実行に30分かかるCIは、AI駆動開発の反復速度に耐えない</td>
+</tr>
+<tr>
+<td>静的解析・型チェックの導入と<strong>警告の扱い</strong></td>
+<td>警告が数千件出て無視されている状態は0件と同じ</td>
+</tr>
+<tr>
+<td>ローカルでの再現性</td>
+<td>AIが自分で実行・検証できるか。手順が属人的だとコード生成止まりになる</td>
+</tr>
+<tr>
+<td>変更影響の特定手段</td>
+<td>「触ると壊れる」の正体</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="_3">想定工数</h2>
+<p>支援側実働 2〜3人日（大半は機械的に取得可能な見込み）</p>
+<hr />
+<h2 id="_4">未着手の検討事項</h2>
+<ul>
+<li>尺度（L0〜L4）の定義。本系列の他文書と形をそろえる</li>
+<li>判定閾値（仮）の設定</li>
+<li>手法の構成。他柱と異なり<strong>実技課題が不要</strong>で、リポジトリと CI 設定の調査でほぼ完結する見込み</li>
+<li>柱3との依存関係の明示（柱4が低い状態で柱3だけ引き上げても効果が出ない）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

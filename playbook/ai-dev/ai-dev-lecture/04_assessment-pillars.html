@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>診断の柱：全体整理</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 柱を導出する原則</a></li><li><a href="#2">2. 抜けている柱</a><ul><li><a href="#4ci">柱4｜検証基盤（テスト・CI）— 最優先で追加すべき</a></li><li><a href="#5">柱5｜実行環境・統制 — 足切り判定に直結</a></li><li><a href="#6">柱6｜組織・意思決定 — 伴走の継続可否を左右</a></li><li><a href="#_2">ベースライン取得 — 柱ではなく横断項目</a></li></ul></li><li><a href="#3-6">3. 6柱の全体像</a></li><li><a href="#4">4. 網羅性の検証</a></li><li><a href="#5_1">5. 意図的に柱にしないもの</a></li><li><a href="#6_1">6. 工数の問題（要検討）</a><ul><li><a href="#_3">段階設計（案）</a></li></ul></li><li><a href="#7">7. 次にやること</a></li><li><a href="#8">8. 未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="_1">診断の柱：全体整理</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="02_support-plan.html">02_support-plan.md</a> フェーズ1（診断）の<strong>全体設計</strong>。個別の柱の文書を束ねる親文書</li>
+<li>目的：柱の抜け漏れを、思いつきではなく<strong>導出の原則</strong>で検証する</li>
+<li>状態：<strong>ドラフト（未検証）</strong></li>
+</ul>
+<hr />
+<h2 id="1">1. 柱を導出する原則</h2>
+<p>柱を列挙する前に、何をもって柱とするかを決める。AI駆動開発を <strong>「指示 → 生成 → 検証 → 統制 → 定着」のループ</strong>として捉え、各段が成立するために組織側に必要なものを柱とする。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ループの段</th>
+<th>組織側に必要なもの</th>
+<th>柱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>指示（前提情報）</td>
+<td>AIに渡せる前提情報の資産</td>
+<td><strong>柱1 成果物</strong></td>
+</tr>
+<tr>
+<td>指示（意図の記述）</td>
+<td>要求を判定可能な形に整理する行為</td>
+<td><strong>柱2 要件整理</strong></td>
+</tr>
+<tr>
+<td>検証（人による判定）</td>
+<td>出力の良否を判断し、直す指示に変換する能力</td>
+<td><strong>柱3 コード判断</strong></td>
+</tr>
+<tr>
+<td>検証（機械による判定）</td>
+<td>出力を自動で検証できる基盤</td>
+<td><strong>柱4 検証基盤</strong></td>
+</tr>
+<tr>
+<td>生成・統制</td>
+<td>実行できる環境と、暴走を止める関所</td>
+<td><strong>柱5 実行環境・統制</strong></td>
+</tr>
+<tr>
+<td>定着</td>
+<td>推進する体制と意思決定</td>
+<td><strong>柱6 組織・意思決定</strong></td>
+</tr>
+<tr>
+<td>（横断）</td>
+<td>効果を証明する初期値</td>
+<td><strong>ベースライン取得</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>この原則から言えること：現行の3柱では「検証」の片側しか見ていない。</strong></p>
+<hr />
+<h2 id="2">2. 抜けている柱</h2>
+<h3 id="4ci">柱4｜検証基盤（テスト・CI）— <strong>最優先で追加すべき</strong></h3>
+<p><strong>対称性の欠落：</strong> 柱3は「<strong>人</strong>が出力を判定する能力」を測る。しかし判定にはもう一方、「<strong>機械</strong>が出力を判定する仕組み」がある。こちらが未診断のまま残っている。</p>
+<p><strong>なぜ致命的か：</strong> AIは人間より桁違いに速く大量のコードを出す。人によるレビューだけでは物理的に追いつかない。テストとCIがなければ、<strong>柱3の能力が高くても検証がボトルネックになり、3柱の診断結果そのものが意味を失う</strong>。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>測る対象</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>テストの有無・カバレッジ・信頼性</td>
+<td>落ちるテストが放置されていないか（信頼されていないテストは無いのと同じ）</td>
+</tr>
+<tr>
+<td>CI/CDの有無と実行時間</td>
+<td>実行に30分かかるCIは、AI駆動開発の反復速度に耐えない</td>
+</tr>
+<tr>
+<td>静的解析・型チェックの導入と、警告の扱い</td>
+<td>警告が数千件出て無視されている状態は0件と同じ</td>
+</tr>
+<tr>
+<td>ローカルでの再現性</td>
+<td>AIが実行・検証できるか。手順が属人的だとコード生成止まりになる</td>
+</tr>
+<tr>
+<td>変更影響の特定手段</td>
+<td>「触ると壊れる」の正体</td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <a href="08_pillar4-verification-base.html">08_pillar4-verification-base.md</a> にスロットのみ確保。<strong>中身は未着手で、次に着手する優先度が最も高い。</strong></p>
+<h3 id="5">柱5｜実行環境・統制 — <strong>足切り判定に直結</strong></h3>
+<p>環境が使えなければ、能力の有無に関わらず着手できない。<a href="09_pillar5-privacy-constraints.html">09_pillar5-privacy-constraints.md</a> で扱った内容が中心だが、<strong>アセスメント手法としては未整備</strong>。</p>
+<ul>
+<li>ツール利用の可否、審査の前例と所要期間</li>
+<li>ネットワーク・端末制限、隠れ利用の実態</li>
+<li>個人情報・機密情報の取扱いルールと、規程の最終改定日</li>
+<li><strong>エージェントの権限を「設定として」強制できるか</strong>（<code>CLAUDE.md</code> への記載では強制力がない）</li>
+</ul>
+<p><strong>性質が違う点に注意：</strong> 柱1〜4が「能力・状態の測定」であるのに対し、柱5は<strong>条件の確認</strong>。フル診断ではなく<strong>チェックリスト方式</strong>で足りる。</p>
+<h3 id="6">柱6｜組織・意思決定 — <strong>伴走の継続可否を左右</strong></h3>
+<ul>
+<li>設計判断を下せるステークホルダーの存在（不在なら柱2の尋問が止まる）</li>
+<li>推進担当の工数確保</li>
+<li>個人情報保護部門とDX部門の合同の意思決定の場</li>
+<li><strong>L4/P4人材の有無</strong>（柱2・柱3の各文書で個別に確認しているが、フェーズ3・4の成立条件なので柱として独立させる）</li>
+<li>出口基準に合意できる相手がいるか</li>
+</ul>
+<p>こちらも<strong>チェックリスト方式</strong>。</p>
+<h3 id="_2">ベースライン取得 — 柱ではなく<strong>横断項目</strong></h3>
+<p>効果測定の初期値は、各柱の診断過程で取得する。独立した柱にはしない。ただし<strong>取り漏らすと後から遡れない</strong>ため、全柱共通のチェック項目として明示する。</p>
+<hr />
+<h2 id="3-6">3. 6柱の全体像</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>柱</th>
+<th>測るもの</th>
+<th>深度</th>
+<th>文書</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>成果物</strong></td>
+<td>ドキュメント・仕様の整備レベル（ストック）</td>
+<td>フル</td>
+<td><a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a></td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>要件整理</strong></td>
+<td>上流の行為の習熟度・定着度</td>
+<td>フル</td>
+<td><a href="06_pillar2-requirements.html">06_pillar2-requirements.md</a></td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>コード判断</strong></td>
+<td>出力を人が判定する能力</td>
+<td>フル</td>
+<td><a href="07_pillar3-code-judgment.html">07_pillar3-code-judgment.md</a></td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>検証基盤</strong></td>
+<td>出力を機械が判定する仕組み</td>
+<td>フル</td>
+<td><a href="08_pillar4-verification-base.html">08_pillar4-verification-base.md</a>（<strong>未着手</strong>）</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>実行環境・統制</strong></td>
+<td>使える環境と関所の有無</td>
+<td>チェックリスト</td>
+<td>未作成（<a href="09_pillar5-privacy-constraints.html">hurdles</a> が素材）</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>組織・意思決定</strong></td>
+<td>推進体制と決裁</td>
+<td>チェックリスト</td>
+<td>未作成</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="4">4. 網羅性の検証</h2>
+<p><a href="03_adoption-blockers.html">03_adoption-blockers.md</a> の阻害要因7分類が、6柱で全て拾えているかを確認する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>阻害要因</th>
+<th>対応する柱</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A. ドキュメント・仕様</td>
+<td>柱1、柱2</td>
+</tr>
+<tr>
+<td>B. 環境・ツール</td>
+<td>柱5</td>
+</tr>
+<tr>
+<td>C. 開発プロセス・コードベース</td>
+<td><strong>柱4</strong></td>
+</tr>
+<tr>
+<td>D. 組織・体制</td>
+<td>柱6</td>
+</tr>
+<tr>
+<td>E. 人・スキル・心理</td>
+<td>柱2、柱3</td>
+</tr>
+<tr>
+<td>F. セキュリティ・法務</td>
+<td>柱5</td>
+</tr>
+<tr>
+<td>G. 効果測定</td>
+<td>横断（ベースライン）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>空欄なし。</strong> 逆に、柱4を追加するまでは分類C（テストがない、CIがない、レガシー、リポジトリ構成）が<strong>完全に未診断</strong>だったことになる。</p>
+<hr />
+<h2 id="5_1">5. 意図的に柱にしないもの</h2>
+<p>抜け漏れの検証と同じくらい、<strong>入れない判断</strong>を明示しておく。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対象外</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>プログラミング言語・フレームワークの一般的スキル</td>
+<td>AI駆動開発の導入可否をほとんど左右しない</td>
+</tr>
+<tr>
+<td>AIツールの操作習熟度</td>
+<td>短期間で習得可能。むしろ操作だけ上手い状態（<a href="07_pillar3-code-judgment.html">柱3</a> の③AI追従型）は危険</td>
+</tr>
+<tr>
+<td>大規模アーキテクチャ設計能力</td>
+<td>柱3のR3で部分的に見る。ここを広げると診断が肥大する</td>
+</tr>
+<tr>
+<td>データ整備・MLOps・モデル運用</td>
+<td><strong>「AI駆動開発」と「AI機能の開発」は別物</strong>。混同されやすいが対象外。提案時に明確に線を引く。ただし<strong>統計的推論・実験設計は対象外にしない</strong>（<a href="12_data-literacy.html">12_data-literacy.md</a>）。推進担当のデータリテラシーは柱6で確認する</td>
+</tr>
+<tr>
+<td>個別の適法性判断</td>
+<td>支援側の責任範囲外。クライアントの法務に委ねる</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6_1">6. 工数の問題（<strong>要検討</strong>）</h2>
+<p>各柱の想定工数を積み上げると、フェーズ1の想定（1〜2週間）を大きく超える。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>柱</th>
+<th>支援側実働</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>柱1 成果物</td>
+<td>5〜8人日</td>
+</tr>
+<tr>
+<td>柱2 要件整理</td>
+<td>5.5人日</td>
+</tr>
+<tr>
+<td>柱3 コード判断</td>
+<td>4.5人日</td>
+</tr>
+<tr>
+<td>柱4 検証基盤</td>
+<td>2〜3人日（見込み）</td>
+</tr>
+<tr>
+<td>柱5 実行環境・統制</td>
+<td>1人日</td>
+</tr>
+<tr>
+<td>柱6 組織・意思決定</td>
+<td>0.5人日</td>
+</tr>
+<tr>
+<td><strong>合計</strong></td>
+<td><strong>約19〜23人日（4〜5週間相当）</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>現行プランのフェーズ1「1〜2週間」は成立しない。</strong> 段階化が必須。</p>
+<h3 id="_3">段階設計（案）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>段階</th>
+<th>内容</th>
+<th>工数</th>
+<th>位置づけ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S1 簡易診断</strong></td>
+<td><a href="15_readiness-check.html">15_readiness-check.md</a>（20問・5段階）＋柱1の機械スキャン（A-1網羅性・A-5用語ID）</td>
+<td>0.5〜1人日</td>
+<td><strong>無償／初回接点用</strong>。低コストで取れる指標だけで構成する</td>
+</tr>
+<tr>
+<td><strong>S2 標準診断</strong></td>
+<td>柱1（軽量版）＋柱2＋柱3</td>
+<td>10〜12人日／2週間</td>
+<td>有償の本診断。能力面の中核</td>
+</tr>
+<tr>
+<td><strong>S3 詳細診断</strong></td>
+<td>全柱フル</td>
+<td>19〜23人日／4〜5週間</td>
+<td>大規模組織・本格導入向け</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>順序の原則：柱5・柱6を必ず最初に置く。</strong> ここが×なら能力診断をしても着手できないため、工数を投じる前に足切りする。</p>
+<hr />
+<h2 id="7">7. 次にやること</h2>
+<ol>
+<li><strong>柱4（検証基盤）の文書を作成する</strong>（<a href="08_pillar4-verification-base.html">08</a>）— 最優先。分類Cが未診断のまま残っている</li>
+<li>柱5・柱6のチェックリストを1枚に統合する（S1簡易診断の実体になる）</li>
+<li><del>S1簡易診断の様式を確定させる</del> → <a href="15_readiness-check.html">15_readiness-check.md</a> で作成済み。実案件での閾値校正が残る</li>
+<li>プラン本体のフェーズ1の期間記述を、段階設計に合わせて修正する</li>
+</ol>
+<hr />
+<h2 id="8">8. 未確定・要検討</h2>
+<ul>
+<li>6柱の判定結果を<strong>1枚に統合する様式</strong>（柱ごとにレベルが出るが、全体像をどう見せるか）</li>
+<li>S2標準診断で柱1をどこまで軽量化できるか（A-2実装一致度が高コストの主因）</li>
+<li>診断結果とフェーズ2以降の見積りをどう接続するか（診断→提案の導線）</li>
+<li>柱間の依存関係の明示（例：柱4が低いと柱3の能力を活かせない、柱6が低いと全柱の改善が進まない）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

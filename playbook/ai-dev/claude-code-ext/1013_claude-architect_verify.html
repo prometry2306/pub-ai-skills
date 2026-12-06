@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>「Claude Architect になる（会社がパートナーでなくても）」の検証 — Anthropic の公式情報で確かめる</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 確認に使った公式情報</a></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 公式で確認できたもの（記事の記述と一致）</a></li><li><a href="#22">2.2 記事と異なる、または公式で確認できなかったもの</a></li><li><a href="#23">2.3 公式で新たに分かったこと（記事にない情報）</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#4">4. 確認できなかったもの</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="claude-architect-anthropic">「Claude Architect になる（会社がパートナーでなくても）」の検証 — Anthropic の公式情報で確かめる</h1>
+<ul>
+<li>位置づけ: 調査ノート。要約の内容を、Anthropic の公式ページで確かめた</li>
+<li>元の記事: Medium「Becoming a Claude Architect (Even If Your Company Isn't a Partner)」（Dare To Be Better、Sep 29）<a href="https://medium.com/dare-to-be-better/becoming-a-claude-architect-even-if-your-company-isnt-a-partner-216bd07c389b">https://medium.com/dare-to-be-better/becoming-a-claude-architect-even-if-your-company-isnt-a-partner-216bd07c389b</a></li>
+<li>検証日: 2026-10-13（公式ページの状態はこの時点のもの。<strong>料金・条件は変わりうる。受験・申込の前に、必ず最新の公式ページを確認すること</strong>）</li>
+</ul>
+<h2 id="1">1. 確認に使った公式情報</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>資料</th>
+<th>内容</th>
+<th>日付</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic「Claude Partner Network に1億ドルを投資」</td>
+<td>パートナーネットワークの開始、Architect Foundations の提供開始</td>
+<td>2026-03-12</td>
+</tr>
+<tr>
+<td>Claude ブログ「Four role-based certifications…」</td>
+<td>4つの認定の紹介、受験資格、Pearson・Credly</td>
+<td>2026-07-23</td>
+</tr>
+<tr>
+<td>Anthropic「Services Track and Partner Hub」</td>
+<td>パートナーの階層（Registered／Select／Preferred／Global Premier）の条件</td>
+<td>2026-06-03</td>
+</tr>
+<tr>
+<td>パートナーハブ（Anthropic Partner Academy）の「認定の受験資格」「認定の FAQ」「認定の一覧」ページ</td>
+<td>受験資格、料金、割引、再受験、更新、各種規程</td>
+<td>日付の表示なし（取得時点の内容）</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>取得方法の注意: WebFetch（取得内容を小型モデルで抽出する方式）で読んだ。<strong>抽出結果に基づく整理</strong>であり、逐語の全文ではない。「試験ガイド（PDF）」は、リンクの存在だけを確認し、<strong>中身は取得していない</strong>。</p>
+</blockquote>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 公式で確認できたもの（記事の記述と一致）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>記事の記述</th>
+<th>結果</th>
+<th>公式の根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026年3月12日に Claude Partner Network を開始、1億ドルの投資。認定も同時に開始</td>
+<td>一致</td>
+<td>Anthropic の発表（2026-03-12）。1億ドルは「初期投資」で、トレーニング、専任の技術支援、共同の市場開発に使う。Architect Foundations は同日から<strong>パートナー向けに</strong>提供</td>
+</tr>
+<tr>
+<td>参加は無料。「Claude を市場に出す組織なら、どこでも対象」</td>
+<td>一致</td>
+<td>同発表（"Any organization that is bringing Claude to market is eligible to join"、"Membership is free of charge"）</td>
+</tr>
+<tr>
+<td>受験できるのは、パートナーネットワークの組織の所属者のみ。個人のメールは不可</td>
+<td>一致</td>
+<td>認定の FAQ・受験資格のページ。組織のパートナー記録に登録された<strong>ドメインの会社メール</strong>でサインインする。<strong>未登録のドメインは、partner-support@anthropic.com に連絡して追加を依頼（7〜10日）</strong></td>
+</tr>
+<tr>
+<td>18歳以上、受付で公的な身分証</td>
+<td>一致</td>
+<td>同</td>
+</tr>
+<tr>
+<td>Pearson VUE（会場またはオンライン）</td>
+<td>一致</td>
+<td>同（ブログは「Pearson Professional Assessments」と表記）</td>
+</tr>
+<tr>
+<td>4種類の認定。Architect Foundations は <strong>$125</strong>、Professional は <strong>$175</strong></td>
+<td>一致</td>
+<td>認定の FAQ・一覧のページ。<strong>Associate: Foundations $99／Developer: Foundations $125／Architect: Foundations $125／Architect: Professional $175</strong>（パートナー割引の適用前、米ドル）。支払いは、Anthropic Partner Academy でクレジットカード</td>
+</tr>
+<tr>
+<td>「3月は1種類で、今は4種類」</td>
+<td>一致</td>
+<td>ブログ（2026-07-23）が、Associate、Developer Foundations、Architect Professional の3つを新設として紹介</td>
+</tr>
+<tr>
+<td>試験時間は約120分、<strong>合格点は 720／1000（換算値）</strong></td>
+<td>一致</td>
+<td>FAQ。制限時間120分（受付・説明・アンケートを含めた座席の時間は約135分）。採点は 100〜1,000 で、<strong>4つの認定すべてで 720点が合格</strong></td>
+</tr>
+<tr>
+<td>パートナー階層による割引: Select／Preferred／Global Premier は <strong>50%引き</strong>、Global Premier は <strong>2026-12-31 まで無料</strong></td>
+<td>一致</td>
+<td>FAQ。Registered は割引なし。Global Premier は、期限後は 50%引き</td>
+</tr>
+<tr>
+<td>再受験: 待機は 14日 → 30日 → 90日、<strong>12か月で最大4回</strong></td>
+<td>一致</td>
+<td>FAQ。認定ごとに適用。<strong>受験料は全額</strong>（階層の割引は適用される）</td>
+</tr>
+<tr>
+<td>有効期間 12か月。<strong>更新は無料で、監督なしの評価</strong>。失効すると全額で受け直し</td>
+<td>一致</td>
+<td>FAQ（Partner Academy 上の評価）。<strong>更新の詳細は、最初の更新時期の前に案内される予定</strong></td>
+</tr>
+<tr>
+<td>Credly のバッジと PDF の証明書。個人のメールを Credly に追加すると、転職しても使える</td>
+<td>一致</td>
+<td>FAQ</td>
+</tr>
+<tr>
+<td>「認定者数が、パートナーの階層に直結する」（Select 10人、Preferred 100人、Global Premier 1,000人）</td>
+<td>一致</td>
+<td>Services Track の発表。<strong>Select: 認定個人10人以上</strong>（+ 過去12か月で本番稼働の共同顧客2社以上、公開事例1件以上）／<strong>Preferred: 100人以上</strong>（+ 共同顧客15社、公開事例3件）／<strong>Global Premier: 1,000人以上</strong>（+ 3地域以上で共同顧客100社、公開事例15件、経営幹部スポンサー付きの共同事業計画）。記事は人数だけを挙げていたが、<strong>他の条件も同時に要る</strong></td>
+</tr>
+<tr>
+<td>「数万社が申請」</td>
+<td>一致</td>
+<td>Services Track の発表: <strong>40,000社以上が申請、10,000人以上のコンサルタントが認定を取得</strong></td>
+</tr>
+<tr>
+<td>「一般には未公開。公開日の発表もない」</td>
+<td>一致</td>
+<td>FAQ: 現時点では、パートナーネットワークの組織のみが対象。一般向けの提供予定は、<strong>記載なし</strong></td>
+</tr>
+<tr>
+<td>無料の講座の修了証は、認定ではない</td>
+<td>一致</td>
+<td>FAQ: Claude Academy の修了証は、コースの修了とクイズの合格の記録で、認定試験とは別物。Claude Academy は公開で、無料</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 記事と異なる、または公式で確認できなかったもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>記事の記述</th>
+<th>結果</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>「Foundations を受けずに Professional を受けられる（段階の鍵はない）」</strong></td>
+<td><strong>未確認</strong></td>
+<td>FAQ は「Foundations と Professional は<strong>別々の試験</strong>。Foundations から Professional への<strong>自動移行はない</strong>」と述べるだけで、前提条件の有無は書いていない。ブログは「すべての認定の道筋は、Foundations から始まり、Professional へ進む」と述べるが、<strong>受験の前提とは明記していない</strong>。申し込む前に、公式に確認する</td>
+</tr>
+<tr>
+<td><strong>「60問」</strong></td>
+<td>公式で未確認</td>
+<td>公式の FAQ に問題数の記載はない（制限時間と点数のみ）。60問は、Timo の解説ページ（第三者）にある（CCAR-F は60問、CCAR-P は63問と記載）</td>
+</tr>
+<tr>
+<td><strong>出題の配分（エージェントの設計27%、Claude Code の設定20%、プロンプトと構造化出力20%、ツール設計と MCP 18%、コンテキストと信頼性15%）</strong></td>
+<td><strong>公式で未確認</strong></td>
+<td><strong>試験ガイド（PDF）へのリンクは、4試験すべてにある</strong>が、中身は取得できていない。配分は、第三者の受験対策のサイトの記述で、「Anthropic は公開ページで配分を出していない」と述べるサイトもある。<strong>試験ガイドで確認する</strong></td>
+</tr>
+<tr>
+<td>「裏口」の Your AI Department（四半期 $149）</td>
+<td><strong>確認できなかった</strong></td>
+<td>検索で、この会社と料金は見つからなかった</td>
+</tr>
+<tr>
+<td>「裏口」の Timo Labs（2か月 $50）</td>
+<td><strong>一部のみ確認</strong></td>
+<td>Timo は、<strong>Amotion AI のブランド</strong>で、同社は「Claude Partner Network の認定を受けている」と自ら記載。勤務先がパートナーでない場合に、<strong>Timo のコンサルタントとして登録</strong>する方法を案内し、<strong>コンサルティング契約</strong>を結ぶ。<strong>「Anthropic は Timo Labs を後援・承認していない」と明記</strong>。<strong>「$50」は、取得したページに記載がなかった</strong>（参加料金は「記載なし」）。ページは「Last verified 2026-10-07」と表記（第三者の自己申告）</td>
+</tr>
+<tr>
+<td>「無料の講座は20以上。Claude Code in Action、Intro to MCP など」</td>
+<td>未確認</td>
+<td>Claude Academy が無料・公開であることは確認。講座の数と名称は、取得していない</td>
+</tr>
+<tr>
+<td>「バッジの価値は、雇用主にとって大きく、転職には小さい」</td>
+<td>評価（筆者の意見）</td>
+<td>検証の対象外。<strong>階層の条件に認定者数があること</strong>は、公式で確認できた（雇用主にとって意味がある、という根拠にはなる）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23">2.3 公式で新たに分かったこと（記事にない情報）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>日本語での受験</strong></td>
+<td><strong>試験と準備の教材は、英語と日本語で提供</strong>（FAQ）</td>
+</tr>
+<tr>
+<td>登録の有効期間</td>
+<td>登録は5年間有効</td>
+</tr>
+<tr>
+<td>試験の受け方</td>
+<td>資料、AI アシスタント、ブラウザの翻訳ツールは<strong>使えない</strong>。形式は、<strong>多肢選択と、シナリオ形式の複数選択</strong></td>
+</tr>
+<tr>
+<td>予約の変更・取り消し</td>
+<td><strong>試験の48時間前まで</strong>。直前や無断欠席は、<strong>受験料が没収</strong>。返金は、Pearson での取り消しだけではされず、certifications-support@anthropic.com へ連絡</td>
+</tr>
+<tr>
+<td>氏名</td>
+<td>Pearson の氏名は、<strong>政府の身分証と完全に一致</strong>（Latin 文字のみ）。修正は<strong>24時間以上前</strong>に依頼。当日に不一致だと、入場できず、<strong>料金が没収</strong></td>
+</tr>
+<tr>
+<td>配慮の申請</td>
+<td><strong>10日以上前</strong>に、Pearson の申請から</td>
+</tr>
+<tr>
+<td>異議の申し立て</td>
+<td>結果の通知から<strong>14日以内</strong>、Pearson へ。争った設問があっても、それだけで合否は変わらない</td>
+</tr>
+<tr>
+<td>受験できない地域</td>
+<td>ベラルーシ、キューバ、北朝鮮、ロシア、シリア、ウクライナの一部地域の身分証は、オンライン受験（OnVUE）で使えない。<strong>イランは、2026年9月8日から提供停止</strong></td>
+</tr>
+<tr>
+<td>支払い</td>
+<td>クレジットカード。<strong>一括購入・請求の一本化は未対応</strong>（準備中）</td>
+</tr>
+<tr>
+<td>準備</td>
+<td>試験ガイド（出題範囲と例題を含む）。<strong>旧プラットフォームの模擬試験は廃止</strong>。Associate は、パートナーの階層の基準に<strong>算入されない</strong></td>
+</tr>
+<tr>
+<td>階層の運用</td>
+<td>昇格は、毎年 1月1日・7月1日（2026年は 10月1日にも追加の審査）。降格は、12月31日の年次審査のみで、90日前の通知がある。「認定実務者」は、<strong>有効な認定を持ち、過去90日以内に Claude を使った人</strong>。認定者の総数は、Partner Portal で毎週更新（個人の内訳は見られない）</td>
+</tr>
+<tr>
+<td>問い合わせ</td>
+<td>登録・支払い・結果・氏名: certifications-support@anthropic.com。ドメイン・割引: partner-support@anthropic.com</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 総合評価</h2>
+<p>記事の<strong>事実の部分（料金、割引、再受験、更新、パートナーの制度、受験資格）は、公式の情報とほぼ一致</strong>した。信頼できる整理である。一方、次の3点は、<strong>申し込む前に、公式で確認する</strong>。</p>
+<ol>
+<li><strong>Professional を、Foundations なしで受けられるか</strong>（記事は「できる」と述べるが、公式は前提を明記していない）</li>
+<li><strong>出題の配分と問題数</strong>（公式の試験ガイド PDF で確認）</li>
+<li><strong>「裏口」の条件</strong>（Timo の参加料金は確認できず、Your AI Department は見つからなかった。<strong>Anthropic は、これらを承認していない</strong>）</li>
+</ol>
+<p>受験を検討する場合の進め方:</p>
+<ol>
+<li><strong>会社がパートナーか</strong>を確認する（Partner Network の参加は無料。会社が申請すれば、メールのドメインが登録される。<strong>ドメインの追加には7〜10日</strong>）</li>
+<li>公式の<strong>試験ガイド（PDF）</strong>で、出題範囲と例題を確認する（日本語版があるかも確認）</li>
+<li>無料の <strong>Claude Academy</strong> で準備する（修了証は認定ではない）</li>
+<li>料金は、<strong>自社のパートナー階層の割引を確認</strong>してから決める（Registered は割引なし）</li>
+<li>予約は、<strong>氏名の一致、48時間前までの変更、使えない持ち込み</strong>に注意する</li>
+<li>「裏口」を使う場合は、<strong>契約書を読み</strong>、Anthropic が承認していないことを理解したうえで、<strong>1回の試験のためと割り切る</strong>（記事の筆者も同じ見方）</li>
+</ol>
+<h2 id="4">4. 確認できなかったもの</h2>
+<ul>
+<li><strong>試験ガイド（PDF）の中身</strong>（出題範囲、配分、例題、問題数）</li>
+<li><strong>日本語の試験・教材の、詳細</strong>（範囲、提供の時期）</li>
+<li>Professional の受験に、Foundations が必要か</li>
+<li>Your AI Department の存在と料金。Timo の参加料金</li>
+<li>無料の講座の数と名称</li>
+<li>公式ページの<strong>更新日</strong>（パートナーハブのページには日付の表示がなかった）</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>Anthropic「Claude Partner Network」: <a href="https://anthropic.com/news/claude-partner-network">https://anthropic.com/news/claude-partner-network</a></li>
+<li>Claude ブログ「Four role-based certifications」: <a href="https://www.claude.com/blog/four-role-based-claude-certifications">https://www.claude.com/blog/four-role-based-claude-certifications</a></li>
+<li>Anthropic「Services Track and Partner Hub」: <a href="https://www.anthropic.com/news/services-track-partner-hub">https://www.anthropic.com/news/services-track-partner-hub</a></li>
+<li>パートナーハブ「認定の FAQ」: <a href="https://anthropic-partners.skilljar.com/page/faq-certifications">https://anthropic-partners.skilljar.com/page/faq-certifications</a></li>
+<li>パートナーハブ「受験資格」: <a href="https://anthropic-partners.skilljar.com/page/certification-eligibility">https://anthropic-partners.skilljar.com/page/certification-eligibility</a></li>
+<li>パートナーハブ「認定の一覧」: <a href="https://anthropic-partners.skilljar.com/page/partner-certifications">https://anthropic-partners.skilljar.com/page/partner-certifications</a></li>
+<li>Timo（第三者。Amotion AI のブランド）: <a href="https://www.timolabs.dev/claude-certified-architect">https://www.timolabs.dev/claude-certified-architect</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

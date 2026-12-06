@@ -1,0 +1,65 @@
+diff --git a/support-desk/04_mock/index.html b/support-desk/04_mock/index.html
+index e4b649e..46d289b 100644
+--- a/support-desk/04_mock/index.html
++++ b/support-desk/04_mock/index.html
+@@ -1,7 +1,7 @@
+ <!DOCTYPE html>
+ <html lang="ja"><head><meta charset="utf-8"><title>返品・交換の受付画面のモック（架空の例）</title><link rel="stylesheet" href="css/mock.css"></head>
+ <body>
+-<!-- 要件：なし（提案） -->
++<!-- 要件：FR-009（文字の切り替えのみ）。目次そのものは、なし（提案） --> <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
+ <main><h1>返品・交換の受付画面のモック（架空の例）</h1>
+ <p>架空の通販会社「あおば雑貨店」の例です。画面の順に、開いてください。</p>
+ <ol><li><a href="screen/01_order.html">注文番号と商品</a></li><li><a href="screen/02_reason.html">理由と返送方法</a></li><li><a href="screen/03_confirm.html">確認と登録</a></li><li><a href="screen/04_history.html">過去の問い合わせ</a></li><li><a href="screen/05_settings.html">設定</a></li></ol></main>
+diff --git a/support-desk/04_mock/screen/01_order.html b/support-desk/04_mock/screen/01_order.html
+index 2e85830..8284938 100644
+--- a/support-desk/04_mock/screen/01_order.html
++++ b/support-desk/04_mock/screen/01_order.html
+@@ -1,7 +1,7 @@
+ <!DOCTYPE html>
+ <html lang="ja"><head><meta charset="utf-8"><title>注文番号を入れる（架空の例）</title><link rel="stylesheet" href="../css/mock.css"></head>
+ <body>
+-<!-- 要件：FR-001、FR-002、FR-012 -->
++<!-- 要件：FR-001、FR-002、FR-009、FR-012 -->
+ <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
+ <main>
+ <ol class="steps"><li class="on">1 注文番号</li><li class="">2 商品</li><li class="">3 理由</li><li class="">4 返送方法</li><li class="">5 確認</li></ol>
+diff --git a/support-desk/04_mock/screen/02_reason.html b/support-desk/04_mock/screen/02_reason.html
+index dbca2da..c37252c 100644
+--- a/support-desk/04_mock/screen/02_reason.html
++++ b/support-desk/04_mock/screen/02_reason.html
+@@ -1,7 +1,7 @@
+ <!DOCTYPE html>
+ <html lang="ja"><head><meta charset="utf-8"><title>返品の理由と返送方法（架空の例）</title><link rel="stylesheet" href="../css/mock.css"></head>
+ <body>
+-<!-- 要件：FR-003、FR-004、FR-005、FR-006、FR-012、FR-013 -->
++<!-- 要件：FR-003、FR-004、FR-005、FR-006、FR-009、FR-012、FR-013 -->
+ <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
+ <main>
+ <ol class="steps"><li class="">1 注文番号</li><li class="">2 商品</li><li class="on">3 理由</li><li class="">4 返送方法</li><li class="">5 確認</li></ol>
+diff --git a/support-desk/04_mock/screen/03_confirm.html b/support-desk/04_mock/screen/03_confirm.html
+index 4449701..deb34fa 100644
+--- a/support-desk/04_mock/screen/03_confirm.html
++++ b/support-desk/04_mock/screen/03_confirm.html
+@@ -1,7 +1,7 @@
+ <!DOCTYPE html>
+ <html lang="ja"><head><meta charset="utf-8"><title>内容の確認と登録（架空の例）</title><link rel="stylesheet" href="../css/mock.css"></head>
+ <body>
+-<!-- 要件：FR-011、FR-012、FR-013、NFR-001、NFR-002 -->
++<!-- 要件：FR-009、FR-011、FR-012、FR-013、NFR-001、NFR-002 -->
+ <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
+ <main>
+ <ol class="steps"><li class="">1 注文番号</li><li class="">2 商品</li><li class="">3 理由</li><li class="">4 返送方法</li><li class="on">5 確認</li></ol>
+diff --git a/support-desk/04_mock/screen/04_history.html b/support-desk/04_mock/screen/04_history.html
+index 2e6b0aa..40c9ffc 100644
+--- a/support-desk/04_mock/screen/04_history.html
++++ b/support-desk/04_mock/screen/04_history.html
+@@ -1,7 +1,7 @@
+ <!DOCTYPE html>
+ <html lang="ja"><head><meta charset="utf-8"><title>同じ注文の過去の問い合わせ（架空の例）</title><link rel="stylesheet" href="../css/mock.css"></head>
+ <body>
+-<!-- 要件：FR-008、NFR-001 -->
++<!-- 要件：FR-008、FR-009、NFR-001 -->
+ <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><span class="size">文字：<button data-size="s">小</button><button data-size="m">中</button><button data-size="l">大</button></span></header>
+ <main>
+ 

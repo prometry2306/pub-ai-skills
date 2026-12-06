@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI駆動開発 レディネスチェック（20問・5段階）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 設計方針</a></li><li><a href="#2">2. 回答方法（回答者への説明文）</a></li><li><a href="#3-20">3. 設問（20問）</a><ul><li><a href="#c1-ai3">C1 AI方針の明確化と周知（3問）</a></li><li><a href="#c2-3">C2 健全なデータエコシステム（3問）</a></li><li><a href="#c3-ai3">C3 AIがアクセスできる社内データ（3問）</a></li><li><a href="#c4-3">C4 強固なバージョン管理（3問）</a></li><li><a href="#c5-3">C5 小さいバッチで進める（3問）</a></li><li><a href="#c6-2">C6 エンドユーザー中心（2問）</a></li><li><a href="#c7-3">C7 質の高い社内プラットフォーム（3問）</a></li></ul></li><li><a href="#4">4. 集計</a><ul><li><a href="#4-1">4-1. 能力別スコア</a></li><li><a href="#4-2-3">4-2. 必ず併記する3つ</a></li><li><a href="#4-3">4-3. レディネス判定（仮）</a></li><li><a href="#4-4">4-4. レッドフラグ（総合平均に関わらず着手不能）</a></li></ul></li><li><a href="#5">5. 読み方</a><ul><li><a href="#5-1">5-1. 低いこと自体は問題ではない</a></li><li><a href="#5-2-c2c7">5-2. C2・C7が低くても慌てない</a></li><li><a href="#5-3">5-3. 回答者間のばらつきを見る（二次指標）</a></li><li><a href="#5-4">5-4. この診断でできないこと</a></li></ul></li><li><a href="#6">6. 最低限やっておくべき組織開発（着手順）</a></li><li><a href="#7">7. 未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="ai-205">AI駆動開発 レディネスチェック（20問・5段階）</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="04_assessment-pillars.html">04_assessment-pillars.md</a> の <strong>S1簡易診断の実体</strong>。<a href="14_dora-org-transformation.html">14_dora-org-transformation.md</a> の AI Capabilities Model 7能力をスコア化する</li>
+<li>用途：<strong>初回接点</strong>。営業段階でクライアントに短時間で回答してもらい、着手可否と着手順を判定する</li>
+<li>所要：回答20〜30分／集計・報告 0.5〜1人日</li>
+<li>実施ツール：<strong><a href="15_readiness-check-tool.html">15_readiness-check-tool.html</a></strong>（単一HTML・外部依存なし。ブラウザで開くだけで動作し、閉域環境にも配布可）</li>
+<li>状態：<strong>ドラフト（未検証）</strong>。閾値は仮置き</li>
+</ul>
+<hr />
+<h2 id="1">1. 設計方針</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>方針</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>「そう思う／思わない」を使わない</strong></td>
+<td>5段階に<strong>観察可能な事実</strong>を書き、最も近いものを選ばせる（行動基準評価）。自己申告の甘さを構造的に減らす</td>
+</tr>
+<tr>
+<td><strong>証拠欄を必須にする</strong></td>
+<td>各問に「そう判断した根拠」を1行記入。<strong>書けない項目は保留扱い</strong>とし、スコアから除外して要確認フラグを立てる</td>
+</tr>
+<tr>
+<td><strong>複数名に回答させ、ばらつきを見る</strong></td>
+<td>3〜5名（マネジメント／リード／実装者）。<strong>回答が割れること自体が情報</strong>（5-3）</td>
+</tr>
+<tr>
+<td><strong>平均に隠さない</strong></td>
+<td>総合平均と<strong>最低能力スコア</strong>を必ず併記。本系列の最小値方式と整合させる</td>
+</tr>
+<tr>
+<td>設問は7能力に紐づける</td>
+<td><a href="14_dora-org-transformation.html">14</a> の枠組みをそのまま使い、共通言語として機能させる</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2">2. 回答方法（回答者への説明文）</h2>
+<blockquote>
+<p>各設問について、<strong>あなたの組織の実態に最も近い段階</strong>を1〜5から選んでください。理想や方針ではなく、<strong>直近6か月に実際に起きたこと</strong>で判断してください。
+各設問の「根拠」欄に、そう判断した具体的な事実を1行書いてください。<strong>書けない場合は空欄のままで構いません</strong>（分からないことが分かるのも結果のうちです）。
+1（低い）が悪い評価という意味ではありません。正確な現状把握が目的です。</p>
+</blockquote>
+<p><strong>1・3・5に基準を置き、2と4はその中間</strong>として選択してください。</p>
+<hr />
+<h2 id="3-20">3. 設問（20問）</h2>
+<h3 id="c1-ai3">C1 AI方針の明確化と周知（3問）</h3>
+<p><strong>Q1. 生成AI・AIエージェントの業務利用に関する方針</strong>
+- 1：方針が存在しない、または「禁止」だけが伝わっている
+- 3：方針は文書化されているが、周知されておらず現場は内容を知らない
+- 5：文書化され周知され、<strong>何をしてよく何が禁止かを現場が説明できる</strong></p>
+<p><strong>Q2. 判断に迷ったときの相談先</strong>
+- 1：どこに聞けばよいか分からない
+- 3：相談先はあるが、回答に時間がかかる／前例で判断が変わる
+- 5：相談先が明確で、判断基準が蓄積・共有されている</p>
+<p><strong>Q3. 私物端末・個人アカウントでの利用（隠れ利用）</strong>
+- 1：起きている、または起きているか把握できていない
+- 3：把握しており、業務端末での利用手段を整備中
+- 5：業務端末で正規に利用できるため、隠れ利用の動機がない</p>
+<h3 id="c2-3">C2 健全なデータエコシステム（3問）</h3>
+<p><strong>Q4. 開発・運用のデータ（課題管理、レビュー履歴、障害記録）の所在</strong>
+- 1：担当者の手元やメールに散在している
+- 3：ツールに入っているが、部署・案件ごとに別々で横断できない
+- 5：一元化されており、過去の経緯を誰でも辿れる</p>
+<p><strong>Q5. 用語・ID・名称の統一</strong>
+- 1：同じ対象が資料ごとに別の名前で書かれている
+- 3：主要な用語は揃っているが、用語集は保守されていない
+- 5：用語集があり、実際に参照・更新されている</p>
+<p><strong>Q6. データ利用のルール（機密・個人情報の取扱い）</strong>
+- 1：ルールがない、または古く実態に合っていない
+- 3：ルールはあるが、AI利用の文脈が想定されていない
+- 5：AI利用を想定したルールがあり、直近1年以内に見直されている</p>
+<h3 id="c3-ai3">C3 AIがアクセスできる社内データ（3問）</h3>
+<p><strong>Q7. 設計書・仕様書の存在</strong>
+- 1：ほとんど存在しない、または実装と大きく乖離している
+- 3：存在するが更新が止まっており、正しさが保証できない
+- 5：存在し、変更時に更新される運用が回っている</p>
+<p><strong>Q8. 「これが正である」資料の特定しやすさ</strong>
+- 1：どれが最新か分からない（「最新版_v3_final」が並ぶ）
+- 3：詳しい人に聞けば分かる
+- 5：初めての人でも5分以内に正本に辿り着ける</p>
+<p><strong>Q9. AIツールから社内資料・コードへのアクセス</strong>
+- 1：技術的にも規程上も不可能
+- 3：一部可能だが、都度申請や手作業のコピーが必要
+- 5：安全な形で参照できる経路が用意されている</p>
+<h3 id="c4-3">C4 強固なバージョン管理（3問）</h3>
+<p><strong>Q10. バージョン管理の適用範囲</strong>
+- 1：使っていない、または一部のコードのみ
+- 3：コードは管理されているが、設定・スクリプト・ドキュメントは対象外
+- 5：コード・設定・主要ドキュメントを含めて管理されている</p>
+<p><strong>Q11. コミットの粒度と頻度</strong>
+- 1：週単位・機能単位でまとめて記録している
+- 3：日次程度で記録している
+- 5：1日複数回、意味のある単位で記録している</p>
+<p><strong>Q12. ロールバック</strong>
+- 1：切り戻し手順が確立していない／実行したことがない
+- 3：手順はあるが、実行に時間がかかり心理的な抵抗がある
+- 5：日常的に安全に切り戻せる（実績がある）</p>
+<h3 id="c5-3">C5 小さいバッチで進める（3問）</h3>
+<p><strong>Q13. 1回のリリースに含まれる変更量</strong>
+- 1：数か月分をまとめてリリースする
+- 3：月次程度でまとめている
+- 5：小さい変更を随時リリースできる</p>
+<p><strong>Q14. 作業単位の分割</strong>
+- 1：「〇〇機能一式」のような大きな単位で着手する
+- 3：分割はするが、着手後に膨らむことが多い
+- 5：数日で完了する単位に分割してから着手する習慣がある</p>
+<p><strong>Q15. レビューの単位</strong>
+- 1：完成後にまとめて確認する
+- 3：区切りごとに確認するが、対象が大きく形式的になりがち
+- 5：小さい単位で確認しており、指摘が具体的に出る</p>
+<h3 id="c6-2">C6 エンドユーザー中心（2問）</h3>
+<p><strong>Q16. 開発着手時の目的の明確さ</strong>
+- 1：依頼された内容を作ることが目的になっている
+- 3：目的は語られるが、文書として残らない
+- 5：<strong>何が達成できたら成功かが文書化され、関係者が同じ答えを言える</strong></p>
+<p><strong>Q17. 利用者からのフィードバック</strong>
+- 1：リリース後の反応を把握する手段がない
+- 3：問い合わせ・障害としては届くが、改善に繋がっていない
+- 5：利用状況・評価を把握し、次の判断に使っている</p>
+<h3 id="c7-3">C7 質の高い社内プラットフォーム（3問）</h3>
+<p><strong>Q18. 自動テスト</strong>
+- 1：ほぼ存在しない
+- 3：存在するが、落ちたまま放置されているものがある／信頼されていない
+- 5：整備され、落ちたら止まる運用になっている</p>
+<p><strong>Q19. CI／自動チェックの実行</strong>
+- 1：仕組みがない（手動で確認している）
+- 3：あるが実行に時間がかかる／一部でしか動いていない
+- 5：変更のたびに自動実行され、短時間で結果が返る</p>
+<p><strong>Q20. 開発環境の再現性</strong>
+- 1：構築手順が属人的で、新メンバーの立ち上げに数日かかる
+- 3：手順書はあるが、その通りにやっても詰まることがある
+- 5：手順が自動化されており、誰でも同じ環境を再現できる</p>
+<hr />
+<h2 id="4">4. 集計</h2>
+<h3 id="4-1">4-1. 能力別スコア</h3>
+<p>各能力の設問の<strong>平均</strong>（小数第1位）。無回答（保留）は分母から除外し、<strong>保留件数を併記する</strong>。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>能力</th>
+<th>設問</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1 AI方針の明確化と周知</td>
+<td>Q1〜Q3</td>
+</tr>
+<tr>
+<td>C2 健全なデータエコシステム</td>
+<td>Q4〜Q6</td>
+</tr>
+<tr>
+<td>C3 AIがアクセスできる社内データ</td>
+<td>Q7〜Q9</td>
+</tr>
+<tr>
+<td>C4 強固なバージョン管理</td>
+<td>Q10〜Q12</td>
+</tr>
+<tr>
+<td>C5 小さいバッチで進める</td>
+<td>Q13〜Q15</td>
+</tr>
+<tr>
+<td>C6 エンドユーザー中心</td>
+<td>Q16〜Q17</td>
+</tr>
+<tr>
+<td>C7 質の高い社内プラットフォーム</td>
+<td>Q18〜Q20</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-2-3">4-2. 必ず併記する3つ</h3>
+<ol>
+<li><strong>総合平均</strong>（20問の平均）</li>
+<li><strong>最低能力スコアとその能力名</strong> ＝ ボトルネック。フェーズ2の最優先着手点</li>
+<li><strong>「1」が付いた設問の一覧</strong> ＝ 平均に関わらず個別に扱う</li>
+</ol>
+<p><strong>平均だけを報告してはいけない。</strong> 高得点の能力にボトルネックが隠れる（本系列共通の方針）。</p>
+<h3 id="4-3">4-3. レディネス判定（<strong>仮</strong>）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>総合平均</th>
+<th>判定</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>4.0以上</strong></td>
+<td>適用可能</td>
+<td>着手してよい。<a href="04_assessment-pillars.html">04</a> S2標準診断へ進む</td>
+</tr>
+<tr>
+<td><strong>3.0〜3.9</strong></td>
+<td>条件付き</td>
+<td>ボトルネック能力を先に手当てすれば着手可</td>
+</tr>
+<tr>
+<td><strong>2.0〜2.9</strong></td>
+<td>土台構築が先</td>
+<td><a href="02_support-plan.html">02</a> フェーズ2から。AI利用の本格展開は保留</td>
+</tr>
+<tr>
+<td><strong>2.0未満</strong></td>
+<td>着手不能</td>
+<td>組織開発が先行（6章）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="4-4">4-4. レッドフラグ（総合平均に関わらず着手不能）</h3>
+<p>以下は平均で埋め合わせできない。<strong>1つでも該当すれば「着手不能」と判定する。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>条件</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Q12（ロールバック）が2以下</strong></td>
+<td>切り戻せない環境にAI生成物を入れるのは危険。安全網なしでは事故が不可逆になる</td>
+</tr>
+<tr>
+<td><strong>Q16（目的の明確さ）が2以下</strong></td>
+<td>DORAは「ユーザー価値への焦点がなければ、AI採用は<strong>純粋に負の影響</strong>をもたらしうる」と明言している</td>
+</tr>
+<tr>
+<td><strong>Q1（AI方針）が1</strong></td>
+<td>使ってよいかが決まっていない。技術の問題ではなく意思決定の問題</td>
+</tr>
+<tr>
+<td><strong>Q9（アクセス）が1かつ改善見込みなし</strong></td>
+<td>AIに渡せる情報が何もない。<a href="09_pillar5-privacy-constraints.html">09</a> 6-1の迂回策も使えない</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5">5. 読み方</h2>
+<h3 id="5-1">5-1. 低いこと自体は問題ではない</h3>
+<p>低スコアは「導入できない」ではなく「<strong>どこから着手すべきかが分かった</strong>」という結果。報告時にこれを最初に言う。駄目出しと受け取られた時点で、以降の協力が得られなくなる。</p>
+<h3 id="5-2-c2c7">5-2. C2・C7が低くても慌てない</h3>
+<p>データエコシステム（C2）と社内プラットフォーム（C7）は<strong>投資が必要な項目</strong>であり、短期には上がらない。ここが低いことを理由に着手を止める必要はない。優先すべきは6章の順序。</p>
+<h3 id="5-3">5-3. 回答者間のばらつきを見る（<strong>二次指標</strong>）</h3>
+<p>同じ設問で回答が2段階以上割れた場合、<strong>そのこと自体が発見</strong>である。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ばらつきの出方</th>
+<th>示唆</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C1（方針）で割れる</td>
+<td>方針が周知されていない。<strong>能力1の定義そのものが「明確化</strong>と<strong>周知」であり、割れた時点で低評価が妥当</strong></td>
+</tr>
+<tr>
+<td>管理層が高く、実装者が低い</td>
+<td>制度は存在するが現場で機能していない（<a href="06_pillar2-requirements.html">06</a> の形骸化型の兆候）</td>
+</tr>
+<tr>
+<td>実装者間で割れる</td>
+<td>案件・チームによって実態が違う。<strong>全社一律の導入計画が立たない</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>運用：割れた設問は、低い側の値を採用する。</strong> 楽観側に寄せると診断の意味がなくなる。</p>
+<h3 id="5-4">5-4. この診断でできないこと</h3>
+<p>自己申告である以上、<a href="06_pillar2-requirements.html">06</a> の<strong>形骸化型は検出できない</strong>。「制度はあるが中身がない」状態は、実技課題を含む S2標準診断でしか判別できない。<strong>S1の結果を能力の証明として扱わない。</strong></p>
+<hr />
+<h2 id="6">6. 最低限やっておくべき組織開発（着手順）</h2>
+<p>スコアが低い場合に、AI導入より先に着手する項目。<strong>安く済むもの、かつ他の前提になるものから並べてある。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>順</th>
+<th>やること</th>
+<th>対応</th>
+<th>コスト</th>
+<th>なぜ先か</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td><strong>目的と成功条件を文書化する</strong></td>
+<td>C6 / Q16</td>
+<td>低（ワークショップ半日）</td>
+<td>これがないと他の投資がすべて無駄になる。DORAが「負の影響」と警告した状態を先に解消する</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td><strong>AI利用方針を1枚で明文化し、周知する</strong></td>
+<td>C1 / Q1〜Q3</td>
+<td>低（文書1枚＋説明会）</td>
+<td>禁止か許可かが決まらない限り誰も動けない。<strong>曖昧なままだと隠れ利用か萎縮のどちらかになる</strong></td>
+</tr>
+<tr>
+<td><strong>3</strong></td>
+<td><strong>意思決定者と運用オーナーを決める</strong></td>
+<td>柱6</td>
+<td>低（人事的な決定のみ）</td>
+<td>決裁が回らないと、以降すべてが止まる</td>
+</tr>
+<tr>
+<td><strong>4</strong></td>
+<td><strong>バージョン管理とロールバックを機能させる</strong></td>
+<td>C4 / Q10〜Q12</td>
+<td>中（習慣の変更）</td>
+<td><strong>唯一の安全網</strong>。ここが立つまでAI生成物を本番に入れない</td>
+</tr>
+<tr>
+<td><strong>5</strong></td>
+<td><strong>作業とリリースの単位を小さくする</strong></td>
+<td>C5 / Q13〜Q15</td>
+<td>中（プロセスの変更）</td>
+<td>レビュー可能性の前提。大きい塊は人もAIも判定できない</td>
+</tr>
+<tr>
+<td>6以降</td>
+<td>正本の一元化、自動テスト、社内プラットフォーム</td>
+<td>C2 / C3 / C7</td>
+<td>高</td>
+<td>投資が必要。<strong>1〜5が終わってから判断してよい</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>1〜3は文書と決定だけで終わる。</strong> 予算も工数もほとんど要らない。<strong>ここに着手していない組織にツール導入の話をしても意味がない</strong>、というのがこのチェックの最も実用的な使いどころになる。</p>
+<hr />
+<h2 id="7">7. 未確定・要検討</h2>
+<ul>
+<li>閾値（4.0／3.0／2.0）の校正。実案件2〜3件に当てるまで対外的な断定に使わない</li>
+<li>設問の重み付け（現状は全問等価。C4・C6を重くする案があるが、レッドフラグで代替している）</li>
+<li>回答者の最小人数（3名を想定しているが、小規模組織では成立しない）</li>
+<li><del>採点ツール化</del> → HTML版を作成済み。Excel版が必要かは配布先次第で判断</li>
+<li>S1の結果から S2標準診断の見積りを自動で出す導線</li>
+<li>業種別の設問差し替え（<a href="10_industry-banking.html">10</a> の銀行版チェック項目 BK-1〜8 をどう接続するか）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

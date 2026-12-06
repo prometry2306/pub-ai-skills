@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IPA「AIの利用をめぐるサイバーリスク」の整理</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 位置づけ</a></li><li><a href="#2-ipa-4">2. IPA が挙げるリスクの4類型</a></li><li><a href="#3-p1617">3. リスクの詳細（p.16〜17）</a></li><li><a href="#4-p17">4. 事例と傾向（p.17）</a></li><li><a href="#5-p1718">5. 対策（p.17〜18）</a><ul><li><a href="#51">5.1 経営者層</a></li><li><a href="#52">5.2 システム管理者・従業員・職員</a></li></ul></li><li><a href="#6-p1920">6. コラムの要点（p.19〜20）</a><ul><li><a href="#61">6.1 見通し</a></li><li><a href="#62-ai">6.2 AI を悪用した攻撃</a></li><li><a href="#63-ai">6.3 AI システム固有の脆弱性</a></li><li><a href="#64">6.4 従来型の脆弱性と開発プロセスへの攻撃</a></li><li><a href="#65">6.5 結論</a></li></ul></li><li><a href="#7">7. 本資料（アウトライン）への示唆</a><ul><li><a href="#71-ipa">7.1 IPA の整理でカバーされている範囲</a></li><li><a href="#72">7.2 本資料で補うべき点</a></li></ul></li><li><a href="#8">8. 使うときの注意</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="ipaai">IPA「AIの利用をめぐるサイバーリスク」の整理</h1>
+<ul>
+<li>親ノート：<a href="0923_ai-security-governance_outline.html">0923_ai-security-governance_outline.md</a> ／ 導入章：<a href="0923_ai-security-governance_00_intro.html">0923_ai-security-governance_00_intro.md</a></li>
+<li>出典：情報処理推進機構（IPA）「情報セキュリティ10大脅威 2026」解説書［組織編］（2026-03-12 初版、2026-04-11 四版。全64ページ）</li>
+<li>該当箇所：3位「AIの利用をめぐるサイバーリスク」p.16〜18、コラム「AIとサイバーセキュリティ〜脅威の現在地と見通し〜」p.19〜20</li>
+<li>掲載ページ：<a href="https://www.ipa.go.jp/security/10threats/10threats2026.html">https://www.ipa.go.jp/security/10threats/10threats2026.html</a></li>
+<li>PDF：<a href="https://www.ipa.go.jp/security/10threats/omgdg50000008fi8-att/kaisetsu_2026_soshiki.pdf">https://www.ipa.go.jp/security/10threats/omgdg50000008fi8-att/kaisetsu_2026_soshiki.pdf</a></li>
+<li>確認日：2026-09-23（四版の PDF 本文から直接確認）</li>
+<li>本ノートは IPA 公開資料を基に要約・再構成したもの。原文の表現とは異なる。正確な記述は原典を参照すること</li>
+</ul>
+<hr />
+<h2 id="1">1. 位置づけ</h2>
+<ul>
+<li>組織編で<strong>初選出・3位</strong>。1位「ランサム攻撃による被害」、2位「サプライチェーンや委託先を狙った攻撃」に次ぐ</li>
+<li>順位は危険度ではない。約250名の選考会が、前年（2025年）に社会的影響が大きかったと判断した順である</li>
+<li>IPA は選出の背景として、AIをめぐるリスクが多岐にわたることを挙げている</li>
+</ul>
+<h2 id="2-ipa-4">2. IPA が挙げるリスクの4類型</h2>
+<p>冒頭の定義では、AIに対する理解不足から生じる問題として、次の4つを挙げている。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>類型</th>
+<th>内容</th>
+<th>本資料の章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>他者の権利侵害</td>
+<td>著作権侵害など（脚注はディズニーによる Google 提訴の報道）</td>
+<td>2. 利用規定</td>
+</tr>
+<tr>
+<td>2</td>
+<td>情報漏えい</td>
+<td>業務データを AI サービスに入力して社外へ出してしまう</td>
+<td>2・3・4</td>
+</tr>
+<tr>
+<td>3</td>
+<td>出力の鵜呑み</td>
+<td>AI が加工・生成した結果を検証せずに使うことで生じる問題</td>
+<td>2. 利用規定</td>
+</tr>
+<tr>
+<td>4</td>
+<td>攻撃の容易化・巧妙化</td>
+<td>攻撃者が AI を悪用し、攻撃の敷居が下がり手口が高度になる</td>
+<td>4. ゼロトラスト</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-p1617">3. リスクの詳細（p.16〜17）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>リスク</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>シャドーAI による情報漏えい</strong></td>
+<td>職場で AI サービスが用意されていないと、従業員が個人で使っている AI を業務に持ち込む。持ち出し禁止のデータを入力すれば漏えいになる。組織が個人アカウントでの利用を<strong>把握できないこと自体</strong>もリスクである</td>
+</tr>
+<tr>
+<td><strong>ハルシネーション</strong></td>
+<td>対話型 AI は架空の情報を事実のように提示することがある。手軽さから過度に頼り、誤りを鵜呑みにするおそれがある。利用者による生成結果の精査が必要</td>
+</tr>
+<tr>
+<td><strong>AI を助力にした攻撃の増加</strong></td>
+<td>翻訳能力の向上で、フィッシング文面などを標的の母国語で違和感なく作れるようになり、言語の壁が実質的になくなった。攻撃の補助に AI を使うことで、インシデントの頻度・件数が増え、攻撃の平均的な技術水準も上がっている</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-p17">4. 事例と傾向（p.17）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>時期</th>
+<th>事例</th>
+<th>IPA の出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2025年</td>
+<td>業務で生成 AI にデータをコピー＆ペーストして入力する利用者が77%、そのうち82%は組織が管理していないアカウントだった（米国企業の調査）</td>
+<td>LayerX Security の調査（The Hacker News の報道経由）</td>
+</tr>
+<tr>
+<td>2025年1月</td>
+<td>米国テキサス州で、弁護士が生成 AI で作った意見書に実在しない判例が含まれていたことが公聴会で判明。弁護士はハルシネーションの可能性を知らなかった</td>
+<td>JBpress</td>
+</tr>
+<tr>
+<td>2025年2月</td>
+<td>不正入手した ID・パスワードで携帯電話回線を契約するプログラムを生成 AI の補助で自作したとして、中高生3人が逮捕された</td>
+<td>日本経済新聞</td>
+</tr>
+<tr>
+<td>2025年6月</td>
+<td>Microsoft 365 Copilot の脆弱性「EchoLeak」。外部から注入された不正プロンプトにより、Copilot に許可した社内の秘密データが流出しうる（修正済み）</td>
+<td>ITmedia</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-p1718">5. 対策（p.17〜18）</h2>
+<p>IPA は、AI事業者ガイドラインでいう「<strong>AI利用者</strong>」の立場での対策として整理している。</p>
+<h3 id="51">5.1 経営者層</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対策</th>
+<th>具体策</th>
+<th>本資料の章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>シャドーAI の回避</td>
+<td>未許可・未認可の AI サービス利用の禁止。そのうえで、組織として AI サービスの利用を検討する</td>
+<td>3</td>
+</tr>
+<tr>
+<td>AI ガバナンスと利用規定の整備</td>
+<td>AI事業者ガイドライン等の参照・準拠／個人アカウントでの業務利用の制限／規程違反時のペナルティの明確化／入力データを学習に使わせないオプトアウト設定の徹底</td>
+<td>1・2</td>
+</tr>
+<tr>
+<td>契約時の約款確認</td>
+<td>AI サービス契約時に約款を確認する</td>
+<td>2</td>
+</tr>
+<tr>
+<td>専門家・相談窓口の確保</td>
+<td>トラブル発生に備える</td>
+<td>1</td>
+</tr>
+<tr>
+<td>決裁・承認プロセスの強化</td>
+<td>複数名によるチェックを規程化し運用を徹底する（高度化するソーシャルエンジニアリングへの備え）</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52">5.2 システム管理者・従業員・職員</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対策</th>
+<th>具体策</th>
+<th>本資料の章</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI 利用のセキュリティ強化</td>
+<td>IT 資産管理・構成管理を行い、通信ログや CASB で AI サービスの利用状況と未管理の利用を把握する／AI 悪用による不正アクセスやソーシャルエンジニアリングを抑えるため多要素認証（MFA）を徹底する</td>
+<td>3・4</td>
+</tr>
+<tr>
+<td>セキュリティ対策全般の点検・強化</td>
+<td>攻撃の高度化・効率化を踏まえて既存対策を見直す</td>
+<td>4</td>
+</tr>
+<tr>
+<td>AI 利用教育の徹底</td>
+<td>講習プログラムの用意／社内の秘密情報を安易に入力しない／出力が指示どおりとは限らないこと・ハルシネーションがあることを理解する／AI への過剰な依存に注意する</td>
+<td>2</td>
+</tr>
+<tr>
+<td>最新の手口・動向の把握</td>
+<td>―</td>
+<td>1</td>
+</tr>
+<tr>
+<td>被害後の対応</td>
+<td>報告・連絡・相談を行い、整備した体制に基づいて対応する</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6-p1920">6. コラムの要点（p.19〜20）</h2>
+<p>コラムは、AI による脅威を「<strong>既存の脅威の増幅</strong>」と「<strong>AI 固有の弱点を突く攻撃</strong>」に分けて論じている。</p>
+<h3 id="61">6.1 見通し</h3>
+<ul>
+<li>英国 NCSC は、2027年にかけて AI がサイバー攻撃の脅威を質・量ともに増大させると予測している</li>
+<li>特に、ゼロデイ脆弱性の発見と攻撃コード開発が加速し、修正プログラム公開から攻撃までの時間が短くなることが懸念される</li>
+<li>防御側でも、AI を活用できるかどうかで格差が広がり、対応が遅れたシステムのリスクが高まる</li>
+</ul>
+<h3 id="62-ai">6.2 AI を悪用した攻撃</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>事例</th>
+<th>要点</th>
+<th>IPA の出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>国家支援型アクターによる Claude Code の悪用</td>
+<td>偵察・脆弱性発見・認証情報窃取・データ分析の80〜90%を AI が自律的に実行した</td>
+<td>Anthropic</td>
+</tr>
+<tr>
+<td>実行中に AI を使うマルウェア（PROMPTFLUX、PROMPTSTEAL など）</td>
+<td>実行時に AI へ問い合わせ、難読化コードや窃取コマンドを動的に生成して検知を逃れる</td>
+<td>Google Threat Intelligence Group</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="63-ai">6.3 AI システム固有の脆弱性</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>事例</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>EchoLeak（Microsoft 365 Copilot）</td>
+<td>メール等に仕込んだ不可視のプロンプトを RAG で読み込ませ、操作なしに秘密情報を外部へ送らせる</td>
+</tr>
+<tr>
+<td>HashJack（AI ブラウザ）</td>
+<td>URL の末尾に悪意ある命令を隠し、URL 全体を読む AI ブラウザにフィッシング誘導などをさせる（Cato Networks が発見）</td>
+</tr>
+<tr>
+<td>MCP サーバー</td>
+<td>営業秘密を含むデータと、Web 検索結果など信頼できない情報が混ざることで、外部入力による不正操作のリスクが高まる（Pynt の調査）</td>
+</tr>
+</tbody>
+</table></div>
+<p>これらに共通するのが<strong>間接プロンプトインジェクション</strong>である。AI が処理の途中で自ら参照したデータに不正な指示が含まれ、それを取り込むことで攻撃が成立する。IPA は「技術的な対策で完璧なものは知られていない」とし、<strong>AI が参照するデータを外部由来の危険なデータで汚染させない配慮</strong>が必要だとしている。</p>
+<h3 id="64">6.4 従来型の脆弱性と開発プロセスへの攻撃</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>事例</th>
+<th>要点</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DeepSeek のデータベース、AI コンパニオンアプリのメッセージ基盤（Kafka）</td>
+<td>認証なしでインターネットに公開され、機密データが流出。AI の欠陥ではなく基本的なセキュリティ管理の不備</td>
+</tr>
+<tr>
+<td>AI コードエディタ Cursor</td>
+<td>README 等に埋め込んだ指示で、開発者の権限で任意のコードを実行させる間接プロンプトインジェクションの脆弱性</td>
+</tr>
+<tr>
+<td>ハルシネーションを悪用したサプライチェーン攻撃（Koi Security の報告）</td>
+<td>AI が提案しそうな実在しないパッケージ名でマルウェアを登録し、開発者にインストールさせる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="65">6.5 結論</h3>
+<ul>
+<li>間接プロンプトインジェクションは AI 固有の新しい攻撃である</li>
+<li>それ以外の大部分は、<strong>従来の攻撃が AI で半自動化・高速化されたもの</strong>であり、従来のサイバーセキュリティ対策が有効である</li>
+<li>AI の技術は数か月で状況が変わりうる。基本を押さえつつ、予断を持たずに最新の状況を注視する姿勢が求められる</li>
+</ul>
+<hr />
+<h2 id="7">7. 本資料（アウトライン）への示唆</h2>
+<h3 id="71-ipa">7.1 IPA の整理でカバーされている範囲</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>本資料の章</th>
+<th>IPA の該当箇所</th>
+<th>カバー度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. AIガバナンス</td>
+<td>経営者層の対策（ガバナンス整備、相談窓口、決裁プロセス）</td>
+<td>方針レベルで言及あり</td>
+</tr>
+<tr>
+<td>2. AI利用規定</td>
+<td>利用規定、個人アカウント制限、オプトアウト、約款確認、教育</td>
+<td><strong>厚い</strong></td>
+</tr>
+<tr>
+<td>3. Shadow AI 対策</td>
+<td>シャドーAI のリスク、禁止と代替手段の検討、CASB・通信ログによる把握</td>
+<td><strong>厚い</strong></td>
+</tr>
+<tr>
+<td>4. AI時代のゼロトラスト</td>
+<td>MFA、既存対策の点検、参照データを汚染させない配慮</td>
+<td>考え方のみ。具体的な技術統制は少ない</td>
+</tr>
+<tr>
+<td>5. AI Identity ガバナンス</td>
+<td>コラムで MCP や Cursor の事例に触れるのみ</td>
+<td><strong>ほぼない</strong></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="72">7.2 本資料で補うべき点</h3>
+<ul>
+<li><strong>IPA の対策は「AI利用者」の立場に限られている。</strong> 自社で AI を組み込んだシステムやエージェントを提供・運用する立場の対策は、AI事業者ガイドラインの「AI提供者」向けの記述や OWASP で補う必要がある</li>
+<li><strong>エージェントの権限管理（第5章）は IPA の対策に含まれていない。</strong> コラムが指摘する「開発者の権限で任意のコードを実行させる」「MCP で信頼できない情報が混ざる」という問題への答えが、第5章の最小権限と承認の設計になる。ここが本資料の独自の価値になる</li>
+<li><strong>「禁止」だけでは終わらせない。</strong> IPA 自身も、シャドーAI の背景に「職場で AI が用意されていないこと」を挙げている。第3章では、禁止と正規の代替手段の提供を組にして示す</li>
+<li><strong>「従来の対策が有効」という結論は、第4章の出発点に使える。</strong> AI 固有の対策（間接プロンプトインジェクション）と、従来の対策の強化（MFA、資産管理、設定ミスの防止）を分けて論じる構成が自然である</li>
+</ul>
+<h2 id="8">8. 使うときの注意</h2>
+<ul>
+<li><strong>事例の出典はほとんどがニュース記事である。</strong> IPA は一次情報ではなく報道を引いている。本資料で数値を使う場合は、元の調査（例：77%・82% は LayerX Security の調査）まで遡って確認する。LayerX はブラウザセキュリティ製品のベンダーであり、ベンダー調査である点も併記する</li>
+<li><strong>解説書は改版されている</strong>（初版 2026-03-12 → 四版 2026-04-11）。引用時は版と確認日を明記する</li>
+<li><strong>引用のルール</strong>：IPA は資料の末尾で、IPA 資料を基にした内容には出典を明記し、一部改変した場合は「〜を基に作成」と書くよう求めている。本資料を配布する場合もこれに従う</li>
+<li>PDF のテキストは macOS の PDFKit で抽出した。図表内の文字は抽出できていない可能性がある</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>IPA「情報セキュリティ10大脅威 2026」 <a href="https://www.ipa.go.jp/security/10threats/10threats2026.html">https://www.ipa.go.jp/security/10threats/10threats2026.html</a></li>
+<li>IPA プレスリリース（2026-01-29） <a href="https://www.ipa.go.jp/pressrelease/2025/press20260129.html">https://www.ipa.go.jp/pressrelease/2025/press20260129.html</a></li>
+<li>解説書［組織編］PDF <a href="https://www.ipa.go.jp/security/10threats/omgdg50000008fi8-att/kaisetsu_2026_soshiki.pdf">https://www.ipa.go.jp/security/10threats/omgdg50000008fi8-att/kaisetsu_2026_soshiki.pdf</a></li>
+<li>以下は IPA が脚注で引いている主な資料</li>
+<li>NCSC「Impact of AI on cyber threat from now to 2027」 <a href="https://www.ncsc.gov.uk/report/impact-ai-cyber-threat-now-2027">https://www.ncsc.gov.uk/report/impact-ai-cyber-threat-now-2027</a></li>
+<li>Anthropic「Disrupting the first reported AI-orchestrated cyber espionage campaign」 <a href="https://www.anthropic.com/news/disrupting-AI-espionage">https://www.anthropic.com/news/disrupting-AI-espionage</a></li>
+<li>LayerX Security「Enterprise AI and SaaS Data Security Report 2025」 <a href="https://go.layerxsecurity.com/hubfs/LayerX_Enterprise_AI_and_SaaS_Data_Security_Report.pdf">https://go.layerxsecurity.com/hubfs/LayerX_Enterprise_AI_and_SaaS_Data_Security_Report.pdf</a></li>
+<li>Trend Micro「EchoLeak の調査結果を解説」 <a href="https://www.trendmicro.com/ja_jp/research/25/g/preventing-zero-click-ai-threats-insights-from-echoleak.html">https://www.trendmicro.com/ja_jp/research/25/g/preventing-zero-click-ai-threats-insights-from-echoleak.html</a></li>
+<li>Cato Networks「HashJack」 <a href="https://www.catonetworks.com/blog/cato-ctrl-hashjack-first-known-indirect-prompt-injection/">https://www.catonetworks.com/blog/cato-ctrl-hashjack-first-known-indirect-prompt-injection/</a></li>
+<li>Pynt「Quantifying Risk Exposure Across 281 MCPs」 <a href="https://www.pynt.io/resources-hub/mcp-security-research-2025">https://www.pynt.io/resources-hub/mcp-security-research-2025</a></li>
+<li>Koi Security「PhantomRaven」 <a href="https://www.koi.ai/blog/phantomraven-npm-malware-hidden-in-invisible-dependencies">https://www.koi.ai/blog/phantomraven-npm-malware-hidden-in-invisible-dependencies</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

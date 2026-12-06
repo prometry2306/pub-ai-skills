@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ハーネスとは何か — AI活用 入門者向けガイド</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1-3">1. 3行でわかる「ハーネス」</a></li><li><a href="#2-1">2. 第1章｜ハーネスとは何か</a><ul><li><a href="#claude-codecodex">実例｜Claude Code・Codexも公式に「ハーネス」と呼んでいる</a></li></ul></li><li><a href="#3-26">3. 第2章｜器の中身＝6つの部品</a><ul><li><a href="#1">部品1｜輪（エージェントループ）</a></li><li><a href="#2mcp">部品2｜手（ツール・MCP）</a></li><li><a href="#3">部品3｜目（フィードバックループ）</a></li><li><a href="#4">部品4｜紙（コンテキストウィンドウ）</a></li><li><a href="#5">部品5｜分身（サブエージェント）</a></li><li><a href="#6">部品6｜関所（パーミッション）</a></li><li><a href="#6_1">完成｜6つ合わせてハーネス</a></li></ul></li><li><a href="#4_1">4. 同じモデルでも、器（ハーネス）次第で成績が変わる</a></li><li><a href="#5-3">5. 第3章｜何から始める？＝フォルダ階層</a></li><li><a href="#6-330">6. まとめ｜今日からできる3ステップ（30分）</a></li><li><a href="#7">7. 総合評価（このガイドの使い方）</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="ai">ハーネスとは何か — AI活用 入門者向けガイド</h1>
+<ul>
+<li>元動画：『【完全入門】AIエージェントの根幹『ハーネス』を徹底解説。これを理解できていないとClaude CodeもCodexも使いこなせない。』</li>
+<li>チャンネル：チャエン【AI研究所】〜仕事で使える最新のAI情報を発信〜 Byデジライズ（茶圓将裕氏、株式会社デジライズ代表）</li>
+<li>公開日：2026/08/24　再生時間：16:03</li>
+<li>URL：<a href="https://www.youtube.com/watch?v=eGaQcjrv6IU">https://www.youtube.com/watch?v=eGaQcjrv6IU</a></li>
+<li>作成日：2026/09/04（動画の説明欄・字幕・一次情報の確認はこの日付時点のもの）</li>
+</ul>
+<blockquote>
+<p>動画自身の注記：「ハーネス」は業界でまだ定義が固まっていない言葉であり、この動画では Claude Code の用法＝「モデル以外の全部」という広い意味で使っている。</p>
+</blockquote>
+<hr />
+<h2 id="1-3">1. 3行でわかる「ハーネス」</h2>
+<ul>
+<li>AIエージェントが賢く見えるのは、AIモデルが賢いからではない。AIが出せるのは<strong>文字だけ</strong>である。</li>
+<li>実際にファイルを開き、書き換え、テストを走らせているのは、AIの外側にある「器」＝<strong>ハーネス</strong>である。</li>
+<li>覚える式はひとつだけ。<strong>エージェント＝モデル＋ハーネス</strong>。</li>
+</ul>
+<hr />
+<h2 id="2-1">2. 第1章｜ハーネスとは何か</h2>
+<p>語源は馬具の「ハーネス（馬を車につなぐ道具）」。AIエージェントの文脈では、<strong>AIモデルの外側にあって、モデルが出した文字を受け取り、実際の行動（ファイル操作・コマンド実行など）に変換する仕組み全体</strong>を指す。</p>
+<p>AIモデル（LLM）単体は、次に来るべき文字列を予測して出力するだけの存在であり、それ自体はファイルを開いたり書き換えたりできない。その「文字」を実際の操作に変換して実行するのがハーネスの役割である。</p>
+<h3 id="claude-codecodex">実例｜Claude Code・Codexも公式に「ハーネス」と呼んでいる</h3>
+<p>動画では、Claude Code・Codex CLI・Antigravity CLI・OpenHands などを例に、「モデル」と「ハーネス」は別物であると説明している（例：Claude Code＝Claudeモデル＋Anthropic製ハーネス、Codex CLI＝GPT系モデル＋OpenAI製ハーネス、Antigravity CLI＝Geminiほか＋Google製ハーネス、OpenHands＝モデルを選べるOSSのハーネス）。</p>
+<p>この「公式もハーネスと自称している」という動画の主張は、一次情報でも確認できた。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>提供元</th>
+<th>一次情報での定義（原文）</th>
+<th>出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic</td>
+<td>"An execution harness, in this context, is the surrounding structure that allows a model to run code, observe outputs, catch errors, and iterate."（実行ハーネスとは、モデルがコードを実行し、出力を観察し、エラーを捕捉し、反復するための周辺構造を指す）</td>
+<td><a href="https://www.claudeainews.com/news/anthropic-claude-builds-execution-harnesses">ClaudeAINews: Anthropic Explains How Claude Builds Its Own Execution Harnesses</a></td>
+</tr>
+<tr>
+<td>OpenAI</td>
+<td>"That surrounding execution system is the harness."（モデルを取り囲む実行システム全体がハーネスである）</td>
+<td><a href="https://developers.openai.com/blog/codex-as-a-platform">OpenAI Developers: Codex as a platform — build on the open agent harness</a></td>
+</tr>
+</tbody>
+</table></div>
+<p>両社とも「モデル本体」と「それを取り囲んで実際の作業をこなす実行システム」を明確に分けて説明しており、動画の定義（＝モデル以外の全部）とおおむね一致する。</p>
+<hr />
+<h2 id="3-26">3. 第2章｜器の中身＝6つの部品</h2>
+<p>動画は、ハーネスの中身を専門知識なしで理解できるよう、6つの部品にたとえて説明している。</p>
+<h3 id="1">部品1｜輪（エージェントループ）</h3>
+<p>AIが考える（LLM）→「この道具を使いたい」と文字で伝える→ハーネスが受け取って実行→結果を見てAIがまた考える、という輪をぐるぐる回し続ける仕組み。AIエージェントが1〜2時間も作業し続けられるのは、このループを回し続けているからである。</p>
+<h3 id="2mcp">部品2｜手（ツール・MCP）</h3>
+<p>AIが出せるのはあくまで文字（例：<code>Read src/app.py</code>という指示文）だけであり、それを受け取って実際に「読む・書き換える・実行する・検索する」という操作を行うのがハーネス側の役割＝「AIの手」。この手はMCP（Model Context Protocol）によって増やすことができる。</p>
+<h3 id="3">部品3｜目（フィードバックループ）</h3>
+<p><code>npm test</code>を実行して失敗（FAIL）した場合、エラー文（例：<code>TypeError line 42</code>）をそのままAIに見せ、AIが読んで自分で修正し、再度テストする。うまくいくまでこの往復を繰り返す仕組み。</p>
+<h3 id="4">部品4｜紙（コンテキストウィンドウ）</h3>
+<p>会話や実行結果は「一枚の長い紙」に書き足されていくが、この紙には上限（記憶の限界）がある。いっぱいになると、①まず古い実行結果から捨てる、②それでも足りなければ会話を要約する、という順で対処される。そのため、ずっと守ってほしいルールは会話中に伝えるのではなく、<code>CLAUDE.md</code>のような毎回読み込まれるファイルに書いておくべきとされる。</p>
+<h3 id="5">部品5｜分身（サブエージェント）</h3>
+<p>親エージェントの紙（コンテキスト）をきれいなまま保つため、調査作業は白紙の状態の分身（サブエージェント）にやらせ、親は結論だけを受け取る。調査の過程を親の記憶に残さないことで、記憶を節約する技。</p>
+<h3 id="6">部品6｜関所（パーミッション）</h3>
+<p>ファイルを「読む」操作はそのまま通す、「書き換える」操作は人に確認を求める、「まとめて削除する」操作は止める、といった判断を行う仕組み。</p>
+<p><strong>重要な注意点：</strong> この判断を行うのはハーネス（器）であり、AIモデル自身ではない。<code>CLAUDE.md</code>などに「これはやって」と書いても、それは単なる<strong>お願い</strong>であって強制力はなく、実際に止める・確認するという制御はハーネス側の設定で行う必要がある。</p>
+<h3 id="6_1">完成｜6つ合わせてハーネス</h3>
+<p>中心にLLM（言葉を生成するだけの存在）があり、その周りを「手（ツール）」「目（フィードバック）」「紙（コンテキスト）」「分身（サブエージェント）」「関所（パーミッション）」「輪（エージェントループ）」の6部品が取り囲むことで、ひとつのAIエージェントとして機能する、という構図。</p>
+<hr />
+<h2 id="4_1">4. 同じモデルでも、器（ハーネス）次第で成績が変わる</h2>
+<p>動画内では、同一課題に対して「専用に作った特化型ハーネス」が正解率42%、「Claude Codeの汎用ハーネスに載せただけ」が正解率78%（+36pt）というグラフが示されている。</p>
+<p>※この数値は動画内スライドの提示のみで、ベンチマーク名や測定条件の出典が画面上に明示されていなかったため、一次情報での裏取りはできていない。<strong>「モデルが同じでもハーネスの作り込みで成果が大きく変わりうる」という動画の主張の一例</strong>として参考程度に扱うのが妥当である。</p>
+<hr />
+<h2 id="5-3">5. 第3章｜何から始める？＝フォルダ階層</h2>
+<p>動画が最初の一歩として推すのは、派手な設定ではなく「フォルダ階層」の整備である。理由は次の3点。</p>
+<ol>
+<li><strong>開いたフォルダが世界のすべて</strong> — エージェントは、起動したフォルダの中身しか基本的に見えない。</li>
+<li><strong>置いたMDを最初に読む</strong> — <code>CLAUDE.md</code>などをフォルダに置いておくと、起動時に最初に読み込まれる。</li>
+<li><strong>索引がない＝名前で探す</strong> — 索引の仕組みがない場合、エージェントはファイル名を手がかりに探索する。</li>
+</ol>
+<hr />
+<h2 id="6-330">6. まとめ｜今日からできる3ステップ（30分）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>ステップ</th>
+<th>内容</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>STEP1</td>
+<td>1案件＝1フォルダにする。そのフォルダの中でエージェントを起動し、関係ないファイルを混在させない</td>
+<td><code>cd clients/pre-sales/山田製作所</code></td>
+</tr>
+<tr>
+<td>STEP2</td>
+<td>ファイル名を「日付・誰の・何」で付け直す。「最新」のような曖昧な名前を避け、検索できる名前にする</td>
+<td><code>20260825_山田製作所_第2回議事録.md</code></td>
+</tr>
+<tr>
+<td>STEP3</td>
+<td>フォルダの入口に<code>CLAUDE.md</code>を作り、守ってほしいことを3行だけ書く</td>
+<td><code>touch CLAUDE.md</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>全部合わせて所要時間は約30分、とされている。</p>
+<hr />
+<h2 id="7">7. 総合評価（このガイドの使い方）</h2>
+<ul>
+<li>「ハーネス」という言葉自体は業界共通の厳密な定義があるわけではないが、Anthropic・OpenAI双方の公式情報でも「モデルを取り囲み、実際の実行を担う周辺システム」という趣旨で使われており、動画の説明の骨子は一次情報と整合している。</li>
+<li>入門者がまず持つべき理解は「<strong>AIが賢い＝すごい結果が出る、ではなく、AIモデル＋それを取り囲むハーネスの組み合わせで結果が決まる</strong>」という視点。</li>
+<li>実務での次の一歩としては、動画が薦める「フォルダ階層の整備」「ファイル命名の統一」「<code>CLAUDE.md</code>への最低限のルール記載」の3点が、専門知識なしに今日から着手できる範囲として妥当である。</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>元動画：<a href="https://www.youtube.com/watch?v=eGaQcjrv6IU">https://www.youtube.com/watch?v=eGaQcjrv6IU</a></li>
+<li>Anthropic のハーネス説明（二次情報経由）：<a href="https://www.claudeainews.com/news/anthropic-claude-builds-execution-harnesses">https://www.claudeainews.com/news/anthropic-claude-builds-execution-harnesses</a></li>
+<li>OpenAI のハーネス説明（一次情報）：<a href="https://developers.openai.com/blog/codex-as-a-platform">https://developers.openai.com/blog/codex-as-a-platform</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

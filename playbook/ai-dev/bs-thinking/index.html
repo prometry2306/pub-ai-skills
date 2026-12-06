@@ -1,0 +1,381 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BS 思考（AI を「資産」として積む）のまとめ</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 収録一覧</a></li><li><a href="#2-bs-3">2. BS 思考とは（3ノートの要点）</a><ul><li><a href="#21">2.1 主張の核</a></li><li><a href="#22-2">2.2 作るものを2層に分ける</a></li><li><a href="#23-01">2.3 暗黙知の扱い（01）</a></li></ul></li><li><a href="#3">3. 検証で分かったこと（読むときの注意）</a></li><li><a href="#4">4. 実務での使い方（採用の順序）</a></li><li><a href="#5">5. 他のノートとの対応</a></li><li><a href="#6">6. 未確認の事項（集約）</a></li><li><a href="#7">7. 更新の手順</a></li></ul></details>
+<main>
+<h1 id="bs-ai">BS 思考（AI を「資産」として積む）のまとめ</h1>
+<ul>
+<li>作成日：2026-10-17（ノートの検証日は 2026-10-12）</li>
+<li>位置づけ：松尾研究所が提唱する「BS 思考」を、講演レポート、会計・知的資本の裏づけ、運用の副産物（ハーネス・Evals・トレース）の3本のノートで整理したものの入口。各ノートは、一次情報と突き合わせた検証ノート</li>
+<li>関連：導入の段取り・設計判断は <a href="../ai-agent/index.html">AIエージェント</a>（01〜04）</li>
+</ul>
+<h2 id="1">1. 収録一覧</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ノート</th>
+<th>内容</th>
+<th>主な出典</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="01_ai-asset.html">01_ai-asset.md</a></td>
+<td>講演レポート：「3年後に何も残らない AI 投資」を避けるための、AI 資産の作り方（8つの視点）</td>
+<td>Goodpatch Blog（松尾研究所の勉強会、2026-07-03 公開）</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="02_bs-thinking.html">02_bs-thinking.md</a></td>
+<td>裏づけ：BS 思考を、会計上の無形資産（IFRS・日本基準）と知的資本論の側から検証</td>
+<td>松尾研究所テックブログ ①②、IAS 38、研究開発費等に係る会計基準、JICPA 研究資料ほか</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="03_harness-evals-trace.html">03_harness-evals-trace.md</a></td>
+<td>運用の副産物：人の5つの役割と、ハーネス・Evals・トレースが強化学習の基盤になる、という整理</td>
+<td>利用者提供の図2枚（出典の表記なし）、松尾研究所テックブログ②、Anthropic の evals 記事</td>
+</tr>
+</tbody>
+</table></div>
+<p>読む順は、01（何を言っているか）→ 02（どこまで裏づけがあるか）→ 03（運用でどう積むか）。</p>
+<h2 id="2-bs-3">2. BS 思考とは（3ノートの要点）</h2>
+<h3 id="21">2.1 主張の核</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>内容</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>問題</td>
+<td>AI 投資が「できることから」「短期の成果から」に偏ると、作った AI がすぐ陳腐化し、<strong>3年後に何も残らない</strong></td>
+<td>01</td>
+</tr>
+<tr>
+<td>考え方</td>
+<td><strong>PL 思考</strong>（今期〜1年で回収する効率化・自動化）と <strong>BS 思考</strong>（すぐには損益に出ないが、中長期の競争優位になる資産を生む）を<strong>同時に</strong>行う。PL を否定せず、抜けている視点を足す</td>
+<td>01、02</td>
+</tr>
+<tr>
+<td>資産の判定基準</td>
+<td>松尾研究所①の2基準：(1) 外部の技術進化で陳腐化しない、(2) 外から調達できない（自社固有）</td>
+<td>02</td>
+</tr>
+<tr>
+<td>積むもの</td>
+<td>自社データ、暗黙知、評価基準、業務プロセスの型、AI 初案と人の最終版の差分、特化型モデル</td>
+<td>01、02</td>
+</tr>
+<tr>
+<td>積み方</td>
+<td>ハーネス（環境）、Evals（評価）、トレース（記録）を運用で蓄積する。これらは後に、強化学習の学習環境・報酬設計・学習データに対応しうる</td>
+<td>03</td>
+</tr>
+<tr>
+<td>人の役割</td>
+<td>ループ改善、評価設計、意図の指示、品質管理、意思決定・判断の5つ。「作業」ではなく「設計と判断」</td>
+<td>03</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-2">2.2 作るものを2層に分ける</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>層</th>
+<th>内容</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>アプリケーション層</td>
+<td>利用者が触れる部分</td>
+<td>チャットボット、エージェント</td>
+</tr>
+<tr>
+<td>蓄積する層（仕組み）</td>
+<td>モデルが変わっても残る資産</td>
+<td>自社データ、暗黙知、評価基準、トレース</td>
+</tr>
+</tbody>
+</table></div>
+<p>業務の自動化だけで終わらせず、<strong>蓄積する層に何が残るか</strong>を設計に入れる（01）。</p>
+<h3 id="23-01">2.3 暗黙知の扱い（01）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>選択肢</th>
+<th>内容</th>
+<th>注意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>形式知にする</td>
+<td>基本の方法</td>
+<td>思考の全体は言語化できず、プロンプトが複雑になり、形式知にした時点から古くなる</td>
+</tr>
+<tr>
+<td>暗黙知のまま学習させる</td>
+<td>特化型モデルに学習させる</td>
+<td>出力への根拠・管理が課題。実例は具体名も数値も示されていない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 検証で分かったこと（読むときの注意）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>内容</th>
+<th>ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>「AI 資産」は、会計上の資産（貸借対照表に載るもの）とは別の概念として読む。</strong> 自己創設の無形資産は計上しにくく、日本基準では研究開発費はすべて発生時に費用になる。BS 思考を会計の話と混同しない</td>
+<td>02</td>
+</tr>
+<tr>
+<td>2</td>
+<td>BS 思考の動機は、会計の限界（将来の価値に貢献する支出が費用処理される）の指摘と整合する</td>
+<td>02</td>
+</tr>
+<tr>
+<td>3</td>
+<td>「資産が個人の中に溜まって消える」問題は、知的資本の分類で言い換えられる：個人に宿る知識＝<strong>人的資本</strong>、組織に残る知識＝<strong>構造資本</strong>。個人に宿るものを組織に残す仕組みが要る（本ノートの解釈）</td>
+<td>02、03</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>数値の出所が不明。</strong> 成功率（自社開発33%、共同開発66%）、アンケート（70%、90%）に出典がなく、判断材料にしない</td>
+<td>01</td>
+</tr>
+<tr>
+<td>5</td>
+<td>講演元はコンサル・受託系のブログで、共同開発を推す導線がある。割り引いて読む</td>
+<td>01</td>
+</tr>
+<tr>
+<td>6</td>
+<td>「Evals ＝ 報酬関数となりうる」は松尾研究所側の対応づけで、Anthropic の evals 記事には強化学習・報酬関数への言及がない</td>
+<td>03</td>
+</tr>
+<tr>
+<td>7</td>
+<td>「特化型モデルへ移行すれば高性能かつ低コスト」は、図でも「ありうる」と留保され、グラフは実測でなく「イメージ」</td>
+<td>03</td>
+</tr>
+<tr>
+<td>8</td>
+<td>実業務のトレースには個人情報・機密が含まれうる。<strong>学習に使えるかは、契約・社内規程・法令の確認が前提</strong></td>
+<td>03</td>
+</tr>
+<tr>
+<td>9</td>
+<td>「知能資本」（人的資本 + AI 資本）は筆者による整理で、同名の定義は確認できなかった</td>
+<td>02</td>
+</tr>
+<tr>
+<td>10</td>
+<td>登壇者の肩書きは、松尾研究所の公式サイトで確認できなかった</td>
+<td>01</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4">4. 実務での使い方（採用の順序）</h2>
+<p>3ノートの採用順序を統合すると、次のようになる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>順</th>
+<th>取り組み</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>作る対象を、アプリケーション層と、データ・暗黙知の蓄積に分けて整理する</td>
+<td>01</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>「AI 資産」の台帳を作る</strong>（データ、評価基準、業務プロセスの型、AI 初案と人の最終版の差分、特化型モデル）。分類は人的・構造・関係資本を参考にする</td>
+<td>01、02</td>
+</tr>
+<tr>
+<td>3</td>
+<td>資産の判定は、2基準（陳腐化しない、調達できない）で行う</td>
+<td>02</td>
+</tr>
+<tr>
+<td>4</td>
+<td>各資産が個人に宿っているか、組織に残っているかを点検し、<strong>個人に宿るものを組織に残す仕組み</strong>（記録、評価基準、フライホイール）を作る</td>
+<td>02、03</td>
+</tr>
+<tr>
+<td>5</td>
+<td>業務で許容する精度と、人が関与する地点を決める（確率的な性質を前提に、Human in the Loop）</td>
+<td>01</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>評価（Eval）を先に作る</strong>：実際の失敗から20〜50件。2人の専門家が同じ合否を出せる形にする</td>
+<td>03</td>
+</tr>
+<tr>
+<td>7</td>
+<td>ハーネスを整え、トレースを残す。<strong>個人情報・機密の扱いを先に決める</strong></td>
+<td>03</td>
+</tr>
+<tr>
+<td>8</td>
+<td>人の役割（意図の指示、品質管理、最終判断＝署名する人）をステップごとに決める</td>
+<td>03</td>
+</tr>
+<tr>
+<td>9</td>
+<td>調達方式（既製・自社・共同）は、蓄積したいものと体制から選ぶ</td>
+<td>01</td>
+</tr>
+<tr>
+<td>10</td>
+<td>効果は、定量と定性、短期と中長期に分けて説明する。財務（PL）に加えて、<strong>非財務の KPI</strong> で追う</td>
+<td>01、02</td>
+</tr>
+<tr>
+<td>11</td>
+<td>特化型モデルは、ハーネスで届かない領域が見えてから検討する</td>
+<td>03</td>
+</tr>
+<tr>
+<td>12</td>
+<td>会計処理が必要な場合は、基準の原文と、監査人・税理士に確認する（ノートは会計処理の判断材料にならない）</td>
+<td>02</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5">5. 他のノートとの対応</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>論点</th>
+<th>本フォルダ</th>
+<th>補う資料</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>そもそもエージェントが要るか／設計の考え方</td>
+<td>触れない</td>
+<td><a href="../ai-agent/01_anthropic-building-effective-agents_verify.html">Anthropic の設計ガイド</a></td>
+</tr>
+<tr>
+<td>導入の段取り（責任境界、権限、Go/No-Go）</td>
+<td>03 の役割分担が補助</td>
+<td><a href="../ai-agent/02_arpable-ai-agent-implementation_verify.html">arpable の導入ガイド</a></td>
+</tr>
+<tr>
+<td>難所と着手前のチェック</td>
+<td>01 の精度のコスト</td>
+<td><a href="../ai-agent/03_ainow-ai-agent-difficulty_verify.html">AINOW の難しい理由</a></td>
+</tr>
+<tr>
+<td>何に投資するか（残るもの）</td>
+<td><strong>01、02、03（本フォルダ）</strong></td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="6">6. 未確認の事項（集約）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>区分</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>会計</td>
+<td>IAS 38 の基準本文（支配の要件、開発局面の要件の原文）、日本の自社利用ソフトウェアの会計処理の実務指針の原文、研究開発費等に係る会計基準の確定版、AI のデータ・モデルの会計に関する IASB・ASBJ の最新議論</td>
+</tr>
+<tr>
+<td>知的資本論</td>
+<td>Edvinsson &amp; Malone "Intellectual Capital"（1997）本文、経産省「知的資産経営の開示ガイドライン」（403 で取得できなかった）</td>
+</tr>
+<tr>
+<td>数値</td>
+<td>01 の成功率・アンケートの出典、暗黙知学習が RAG を上回った実例</td>
+</tr>
+<tr>
+<td>03 の図</td>
+<td>出典の表記がない。「実業務のデータは合成データより価値が高い」に根拠が示されていない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="7">7. 更新の手順</h2>
+<ul>
+<li>ノートを追加するとき：<code>NN_&lt;主題&gt;.md</code>（読む順に連番） → 本ファイルの 1 章に1行足す</li>
+<li>引用するときは、ノートの検証日（2026-10-12）とセットで書く。ページや議論の状態は動く</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

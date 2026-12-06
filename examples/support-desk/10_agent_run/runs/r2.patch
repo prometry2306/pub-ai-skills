@@ -1,0 +1,116 @@
+diff --git a/support-desk/05_react/src/components/FontSizeSwitch.jsx b/support-desk/05_react/src/components/FontSizeSwitch.jsx
+new file mode 100644
+index 0000000..0399f9c
+--- /dev/null
++++ b/support-desk/05_react/src/components/FontSizeSwitch.jsx
+@@ -0,0 +1,31 @@
++// 要件：FR-009
++// 文字の大きさを、小／中／大で切り替える。全画面共通のため、main.jsx のヘッダーに置く
++// 選んだ大きさは、メモリだけに持つ（開き直すと、中に戻る）。残すかどうかは、Q14 で未決（仮）
++import { useEffect, useState } from "react";
++import { FONT_LEVELS, DEFAULT_LEVEL, fontSizePx } from "../fontSize.js";
++
++export default function FontSizeSwitch() {
++  const [level, setLevel] = useState(DEFAULT_LEVEL);
++
++  useEffect(() => {
++    document.documentElement.style.setProperty("--fs", `${fontSizePx(level)}px`);
++  }, [level]);
++
++  return (
++    <span role="group" aria-label="文字の大きさ" data-testid="font_size" style={{ float: "right" }}>
++      文字の大きさ：
++      {FONT_LEVELS.map((l) => (
++        <button
++          key={l.id}
++          type="button"
++          data-testid={`font_size_${l.id}`}
++          className={l.id === level ? "primary" : ""}
++          aria-pressed={l.id === level}
++          onClick={() => setLevel(l.id)}
++        >
++          {l.label}
++        </button>
++      ))}
++    </span>
++  );
++}
+diff --git a/support-desk/05_react/src/fontSize.js b/support-desk/05_react/src/fontSize.js
+new file mode 100644
+index 0000000..3b0c613
+--- /dev/null
++++ b/support-desk/05_react/src/fontSize.js
+@@ -0,0 +1,19 @@
++// 要件：FR-009
++// 文字の大きさの 3 段階。各段階の値は、Q14 で未決。ここの値（14／16／20px）は仮（既定の 16px は、styles.css の --fs に合わせた）
++export const FONT_LEVELS = [
++  { id: "small", label: "小", px: 14 },
++  { id: "medium", label: "中", px: 16 },
++  { id: "large", label: "大", px: 20 },
++];
++
++export const DEFAULT_LEVEL = "medium";
++
++// 段階の id から、本文の大きさ（px）を返す。知らない id は、既定の段階にする
++export function fontSizePx(id) {
++  const found = FONT_LEVELS.find((l) => l.id === id) ?? FONT_LEVELS.find((l) => l.id === DEFAULT_LEVEL);
++  return found.px;
++}
++
++export function isFontLevel(id) {
++  return FONT_LEVELS.some((l) => l.id === id);
++}
+diff --git a/support-desk/05_react/src/fontSize.test.mjs b/support-desk/05_react/src/fontSize.test.mjs
+new file mode 100644
+index 0000000..6958136
+--- /dev/null
++++ b/support-desk/05_react/src/fontSize.test.mjs
+@@ -0,0 +1,22 @@
++// 要件：FR-009
++import test from "node:test";
++import assert from "node:assert/strict";
++import { FONT_LEVELS, DEFAULT_LEVEL, fontSizePx, isFontLevel } from "./fontSize.js";
++
++test("段階は 3 つで、大きさが小さい順に並ぶ", () => {
++  assert.equal(FONT_LEVELS.length, 3);
++  const px = FONT_LEVELS.map((l) => l.px);
++  assert.deepEqual(px, [...px].sort((a, b) => a - b));
++  assert.equal(new Set(px).size, 3);
++});
++
++test("3 つの段階を順に選ぶと、大きさが変わる", () => {
++  assert.deepEqual(["small", "medium", "large"].map(fontSizePx), [14, 16, 20]);
++});
++
++test("知らない値は、既定の段階にする", () => {
++  assert.equal(fontSizePx("huge"), fontSizePx(DEFAULT_LEVEL));
++  assert.equal(fontSizePx(undefined), 16);
++  assert.equal(isFontLevel("huge"), false);
++  assert.equal(isFontLevel("large"), true);
++});
+diff --git a/support-desk/05_react/src/main.jsx b/support-desk/05_react/src/main.jsx
+index b082997..8153339 100644
+--- a/support-desk/05_react/src/main.jsx
++++ b/support-desk/05_react/src/main.jsx
+@@ -1,10 +1,11 @@
+-// 要件：FR-012
++// 要件：FR-009、FR-012
+ // ルートの定義。HashRouter を使う（どの置き場所でも、サーバーの設定なしで動く）
+ import { StrictMode } from "react";
+ import { createRoot } from "react-dom/client";
+ import { HashRouter, Route, Routes } from "react-router-dom";
+ import { SessionProvider } from "./session.jsx";
+ import Guard from "./components/Guard.jsx";
++import FontSizeSwitch from "./components/FontSizeSwitch.jsx";
+ import Order from "./screens/Order.jsx";
+ import Reason from "./screens/Reason.jsx";
+ import Confirm from "./screens/Confirm.jsx";
+@@ -14,7 +15,7 @@ createRoot(document.getElementById("root")).render(
+   <StrictMode>
+     <SessionProvider>
+       <HashRouter>
+-        <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong></header>
++        <header><strong>あおば雑貨店 返品・交換の受付（架空の例）</strong><FontSizeSwitch /></header>
+         <main>
+           <Routes>
+             <Route path="/" element={<Order />} />

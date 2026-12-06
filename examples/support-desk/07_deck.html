@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>返品・交換の受付画面の要件（案）</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #231f1b; --sub: #6b635a; --line: #ded8cc;
+    --accent: #c4552d; --accent-soft: #f6e3da;
+    --blue: #2f5d8a; --blue-soft: #e1ebf4;
+    --green: #3b7a57; --green-soft: #e0efe6;
+    --warn: #9b6a12; --warn-soft: #f7ebcf;
+    --purple: #6a4c93; --purple-soft: #ebe3f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --paper: #1d1a16; --ink: #f1ece3; --sub: #a39a8d; --line: #342f28;
+      --accent: #e8805a; --accent-soft: #3a241b;
+      --blue: #7fb0dd; --blue-soft: #1c2a38;
+      --green: #7fc59b; --green-soft: #1b2e23;
+      --warn: #e2b657; --warn-soft: #382d14;
+      --purple: #b79ae0; --purple-soft: #2a2238;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide { position: absolute; inset: 0; background: var(--paper); padding: 48px 80px 64px;
+    display: none; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .slide.on { display: flex; }
+  h1, h2, h3, p, ul { margin: 0; }
+  .eyebrow { font-size: 18px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 18px; }
+  p, li { font-size: 22px; line-height: 1.6; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; fill: #231f1b; }
+  b { font-weight: 800; }
+
+  .title { justify-content: center; }
+  .title h1 { font-size: 62px; line-height: 1.18; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 14px; }
+  .title .lead { font-size: 25px; color: var(--sub); line-height: 1.6; margin-bottom: 26px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 4px 0 20px; }
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; }
+  .chip { font-size: 20px; font-weight: 800; padding: 6px 22px; border-radius: 999px; }
+  .k1 { background: var(--blue-soft); color: var(--blue); } .k2 { background: var(--accent-soft); color: var(--accent); }
+  .k3 { background: var(--warn-soft); color: var(--warn); } .k4 { background: var(--green-soft); color: var(--green); }
+  .k5 { background: var(--purple-soft); color: var(--purple); }
+
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cols { display: grid; gap: 20px; min-height: 0; flex: 1; }
+  .cols.c2 { grid-template-columns: 1fr 1.15fr; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; background: var(--bg); min-height: 0; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; display: flex; align-items: center; }
+  .card.accent li { font-size: 25px; margin-bottom: 18px; }
+  .card.fig { background: var(--paper); display: flex; align-items: center; }
+  .card.fig.grow { flex: 1; }
+  /* 画像（スクショ、写真）。embed_image.py の出力を .card.fig.shotwrap に入れる。枠に収まるよう、高さで縮む */
+  .card.fig.shotwrap { align-items: stretch; padding: 8px; overflow: hidden; }
+  .shot { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  .card ul { padding-left: 1.2em; }
+  .card li { margin-bottom: 10px; }
+
+  .under { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; margin-top: 14px; }
+  .claim { font-size: 22px; font-weight: 700; line-height: 1.5; }
+  .next { font-size: 20px; font-weight: 800; color: var(--accent); text-align: right; line-height: 1.5; flex: none; max-width: 470px; }
+  .src { margin-top: 14px; font-size: 16px; color: var(--sub); }
+  /* 表（.card.fig の中に置く）。文字は 18px、1 行に収める。400 字まで */
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 18px; line-height: 1.45; }
+  table.tbl th { text-align: left; font-size: 16px; color: var(--sub); border-bottom: 2px solid var(--line); padding: 4px 10px; white-space: nowrap; }
+  table.tbl td { border-bottom: 1px solid var(--line); padding: 5px 10px; vertical-align: top; }
+  table.tbl td.n { width: 44px; font-weight: 800; color: var(--accent); }
+  table.tbl td.k { white-space: nowrap; font-weight: 700; }
+  /* 行の色分け：<tr class="r-green"> など。背景だけで区別し、左の縦線は使わない */
+  table.tbl tr.r-green td { background: var(--green-soft); }
+  table.tbl tr.r-accent td { background: var(--accent-soft); }
+  table.tbl tr.r-blue td { background: var(--blue-soft); }
+  table.tbl tr.r-warn td { background: var(--warn-soft); }
+  table.tbl tr.r-purple td { background: var(--purple-soft); }
+
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+<section class="slide title">
+  <div class="eyebrow">要件（案） ／ 架空の例：あおば雑貨店</div>
+  <h1>返品・交換の受付画面は、<br>5 段階で進める案です</h1>
+  <div class="bar"></div>
+  <p class="lead">何を作るかと、確認が要る点を、まとめました。<br>確認が要る点に、回答をお願いします。</p>
+  <div class="chips"><span class="chip k2">状態：案</span><span class="chip k3">確認が要る点：17 件</span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">何を作るか</div>
+  <h2>オペレーターは、5 つの段階を、順に進めて受付する</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 300" role="img" aria-label="受付の 5 段階：注文番号、商品、理由、返送方法、確認の順。商品から確認までは、一つ前に戻れる">
+        <g font-weight="800">
+          <rect x="0" y="0" width="190" height="130" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="20" y="48" font-size="24">注文番号</text><text x="20" y="92" font-size="17" font-weight="400">商品を自動表示</text>
+          <rect x="221" y="0" width="190" height="130" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="241" y="48" font-size="24">商品</text><text x="241" y="92" font-size="17" font-weight="400">返品の商品を選ぶ</text>
+          <rect x="443" y="0" width="190" height="130" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="463" y="48" font-size="24">理由</text><text x="463" y="92" font-size="17" font-weight="400">5 つから 1 つ選ぶ</text>
+          <rect x="664" y="0" width="190" height="130" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="684" y="48" font-size="24">返送方法</text><text x="684" y="92" font-size="17" font-weight="400">案内文を表示</text>
+          <rect x="886" y="0" width="190" height="130" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="906" y="48" font-size="24">確認</text><text x="906" y="92" font-size="17" font-weight="400">最後の確認</text>
+        </g>
+        <g stroke="#6b635a" stroke-width="3" fill="none">
+          <path d="M194 65 H217"/><path d="M211 58 L219 65 L211 72"/>
+          <path d="M415 65 H439"/><path d="M433 58 L441 65 L433 72"/>
+          <path d="M637 65 H660"/><path d="M654 58 L662 65 L654 72"/>
+          <path d="M858 65 H882"/><path d="M876 58 L884 65 L876 72"/>
+          <path d="M981 150 V190 H316 V154"/><path d="M308 162 L316 152 L324 162"/>
+        </g>
+        <g font-size="20"><text x="330" y="226" font-weight="800">戻る：商品から確認までの各段階で、一つ前の画面へ</text>
+        <text x="330" y="262" font-size="18">戻ったとき、入力済みの内容を残すかは、未定（Q17）</text></g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">商品は、注文管理システムから呼び出す（FR-001、012、013）</p><p class="next">次の一手：5 段階の順で、よいか確認する</p></div>
+  </div>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">要件の状態</div>
+  <h2>17 件の要件のうち、7 件は、確認が要る</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table class="tbl">
+        <tr><th>状態</th><th>件数</th><th>要件</th></tr>
+        <tr class="r-green"><td class="k">案</td><td class="k">10 件</td><td>FR-001〜004、008、009、012、013、NFR-001、002</td></tr>
+        <tr class="r-warn"><td class="k">確認が要る</td><td class="k">7 件</td><td>FR-005、006、007、010、011、NFR-003、004</td></tr>
+        <tr class="r-blue"><td class="k">確認が要る点</td><td class="k">17 件</td><td>Q1〜Q7 は要望一覧から、Q8〜Q17 は要件を書く途中で出た</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">確認が要る要件は、確認が要る点の回答で、決まる</p><p class="next">次の一手：次の 3 枚の Q に、回答する</p></div>
+  </div>
+  <p class="src">出典：03_requirements.md §2、§3、§5（架空の例）</p>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">個人情報の扱い</div>
+  <h2>客の電話番号と氏名は、権限のある人だけが、全部見られる</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 300" role="img" aria-label="権限のない利用者には、電話番号は下四桁、氏名は苗字だけ。権限のある利用者は全部。範囲は未定">
+        <g font-weight="800">
+          <rect x="0" y="0" width="520" height="200" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="24" y="46" font-size="24">権限のない利用者</text>
+          <text x="24" y="96" font-size="21">電話番号は、下四桁だけ</text><text x="24" y="134" font-size="21">氏名は、苗字だけ</text><text x="24" y="176" font-size="17" font-weight="400">案</text>
+          <rect x="556" y="0" width="520" height="200" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="580" y="46" font-size="24">権限のある利用者</text>
+          <text x="580" y="96" font-size="21">電話番号と氏名の、全部</text><text x="580" y="134" font-size="21">範囲は、未定（Q4）</text><text x="580" y="176" font-size="17" font-weight="400">確認が要る</text>
+          <rect x="0" y="224" width="1076" height="70" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="24" y="268" font-size="20">Q13：氏名が姓と名に分かれているか、不明</text>
+        </g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">苗字だけを出すには、氏名が姓と名に分かれている必要</p><p class="next">次の一手：Q4 と Q13 に、回答する</p></div>
+  </div>
+  <p class="src">出典：03_requirements.md §2、§3、§5（架空の例）</p>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">確認が要る点 1 ／ 返品できる期間</div>
+  <h2>返品できる期間は、日数も、起点も、決まっていない</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table class="tbl">
+        <tr><th>番号</th><th>何が不明か</th><th>選択肢（案）</th></tr>
+        <tr><td class="k">Q1</td><td>日数の発言が食い違う（十四日、三十日）</td><td>14 日／30 日／通常 14 日でギフトだけ 30 日</td></tr>
+        <tr><td class="k">Q9</td><td>期間の起点が、注文日か到着日か</td><td>注文日／到着日</td></tr>
+        <tr><td class="k">Q10</td><td>過ぎたとき、知らせるだけか、止めるか</td><td>知らせるだけ／止める／知らせて、リーダーの判断で続ける</td></tr>
+        <tr><td class="k">Q11</td><td>期間の設定を、誰が変えられるか</td><td>リーダーだけ／オペレーターも</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">FR-006、007 は、この 4 点が決まるまで、作れない</p><p class="next">次の一手：リーダーが日数を確認する（Q1）</p></div>
+  </div>
+  <p class="src">出典：03_requirements.md §5（架空の例）。日数は、md でも決めていない</p>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">確認が要る点 2 ／ 在庫、受付番号、受付時間</div>
+  <h2>在庫、受付番号、受付時間は、測り方と決め方が、未定</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table class="tbl">
+        <tr><th>番号</th><th>何が不明か</th><th>選択肢（案）</th></tr>
+        <tr><td class="k">Q3</td><td>在庫の確認は、連携か、手入力か</td><td>連携／手入力／まず手入力、あとで連携</td></tr>
+        <tr><td class="k">Q15</td><td>「すぐ知りたい」の基準</td><td>受付の画面の中に表示／秒数で決める</td></tr>
+        <tr><td class="k">Q5</td><td>連番は、日ごとに振り直すか</td><td>日ごとに振り直す／通し番号</td></tr>
+        <tr><td class="k">Q16</td><td>区切りの有無と、3 桁を超えた扱い</td><td>区切りなし／区切りあり</td></tr>
+        <tr><td class="k">Q6</td><td>「5 分以内」は、何を測った時間か</td><td>平均で 5 分以内／一件ごとに 5 分以内</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">FR-010、011 と NFR-004 の受け入れ条件が、この回答で決まる</p><p class="next">次の一手：5 点に、回答する</p></div>
+  </div>
+  <p class="src">出典：03_requirements.md §3、§5（架空の例）</p>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">確認が要る点 3 ／ そのほか</div>
+  <h2>案内文、一覧、文字の大きさなど、6 点も、回答が要る</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <table class="tbl">
+        <tr><th>番号</th><th>何が不明か</th><th>選択肢（案）</th></tr>
+        <tr><td class="k">Q8</td><td>案内文の文面と、負担区分の決め方がない</td><td>理由ごとの表を、リーダーが用意する</td></tr>
+        <tr><td class="k">Q12</td><td>過去の問い合わせの一覧に出す項目</td><td>受付番号、受付日、理由、対応の内容</td></tr>
+        <tr><td class="k">Q14</td><td>3 段階の大きさの値と、残し方</td><td>モックで決める／利用者ごとに残す</td></tr>
+        <tr><td class="k">Q17</td><td>戻ったとき、入力済みを残すか</td><td>残す／消す</td></tr>
+        <tr><td class="k">Q2</td><td>確認メールを、要るのか、見送るのか</td><td>要望として採る／見送る／入れ忘れの防止だけ別に</td></tr>
+        <tr><td class="k">Q7</td><td>要望一覧の引用が、原文どおりか、未確認</td><td>人が、原文を見て確かめる</td></tr>
+      </table>
+    </div>
+    <div class="under"><p class="claim">Q2 は、確認メールを、要件にするかどうかを決める</p><p class="next">次の一手：6 点に、回答する</p></div>
+  </div>
+  <p class="src">出典：03_requirements.md §4、§5（架空の例）</p>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">まとめ</div>
+  <h2>要件は案で、確認が要る 17 点の回答を、お願いしたい</h2>
+  <div class="body">
+    <div class="cols c2">
+      <div class="card accent"><ul><li>受付は、5 段階で進める案</li><li>電話番号と氏名は、権限で出し分ける案</li><li>期間、在庫、番号、時間は、未定</li></ul></div>
+      <div class="card fig">
+        <svg viewBox="0 0 544 260" role="img" aria-label="要件の状態：案が 10 件、確認が要るが 7 件。承認は例のための仮のもの">
+          <g font-weight="800">
+            <rect x="0" y="0" width="544" height="120" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="20" y="44" font-size="22">案：10 件</text><text x="20" y="88" font-size="19" font-weight="400">受け入れ条件を、書いた</text>
+            <rect x="0" y="140" width="544" height="120" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="20" y="184" font-size="22">確認が要る：7 件</text><text x="20" y="228" font-size="19" font-weight="400">確認が要る点 17 件は、未解決</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="src">出典：03_requirements.md（架空の例）。承認は例のための仮のもの。実際の運用では、人が確認する</p>
+  </div>
+  <div class="foot"><span>返品・交換の受付画面の要件（案）</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → ／ クリック：移動　F：全画面　P：印刷</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

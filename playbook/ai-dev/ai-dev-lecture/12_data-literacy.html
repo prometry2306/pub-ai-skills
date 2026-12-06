@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>データサイエンスのスキルは要るか</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 結論</a></li><li><a href="#2">2. 分解：どこまでが要るか</a></li><li><a href="#3">3. 誰に必要か</a></li><li><a href="#4-ai4">4. AI駆動開発で特に必要になる理由（4点）</a><ul><li><a href="#4-1">4-1. 出力が確率的である</a></li><li><a href="#4-2">4-2. 効果の証明が出口基準に直結する</a></li><li><a href="#4-3">4-3. パイロットの選択バイアス</a></li><li><a href="#4-4">4-4. 指標の誤用</a></li></ul></li><li><a href="#5">5. 最小限に必要な素養</a></li><li><a href="#6">6. 境界事例：ここだけは専門人材が要る</a></li><li><a href="#7">7. 支援側への自己適用</a></li><li><a href="#8-04">8. 04 への反映</a></li><li><a href="#9">9. 未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="_1">データサイエンスのスキルは要るか</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="04_assessment-pillars.html">04_assessment-pillars.md</a> 5章で「データ整備・MLOps・モデル運用」を対象外とした判断の<strong>再検証</strong>。打ち手側の文書</li>
+<li>状態：<strong>ドラフト（未検証）</strong></li>
+</ul>
+<hr />
+<h2 id="1">1. 結論</h2>
+<blockquote>
+<p><strong>職能としての「データサイエンティスト」は不要。</strong>
+<strong>ただし、データサイエンスの土台にある「定量的な意思決定の作法」は必須であり、しかも現状の検討では手当てが薄い。</strong></p>
+</blockquote>
+<p>必要になる場所も限定できる。<strong>開発工程ではなく、効果測定と範囲決定の工程</strong>である。</p>
+<hr />
+<h2 id="2">2. 分解：どこまでが要るか</h2>
+<p>「データサイエンスのスキル」を分解すると、要否が分かれる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>要素</th>
+<th>要否</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>統計的推論</strong>（ばらつき、サンプル、相関と因果）</td>
+<td><strong>必須</strong></td>
+<td>AI出力は確率的。1回の成功を能力と誤認する事故が起きる</td>
+</tr>
+<tr>
+<td><strong>実験設計</strong>（ベースライン、対照、交絡）</td>
+<td><strong>必須</strong></td>
+<td>導入効果の証明が伴走の出口基準に直結する</td>
+</tr>
+<tr>
+<td>データ品質の感覚（分布、欠損、代表性）</td>
+<td><strong>限定的に必要</strong></td>
+<td>テストデータの分布乖離、ログの計測設計</td>
+</tr>
+<tr>
+<td>可視化・伝達</td>
+<td>あると良い</td>
+<td>診断レポートの説得力</td>
+</tr>
+<tr>
+<td>機械学習モデリング</td>
+<td><strong>不要</strong></td>
+<td>モデルは作らない。使うだけ</td>
+</tr>
+<tr>
+<td>MLOps・モデル運用・再学習</td>
+<td><strong>不要</strong></td>
+<td>同上</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>「AI駆動開発」と「AI機能の開発」の線引き（<a href="04_assessment-pillars.html">04</a> 5章）は維持する。</strong> 対象外にしたのは下2つであり、上2つまで一緒に外していたのが検討の穴だった。</p>
+<hr />
+<h2 id="3">3. 誰に必要か</h2>
+<p>全員に必要なわけではない。ここを混同すると、不要な研修投資になる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>役割</th>
+<th>必要度</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開発者（AIに指示を出す人）</td>
+<td><strong>低</strong></td>
+<td>判断の対象はコードと設計であり、<a href="06_pillar2-requirements.html">柱2</a>・<a href="07_pillar3-code-judgment.html">柱3</a>の能力で足りる</td>
+</tr>
+<tr>
+<td><a href="11_reviewer-development.html">レビューア</a></td>
+<td><strong>低〜中</strong></td>
+<td>品質指標の推移を読む場面で必要になる程度</td>
+</tr>
+<tr>
+<td><strong>推進担当・意思決定者</strong></td>
+<td><strong>高</strong></td>
+<td>効果を証明し、適用範囲を決め、投資判断をする当事者</td>
+</tr>
+<tr>
+<td>経営層</td>
+<td>中</td>
+<td>提示された数値の妥当性を判断できる必要がある</td>
+</tr>
+<tr>
+<td><strong>支援側（我々）</strong></td>
+<td><strong>必須</strong></td>
+<td>診断の設計そのものが測定行為。7章</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="4-ai4">4. AI駆動開発で特に必要になる理由（4点）</h2>
+<h3 id="4-1">4-1. 出力が確率的である</h3>
+<p>同じ指示でも結果が変わる。<strong>1回うまくいったことを能力と見なす</strong>判断は、AI駆動開発で最も起きやすい誤りである。</p>
+<ul>
+<li>評価には<strong>複数回試行と、ばらつきの観察</strong>が要る</li>
+<li>「AIにやらせたら失敗した」も同じく1回の観測にすぎない。<a href="03_adoption-blockers.html">03</a> E4「一度試して失敗した経験がある」は、統計的には何も証明していないが、組織の意思決定を止める力を持つ</li>
+</ul>
+<h3 id="4-2">4-2. 効果の証明が出口基準に直結する</h3>
+<p><a href="02_support-plan.html">02_support-plan.md</a> は「内製化の完了」を伴走の出口とし、各診断文書は「ベースラインを必ず取得する」と定めている。しかし<strong>取得するだけでは証明にならない。</strong></p>
+<ul>
+<li>導入前後の比較は<strong>準実験</strong>であり、同時期の他施策・メンバー変更・案件難易度の変化が交絡する</li>
+<li>交絡を制御しないまま「手戻りが30%減った」と主張すると、まともなクライアントの経営層には通らない</li>
+<li>少なくとも「何を統制していないか」を明示する必要がある</li>
+</ul>
+<h3 id="4-3">4-3. パイロットの選択バイアス</h3>
+<p>「まず1案件で試す」際、<strong>成功しやすい案件を選ぶ</strong>力学が必ず働く。</p>
+<ul>
+<li>新規開発・小規模・整った資料・協力的なメンバー。この条件で出た成果は、横展開で再現しない</li>
+<li>結果、パイロットは成功するのに全社展開で失敗するという典型的な経路をたどる</li>
+<li><strong>対策は、パイロット選定の基準を事前に文書化すること</strong>。<a href="05_pillar1-doc-spec.html">05</a> のサンプリング（支援側が選ぶ、クライアント推薦は比較用に1件だけ）と同じ考え方を、パイロット選定にも適用する</li>
+</ul>
+<h3 id="4-4">4-4. 指標の誤用</h3>
+<p>AI駆動開発は、<strong>測りやすいが無意味な指標</strong>が豊富にある領域である。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>使ってはいけない指標</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>コード行数、コミット数、PR数</td>
+<td>AIを使えば無条件に増える。増えること自体に価値がない</td>
+</tr>
+<tr>
+<td>テストカバレッジの数値目標</td>
+<td>目標化した瞬間、意味のないテストが量産される</td>
+</tr>
+<tr>
+<td>AIツールの利用回数・利用率</td>
+<td>使うことが目的化する</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>指標は目標にされた瞬間に指標として死ぬ</strong>（グッドハートの法則）。KPIを設計する側がこれを理解していないと、<a href="06_pillar2-requirements.html">06</a> の形骸化型を自ら作り出すことになる。</p>
+<hr />
+<h2 id="5">5. 最小限に必要な素養</h2>
+<p>研修として整理するなら、この6項目で足りる。統計学の体系的な教育は要らない。</p>
+<ol>
+<li><strong>ベースラインと対照</strong>の概念（比較対象がない数値は主張になりえない）</li>
+<li><strong>平均だけでなくばらつきを見る</strong>（AI出力の評価に直結）</li>
+<li><strong>相関と因果の区別</strong>、および交絡の存在</li>
+<li><strong>サンプルの選び方</strong>（誰が選ぶかで結論が変わる）</li>
+<li><strong>指標は目標化すると壊れる</strong>（グッドハートの法則）</li>
+<li><strong>絶対値ではなく推移を見る</strong>（<a href="07_pillar3-code-judgment.html">07</a> の静的解析で既に採用している原則）</li>
+</ol>
+<p><strong>育て方は講義ではなく、実際の効果測定を題材にする。</strong> 自組織のベースライン取得と導入後比較を、上記6項目を意識しながら実施させるのが最短。<a href="11_reviewer-development.html">11</a> の育成方針（判断は事例でしか育たない）と同じ。</p>
+<p><strong>既存資産の活用：</strong> 製造業系の企業であれば、QC・統計的品質管理の教育資産が社内にあることが多い。<strong>新規に「データサイエンス研修」を立てるより、既存のQC教育を転用する方が承認も通りやすい。</strong></p>
+<hr />
+<h2 id="6">6. 境界事例：ここだけは専門人材が要る</h2>
+<p>以下に踏み込む場合は、評価設計ができる人材が別途必要になる。<strong>AI駆動開発の範囲を超えるため、支援の対象外とするか、別メニューとして切り出す。</strong></p>
+<ul>
+<li>社内ナレッジ検索・RAGを自前で構築する（検索精度の評価設計が必要）</li>
+<li>AIの出力品質を継続的に自動評価する仕組みを作る</li>
+<li>顧客向けAI機能を開発する（<a href="10_industry-banking.html">10</a> K5-1のとおり、金融では説明義務も伴う）</li>
+</ul>
+<hr />
+<h2 id="7">7. 支援側への自己適用</h2>
+<p><strong>現状の診断設計は、統計的にはかなり粗い。</strong></p>
+<ul>
+<li>サンプル3〜5件（<a href="05_pillar1-doc-spec.html">05</a>）、案件5件（<a href="06_pillar2-requirements.html">06</a>）</li>
+<li>閾値はすべて仮置きで、校正が未了</li>
+<li>参加者数名の実技結果から組織の能力を判定している</li>
+</ul>
+<p>これは<strong>承知の上での設計</strong>であり、各文書に「断定的な数値化を避け、質的証拠を主張の根拠に据える」と明記してある。つまり我々は既に統計的思考を使って設計上の妥協を管理している。</p>
+<p><strong>ただし、この妥協が明示されているかどうかは、レポートの受け手にとって決定的に重要である。</strong></p>
+<ul>
+<li>数値を出す以上、<strong>サンプル数と、統制していない要因を必ず併記する</strong></li>
+<li>「傾向」と「証明」を言い分ける</li>
+<li>クライアント側に4-2〜4-4を理解している人がいれば、粗い数値は必ず突かれる。<strong>先に自分で開示しておく方が信頼される</strong></li>
+</ul>
+<hr />
+<h2 id="8-04">8. <a href="04_assessment-pillars.html">04</a> への反映</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>データ整備・MLOps・モデル運用</td>
+<td><strong>対象外を維持</strong></td>
+</tr>
+<tr>
+<td>定量的な意思決定の作法</td>
+<td><strong>柱にはしない</strong>（測定対象ではないため）。ただし<strong>横断のベースライン取得に、測定設計の質という観点を追加する</strong></td>
+</tr>
+<tr>
+<td>推進担当のデータリテラシー</td>
+<td><a href="04_assessment-pillars.html">柱6</a>（組織・意思決定）のチェック項目に追加する</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="9">9. 未確定・要検討</h2>
+<ul>
+<li>柱6チェックリストに追加する具体的な設問（「導入前のベースラインを取得しているか」「効果測定の比較対象を定義しているか」等）</li>
+<li>5章の6項目を、研修コンテンツとして切り出して有償メニューにするか、伴走の中で伝えるか</li>
+<li>効果測定の交絡をどこまで統制するか（厳密にやると診断コストが跳ね上がる。実務上の落としどころが未定）</li>
+<li>パイロット案件の選定基準を、標準の様式として用意するか</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

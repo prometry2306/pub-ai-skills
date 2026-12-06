@@ -221,3 +221,15 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# このリポジトリ用の追加
+eval_runs/
+*.log
+.DS_Store
+node_modules/
+*.pem
+*.key
+*.pfx
+.mcp.json
+.claude/settings.local.json
+*.sqlite

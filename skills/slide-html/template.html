@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>資料の題名</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #231f1b; --sub: #6b635a; --line: #ded8cc;
+    --accent: #c4552d; --accent-soft: #f6e3da;
+    --blue: #2f5d8a; --blue-soft: #e1ebf4;
+    --green: #3b7a57; --green-soft: #e0efe6;
+    --warn: #9b6a12; --warn-soft: #f7ebcf;
+    --purple: #6a4c93; --purple-soft: #ebe3f4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --paper: #1d1a16; --ink: #f1ece3; --sub: #a39a8d; --line: #342f28;
+      --accent: #e8805a; --accent-soft: #3a241b;
+      --blue: #7fb0dd; --blue-soft: #1c2a38;
+      --green: #7fc59b; --green-soft: #1b2e23;
+      --warn: #e2b657; --warn-soft: #382d14;
+      --purple: #b79ae0; --purple-soft: #2a2238;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide { position: absolute; inset: 0; background: var(--paper); padding: 48px 80px 64px;
+    display: none; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .slide.on { display: flex; }
+  h1, h2, h3, p, ul { margin: 0; }
+  .eyebrow { font-size: 18px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 18px; }
+  p, li { font-size: 22px; line-height: 1.6; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; fill: #231f1b; }
+  b { font-weight: 800; }
+
+  .title { justify-content: center; }
+  .title h1 { font-size: 62px; line-height: 1.18; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 14px; }
+  .title .lead { font-size: 25px; color: var(--sub); line-height: 1.6; margin-bottom: 26px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 4px 0 20px; }
+  .chips { display: flex; gap: 12px; flex-wrap: wrap; }
+  .chip { font-size: 20px; font-weight: 800; padding: 6px 22px; border-radius: 999px; }
+  .k1 { background: var(--blue-soft); color: var(--blue); } .k2 { background: var(--accent-soft); color: var(--accent); }
+  .k3 { background: var(--warn-soft); color: var(--warn); } .k4 { background: var(--green-soft); color: var(--green); }
+  .k5 { background: var(--purple-soft); color: var(--purple); }
+
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .cols { display: grid; gap: 20px; min-height: 0; flex: 1; }
+  .cols.c2 { grid-template-columns: 1fr 1.15fr; }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 18px 22px; background: var(--bg); min-height: 0; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; display: flex; align-items: center; }
+  .card.accent li { font-size: 25px; margin-bottom: 18px; }
+  .card.fig { background: var(--paper); display: flex; align-items: center; }
+  .card.fig.grow { flex: 1; }
+  /* 画像（スクショ、写真）。embed_image.py の出力を .card.fig.shotwrap に入れる。枠に収まるよう、高さで縮む */
+  .card.fig.shotwrap { align-items: stretch; padding: 8px; overflow: hidden; }
+  .shot { flex: 1; min-width: 0; min-height: 0; width: 100%; height: 100%; object-fit: contain; border-radius: 8px; }
+  .card ul { padding-left: 1.2em; }
+  .card li { margin-bottom: 10px; }
+
+  .under { display: flex; justify-content: space-between; align-items: flex-end; gap: 28px; margin-top: 14px; }
+  .claim { font-size: 22px; font-weight: 700; line-height: 1.5; }
+  .next { font-size: 20px; font-weight: 800; color: var(--accent); text-align: right; line-height: 1.5; flex: none; max-width: 470px; }
+  .src { margin-top: 14px; font-size: 16px; color: var(--sub); }
+  /* 表（.card.fig の中に置く）。文字は 18px、1 行に収める。400 字まで */
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 18px; line-height: 1.45; }
+  table.tbl th { text-align: left; font-size: 16px; color: var(--sub); border-bottom: 2px solid var(--line); padding: 4px 10px; white-space: nowrap; }
+  table.tbl td { border-bottom: 1px solid var(--line); padding: 5px 10px; vertical-align: top; }
+  table.tbl td.n { width: 44px; font-weight: 800; color: var(--accent); }
+  table.tbl td.k { white-space: nowrap; font-weight: 700; }
+  /* 行の色分け：<tr class="r-green"> など。背景だけで区別し、左の縦線は使わない */
+  table.tbl tr.r-green td { background: var(--green-soft); }
+  table.tbl tr.r-accent td { background: var(--accent-soft); }
+  table.tbl tr.r-blue td { background: var(--blue-soft); }
+  table.tbl tr.r-warn td { background: var(--warn-soft); }
+  table.tbl tr.r-purple td { background: var(--purple-soft); }
+
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+</style>
+</head>
+<body>
+<div id="viewport">
+<div id="stage">
+
+<!-- 表紙：eyebrow、h1、lead、chips だけ。.bar は 1 本 -->
+<section class="slide title">
+  <div class="eyebrow">分類 ／ 主題</div>
+  <h1>主張を 1 文で、<br>2 行までに</h1>
+  <div class="bar"></div>
+  <p class="lead">相手に、どうなってほしいか。<br>読んだあとの一手を、1〜2 文で。</p>
+</section>
+
+<!-- 本文：見出しは主張の文。.body の中に、図（.card.fig）と、主張＋次の一手（.under）を置く。出典は .src -->
+<section class="slide">
+  <div class="eyebrow">節の名前</div>
+  <h2>この 1 枚で言いたいことを、文で書く</h2>
+  <div class="body">
+    <div class="card fig grow">
+      <svg viewBox="0 0 1076 300" role="img" aria-label="図の説明">
+        <g font-size="22" font-weight="800">
+          <rect x="0" y="0" width="320" height="120" rx="12" fill="#e1ebf4" stroke="#2f5d8a" stroke-width="2"/><text x="24" y="44">入力</text>
+          <rect x="378" y="0" width="320" height="120" rx="12" fill="#f6e3da" stroke="#c4552d" stroke-width="2"/><text x="402" y="44">作業</text>
+          <rect x="756" y="0" width="320" height="120" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="780" y="44">出力</text>
+        </g>
+        <g stroke="#6b635a" stroke-width="3" fill="none"><path d="M328 60 H370"/><path d="M362 52 L372 60 L362 68"/><path d="M706 60 H748"/><path d="M740 52 L750 60 L740 68"/></g>
+      </svg>
+    </div>
+    <div class="under"><p class="claim">図から言えること（だから何）</p><p class="next">次の一手：相手がすること</p></div>
+  </div>
+  <div class="foot"><span>資料の題名</span><span class="pn"></span></div>
+</section>
+
+<!-- 画像のスライド：embed_image.py で作った <img class="shot"> を、.card.fig.shotwrap.grow に入れる。長い画像は --rows で 2 枚に分ける。見出しは小さめ（h2 の style）で、画像の高さを確保する -->
+<!--
+<section class="slide">
+  <div class="eyebrow">節の名前</div>
+  <h2 style="font-size:28px;margin-bottom:10px">画像から言えること</h2>
+  <div class="body">
+    <div class="card fig shotwrap grow"><img class="shot" alt="画像の説明" src="data:image/jpeg;base64,..."></div>
+    <p class="src">出典：画像の出どころ</p>
+  </div>
+  <div class="foot"><span>資料の題名</span><span class="pn"></span></div>
+</section>
+-->
+
+<!-- まとめ：左に要点（.card.accent）、右に確認の状況などの図 -->
+<section class="slide">
+  <div class="eyebrow">まとめ</div>
+  <h2>結論を、もう一度、文で</h2>
+  <div class="body">
+    <div class="cols c2">
+      <div class="card accent"><ul><li>要点 1</li><li>要点 2</li><li>要点 3</li></ul></div>
+      <div class="card fig">
+        <svg viewBox="0 0 544 260" role="img" aria-label="確認の状況">
+          <g font-weight="800">
+            <rect x="0" y="0" width="544" height="120" rx="12" fill="#e0efe6" stroke="#3b7a57" stroke-width="2"/><text x="20" y="44" font-size="22">確認済み</text><text x="20" y="88" font-size="19" font-weight="400">確認した内容</text>
+            <rect x="0" y="140" width="544" height="120" rx="12" fill="#f7ebcf" stroke="#9b6a12" stroke-width="2"/><text x="20" y="184" font-size="22">確認していない</text><text x="20" y="228" font-size="19" font-weight="400">確認していない内容</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+    <p class="src">出典：</p>
+  </div>
+  <div class="foot"><span>資料の題名</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → ／ クリック：移動　F：全画面　P：印刷</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

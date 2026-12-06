@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ドキュメント・仕様の整備レベル アセスメント</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#0">0. 設計方針</a></li><li><a href="#1-6">1. 評価軸（6軸）</a></li><li><a href="#2">2. 成熟度レベル（全軸共通の物差し）</a></li><li><a href="#3-4">3. 手法（4種）</a><ul><li><a href="#1">手法1｜機械スキャン（読み取り専用）</a></li><li><a href="#2_1">手法2｜サンプリング突き合わせ（核）</a></li><li><a href="#33060-3">手法3｜ヒアリング（30〜60分 × 3ロール）</a></li><li><a href="#4ai">手法4｜AI実地テスト（差別化点）</a></li></ul></li><li><a href="#4">4. ステップ（実行順）</a></li><li><a href="#5">5. 出力（アセスメントレポートの構成）</a></li><li><a href="#6">6. 注意点</a></li><li><a href="#7">7. 未確定・要検討</a></li><li><a href="#a">付録A｜判定閾値（仮）</a><ul><li><a href="#a-1">A-1 網羅性</a></li><li><a href="#a-2">A-2 実装一致度</a></li><li><a href="#a-3">A-3 記述の粒度・判定可能性</a></li><li><a href="#a-4">A-4 一次情報の所在</a></li><li><a href="#a-5-id">A-5 用語・ID・命名の統一</a></li><li><a href="#a-6">A-6 暗黙知の明文化度</a></li><li><a href="#_2">総合判定の束ね方</a></li><li><a href="#_3">目標水準の目安</a></li><li><a href="#_4">計測コストの目安</a></li></ul></li></ul></details>
+<main>
+<h1 id="_1">ドキュメント・仕様の整備レベル アセスメント</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="02_support-plan.html">02_support-plan.md</a> フェーズ1（診断）の中核。<a href="03_adoption-blockers.html">03_adoption-blockers.md</a> の分類A を測定可能にしたもの</li>
+<li>期間目安：1〜2週間（うち支援側実働 5〜8人日）</li>
+<li>状態：<strong>ドラフト（未検証）</strong></li>
+</ul>
+<hr />
+<h2 id="0">0. 設計方針</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>方針</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ヒアリングだけで判定しない</strong></td>
+<td>「設計書はあります」と「AIが読める設計書がある」は別物。自己申告は実態より高く出る</td>
+</tr>
+<tr>
+<td><strong>実物のサンプリング突き合わせを核に置く</strong></td>
+<td>整備レベルは資料の存在ではなく、実装との一致度で決まる</td>
+</tr>
+<tr>
+<td><strong>サンプルは支援側が選ぶ</strong></td>
+<td>クライアントに選ばせると整備済みの資料が出てくる</td>
+</tr>
+<tr>
+<td><strong>AIに実際に読ませて詰まる箇所を測る</strong></td>
+<td>「人間には読めるがAIには足りない」欠落は、実地テストでしか出ない。ここが他社の座学型診断との差別化点</td>
+</tr>
+<tr>
+<td><strong>既存資産を壊さない</strong></td>
+<td>診断は読み取り専用。改善はフェーズ2で行う</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="1-6">1. 評価軸（6軸）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>軸</th>
+<th>測るもの</th>
+<th>主な手法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-1 網羅性</td>
+<td>機能・画面に対して仕様書が存在する割合</td>
+<td>機械スキャン</td>
+</tr>
+<tr>
+<td>A-2 実装一致度</td>
+<td>仕様書の記述が現行実装と一致しているか</td>
+<td>サンプリング突き合わせ</td>
+</tr>
+<tr>
+<td>A-3 記述の粒度・判定可能性</td>
+<td>「正しく実装されたか」を第三者が判定できる書き方か</td>
+<td>サンプリング突き合わせ</td>
+</tr>
+<tr>
+<td>A-4 一次情報の所在</td>
+<td>どれが正で、どこにあるかが一意に定まるか</td>
+<td>機械スキャン＋ヒアリング</td>
+</tr>
+<tr>
+<td>A-5 用語・ID・命名の統一</td>
+<td>同一対象が同一の名前・IDで参照されているか</td>
+<td>機械スキャン</td>
+</tr>
+<tr>
+<td>A-6 暗黙知の明文化度</td>
+<td>レビュー観点・設計判断基準が文書化されているか</td>
+<td>ヒアリング＋成果物確認</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2">2. 成熟度レベル（全軸共通の物差し）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>状態</th>
+<th>AI駆動開発での意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>L0</strong></td>
+<td>存在しない</td>
+<td>AIに渡す前提情報がない。毎回ゼロから説明</td>
+</tr>
+<tr>
+<td><strong>L1</strong></td>
+<td>個人が持っている（属人・ローカル・口頭）</td>
+<td>特定の人がいる時だけAIが機能する</td>
+</tr>
+<tr>
+<td><strong>L2</strong></td>
+<td>組織の共有場所にあるが、更新されていない</td>
+<td>AIが古い情報で実装し、手戻りを生む（L0より危険な場合がある）</td>
+</tr>
+<tr>
+<td><strong>L3</strong></td>
+<td>更新プロセスがあり、実装と一致している</td>
+<td>人が渡せばAIが正しく使える</td>
+</tr>
+<tr>
+<td><strong>L4</strong></td>
+<td>構造化され、参照が機械追跡できる</td>
+<td>AIが自律的に参照でき、CIで欠落を検出できる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>注意：</strong> L2は「資料はある」ため自己申告ではL3と区別がつかない。A-2（実装一致度）の実測が、L2とL3を分ける唯一の手段。</p>
+<hr />
+<h2 id="3-4">3. 手法（4種）</h2>
+<h3 id="1">手法1｜機械スキャン（読み取り専用）</h3>
+<p>対象：リポジトリ、共有ドライブ、Wiki、課題管理システム</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>検出項目</th>
+<th>出力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ドキュメント一覧と最終更新日</td>
+<td>更新が止まっている資料の割合</td>
+</tr>
+<tr>
+<td>機能・画面の一覧 vs 仕様書の突合</td>
+<td>仕様書が存在しない機能の割合（A-1）</td>
+</tr>
+<tr>
+<td>ID・画面番号の参照グラフ</td>
+<td>未定義ID参照、孤立ドキュメント、トレーサビリティ切れ（A-5）</td>
+</tr>
+<tr>
+<td>表記ゆれ抽出（同義語・全半角・略称）</td>
+<td>用語統一度（A-5）</td>
+</tr>
+<tr>
+<td>コミット履歴とドキュメント更新の相関</td>
+<td>「コードは変わるが仕様書は変わらない」比率（A-2の間接指標）</td>
+</tr>
+<tr>
+<td>「最新」「_v2」「コピー」等のファイル名</td>
+<td>一次情報の所在の曖昧さ（A-4）</td>
+</tr>
+</tbody>
+</table></div>
+<p>※ screen-spec-review 第1段の機械チェックを流用する。</p>
+<h3 id="2_1">手法2｜サンプリング突き合わせ（<strong>核</strong>）</h3>
+<ol>
+<li>支援側が <strong>3〜5件</strong> の機能・画面を選ぶ
+   - 選定基準：①直近6か月で変更があった ②複数人が触った ③業務上重要 の3条件を満たすもの
+   - クライアント推薦のサンプルは1件だけ「比較用」に混ぜる（整備できている場合の上限値が分かる）</li>
+<li>各サンプルについて <strong>仕様書 ↔ 実装 ↔ テスト</strong> を三方向で突き合わせる</li>
+<li>差分を分類して記録する</li>
+</ol>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>差分の種類</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>仕様書にあるが実装にない</td>
+<td>未実装、または仕様書が古い</td>
+</tr>
+<tr>
+<td>実装にあるが仕様書にない</td>
+<td>記述漏れ（最も多い。A-1・A-2の実態）</td>
+</tr>
+<tr>
+<td>両方にあるが内容が違う</td>
+<td>更新プロセスの不在（A-2）</td>
+</tr>
+<tr>
+<td>仕様書の記述が曖昧で判定できない</td>
+<td>粒度の問題（A-3）。例：「適切にエラー表示する」</td>
+</tr>
+<tr>
+<td>参照先が特定できない</td>
+<td>所在の問題（A-4）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>主要指標：</strong> サンプルあたりの差分件数、および「判定不能」記述の割合。</p>
+<h3 id="33060-3">手法3｜ヒアリング（30〜60分 × 3ロール）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>聞くこと</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>開発リーダー</td>
+<td>変更時に仕様書を更新する手順・タイミング・強制力の有無</td>
+</tr>
+<tr>
+<td>現場の実装者</td>
+<td>実際に何を見て実装しているか（仕様書か、コードか、口頭か）</td>
+</tr>
+<tr>
+<td>ベテラン／レビュアー</td>
+<td>レビューで何を見ているか。その観点はどこかに書かれているか（A-6）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>聞き方の原則：</strong> 「整備されていますか」ではなく「直近の変更ではどうしましたか」と<strong>過去の具体的事実</strong>を聞く。</p>
+<h3 id="4ai">手法4｜AI実地テスト（差別化点）</h3>
+<p>クライアントの資料一式だけをAIエージェントに渡し、実タスクを試行させて詰まる箇所を記録する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>テストタスク</th>
+<th>見るもの</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>既存機能の仕様を要約させる</td>
+<td>資料だけで全体像を再構成できるか</td>
+</tr>
+<tr>
+<td>小さな仕様変更を実装させる</td>
+<td>影響範囲を資料から特定できるか</td>
+</tr>
+<tr>
+<td>意図的に曖昧な要求を投げる</td>
+<td>AIが質問を返すか、勝手に前提を捏造するか</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>AIが捏造した前提の一覧＝仕様の欠落箇所そのもの</strong>として、レポートの証拠に使う。</p>
+<hr />
+<h2 id="4">4. ステップ（実行順）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ステップ</th>
+<th>期間目安</th>
+<th>成果物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>スコープ合意・アクセス権取得</td>
+<td>0.5日</td>
+<td>対象範囲の合意メモ、閲覧権限</td>
+</tr>
+<tr>
+<td>1</td>
+<td>資産棚卸し（どこに何があるか）</td>
+<td>1日</td>
+<td>ドキュメント資産マップ</td>
+</tr>
+<tr>
+<td>2</td>
+<td>機械スキャン</td>
+<td>1〜2日</td>
+<td>スキャン結果（未定義参照・更新停止一覧）</td>
+</tr>
+<tr>
+<td>3</td>
+<td>サンプリング突き合わせ</td>
+<td>2〜3日</td>
+<td>サンプル別の差分一覧</td>
+</tr>
+<tr>
+<td>4</td>
+<td>ヒアリング（3ロール）</td>
+<td>0.5日</td>
+<td>運用実態メモ</td>
+</tr>
+<tr>
+<td>5</td>
+<td>AI実地テスト</td>
+<td>1日</td>
+<td>詰まった箇所・捏造された前提の一覧</td>
+</tr>
+<tr>
+<td>6</td>
+<td>スコアリング・レポート作成</td>
+<td>1〜2日</td>
+<td>アセスメントレポート</td>
+</tr>
+<tr>
+<td>7</td>
+<td>報告・優先順位の合意</td>
+<td>0.5日</td>
+<td>フェーズ2の着手順の合意</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>ステップ0の必須確認：</strong> アクセス権が取れない場合、この時点で診断は成立しない。分類B（環境・ツール）の阻害要因として先に報告する。</p>
+<p><strong>ステップ順の理由：</strong> 機械スキャン（2）を先に回すことで、サンプリング（3）の選定とヒアリング（4）の質問を事実ベースで絞れる。逆順にすると「聞いた話の確認作業」になり、実態が出ない。</p>
+<hr />
+<h2 id="5">5. 出力（アセスメントレポートの構成）</h2>
+<ol>
+<li><strong>6軸のレベル判定</strong>（L0〜L4）と、そう判定した<strong>証拠</strong>（差分件数・スキャン結果・AIの捏造例）</li>
+<li><strong>ボトルネック上位3件</strong> — 手戻りへの影響が大きい順</li>
+<li><strong>フェーズ2の着手順</strong> — 費用対効果順に並べた改善案</li>
+<li><strong>クライアント側の宿題</strong> — 支援側では解消できない項目（体制・権限・意思決定）</li>
+<li><strong>ベースライン記録</strong> — 導入前の数値（差分件数、手戻り件数、判定不能率）。フェーズ4の効果測定に使うため、この時点で必ず取得する</li>
+</ol>
+<hr />
+<h2 id="6">6. 注意点</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>注意点</th>
+<th>対応</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>診断が「駄目出し」に見えると協力が得られなくなる</td>
+<td>レベル判定は個人の評価ではなく仕組みの評価であることを冒頭で明示する</td>
+</tr>
+<tr>
+<td>サンプル数が少なく代表性に欠ける</td>
+<td>3〜5件は「傾向の把握」が目的。断定的な数値化を避け、差分の<strong>種類</strong>を主張の根拠にする</td>
+</tr>
+<tr>
+<td>資料が多すぎて全量スキャンできない</td>
+<td>直近12か月に変更のあった機能に範囲を限定する</td>
+</tr>
+<tr>
+<td>L4を目標に設定してしまう</td>
+<td>全軸L3で十分に機能する。L4は投資対効果を見て選択する</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="7">7. 未確定・要検討</h2>
+<ul>
+<li>付録Aの<strong>仮閾値の校正</strong>（実案件2〜3件に当てて境界を調整する。現時点の数値はすべて未検証）</li>
+<li>機械スキャンの実装範囲（既存スクリプトの流用可否、対象フォーマット：Markdown / Excel / Wiki）</li>
+<li>AI実地テストのタスクセットの標準化（毎回同じ3タスクにするか、案件ごとに設計するか）</li>
+<li>簡易版（無償・初回接点用のセルフチェック）と本診断の切り分け</li>
+</ul>
+<hr />
+<h2 id="a">付録A｜判定閾値（<strong>仮</strong>）</h2>
+<p><strong>この数値はすべて仮置きです。</strong> 実案件2〜3件に適用して校正するまで、対外的な断定には使わないこと。
+サンプル数が3〜5件と少ないため、割合は「点」ではなく「帯」として扱い、境界付近は根拠となる差分の<strong>種類</strong>で判断する。</p>
+<h3 id="a-1">A-1 網羅性</h3>
+<p>指標：対象機能・画面のうち、仕様書が存在するものの割合</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>閾値</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>20%未満</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>20〜49%</td>
+<td>所在が個人管理</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>50〜79%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>80%以上</td>
+<td>直近12か月の新規機能は100%作成されている</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>95%以上</td>
+<td>機能一覧と仕様書がIDで突合でき、欠落を機械検出できる</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-2">A-2 実装一致度</h3>
+<p>指標：突き合わせた記述項目のうち、実装と食い違った項目の割合（不一致率）</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>不一致率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>照合不能（仕様書がない／対応関係が特定できない）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>50%以上</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>25〜49%</td>
+<td>更新手順が定義されていない</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>5〜24%</td>
+<td>更新手順が定義され、実際に運用されている</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>5%未満</td>
+<td>変更時の仕様書更新がプロセス上強制されている（PRレビュー／CI）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>重大不一致の扱い：</strong> 誤読すると手戻りになる不一致（画面遷移、権限、業務ルール、データ項目の意味）が<strong>1件でも</strong>あれば、割合に関わらず<strong>L3以上とは判定しない</strong>。</p>
+<h3 id="a-3">A-3 記述の粒度・判定可能性</h3>
+<p>指標：「実装が仕様通りか」を第三者がYes/Noで判定できない記述の割合
+（判定不能の例：「適切に」「必要に応じて」「わかりやすく」「エラー時は適宜処理する」）</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>判定不能率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>70%以上</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>50〜69%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>30〜49%</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>10〜29%</td>
+<td>正常系・異常系・境界値が独立した項目として記述されている</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>10%未満</td>
+<td>記述がテストケースと1対1で紐づく</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="a-4">A-4 一次情報の所在</h3>
+<p>指標：サンプル仕様について、支援側が<strong>5分以内に単独で正本を特定できた</strong>割合</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>自力特定率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>特定不能／口頭のみ</td>
+<td>保管場所を列挙できない</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>30%未満</td>
+<td>担当者に聞けば分かる</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>30〜79%</td>
+<td>重複・旧版が併存している</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>80%以上</td>
+<td>正本の置き場が1系統に定義され、重複がない</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>100%</td>
+<td>リンク／IDで機械的に解決でき、リンク切れを検出できる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>補助指標：</strong> 仕様が散在している保管先の数（Wiki・共有ドライブ・チャット・課題管理・メール）。<strong>4系統以上ならL2を上限</strong>とする。</p>
+<h3 id="a-5-id">A-5 用語・ID・命名の統一</h3>
+<p>指標：①ドキュメント内の参照のうち、参照先が存在しないものの割合（未定義参照率） ②表記ゆれ検出語数</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>未定義参照率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>ID体系が存在しない</td>
+<td>—</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>30%以上</td>
+<td>ID体系が一部にしかない</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>10〜29%</td>
+<td>用語集がない</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>10%未満</td>
+<td>用語集が存在し、主要業務用語をカバーしている</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>0%</td>
+<td>用語・IDの整合性がCIで検査されている</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>表記ゆれの目安：</strong> 主要業務用語（20語程度を抽出）のうち、2通り以上の表記が併存する語が<strong>5語以上ならL2を上限</strong>とする。</p>
+<h3 id="a-6">A-6 暗黙知の明文化度</h3>
+<p>指標：ヒアリングでレビュアーが挙げたレビュー観点のうち、文書化されているものの割合</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>明文化率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>L0</td>
+<td>0%</td>
+<td>レビュー観点が言語化されていない（「経験で見ている」）</td>
+</tr>
+<tr>
+<td>L1</td>
+<td>20%未満</td>
+<td>個人のメモに留まる</td>
+</tr>
+<tr>
+<td>L2</td>
+<td>20〜49%</td>
+<td>チェックリストはあるが、更新されていない／実際には使われていない</td>
+</tr>
+<tr>
+<td>L3</td>
+<td>50〜79%</td>
+<td>共有され、実際のレビューで使われている</td>
+</tr>
+<tr>
+<td>L4</td>
+<td>80%以上</td>
+<td>スキルファイル／自動チェックとして実行可能な形になっている</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>測り方：</strong> レビュアーに「直近のレビューで指摘した内容」を10件挙げてもらい、その各々が既存文書のどの記述に対応するかを確認する。対応が示せないものを未明文化としてカウントする。</p>
+<hr />
+<h3 id="_2">総合判定の束ね方</h3>
+<p><strong>平均ではなく最小値を採る。</strong> 総合レベル = 6軸のうち最も低い軸のレベル。</p>
+<p>理由：AIは最も欠けている箇所で詰まる。網羅性が95%でも用語が統一されていなければ、AIは同一対象を別物として扱う。平均を採ると、ボトルネックが高得点軸に隠れてレポートの実用性が落ちる。</p>
+<p><strong>併記するもの：</strong> 総合レベル（最小値）／6軸の個別レベル／最小値を作っている軸の名前（＝フェーズ2の最優先着手点）。</p>
+<h3 id="_3">目標水準の目安</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>到達水準</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>全軸 <strong>L2以上</strong></td>
+<td>AI駆動開発の検証を始められる下限</td>
+</tr>
+<tr>
+<td>全軸 <strong>L3</strong></td>
+<td>実務で機能する。<strong>通常はここを伴走の出口基準に置く</strong></td>
+</tr>
+<tr>
+<td>一部 <strong>L4</strong></td>
+<td>CI固定・自動検出まで進める場合のみ。投資対効果を見て軸ごとに選択する</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_4">計測コストの目安</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>軸</th>
+<th>コスト</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A-1 網羅性</td>
+<td>低</td>
+<td>機械スキャンでほぼ自動</td>
+</tr>
+<tr>
+<td>A-5 用語・ID</td>
+<td>低</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>A-4 所在</td>
+<td>中</td>
+<td>実測（時間を計る）が必要</td>
+</tr>
+<tr>
+<td>A-6 暗黙知</td>
+<td>中</td>
+<td>ヒアリング1回で取れる</td>
+</tr>
+<tr>
+<td>A-2 実装一致度</td>
+<td><strong>高</strong></td>
+<td>突き合わせに人手が要る。診断工数の大半</td>
+</tr>
+<tr>
+<td>A-3 粒度</td>
+<td>中</td>
+<td>A-2の突き合わせと同時に取得できる</td>
+</tr>
+</tbody>
+</table></div>
+<p>低コスト軸（A-1・A-5）だけを切り出せば、<strong>初回接点用の簡易診断</strong>として無償提供できる。</p>
+</main>
+</div>
+</body>
+</html>

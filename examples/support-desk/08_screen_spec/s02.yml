@@ -1,0 +1,131 @@
+# 画面設計書（架空の例）。画面 S002「返品の理由と返送方法」。schema_version 1.1
+# 元：03_requirements_approved.md の FR-003〜FR-006、FR-012、FR-013（要件は仮承認）
+schema_version: 1.1
+screen_id: S002
+screen_name: 返品の理由と返送方法
+source_requirements: [FR-003, FR-004, FR-005, FR-006, FR-012, FR-013]
+
+display_items:
+  - "no": 1
+    component_id: "01"
+    function_id: S002-FN-01-01
+    id: steps
+    kind: 表示部品
+    type: ステップ表示
+    name: 進行表示
+    text: 1 注文番号 / 2 商品 / 3 理由 / 4 返送方法 / 5 確認
+    constraints: 現在の段階（3 理由）を強調する
+  - "no": 2
+    component_id: "02"
+    function_id: S002-FN-02-01
+    id: overdue_notice
+    kind: 表示部品
+    type: お知らせ
+    name: 返品期間超過のお知らせ
+    text: 返品できる期間を過ぎています
+    visibility:
+      visible_when: [order_loaded, period_exceeded]
+  - "no": 3
+    component_id: "03"
+    function_id: S002-FN-03-01
+    id: reason
+    kind: 表示部品
+    type: セレクト
+    name: 返品の理由
+    constraints: 5 択（サイズ違い／イメージ違い／破損／誤配送／その他）から 1 つ。既定値なし
+  - "no": 4
+    component_id: "03"
+    function_id: S002-FN-03-02
+    id: reason_other
+    kind: 表示部品
+    type: テキストエリア
+    name: 理由の自由記入
+    constraints: 理由が「その他」のときだけ入力できる。最大長は未定
+    visibility:
+      hidden_when: [reason_is_not_other]
+  - "no": 5
+    component_id: "04"
+    function_id: S002-FN-04-01
+    id: return_guide
+    kind: 表示部品
+    type: 案内文
+    name: 返送方法の案内
+    text: reference_tables.return_guide を、選ばれた理由で引く
+    visibility:
+      visible_when: [reason_selected]
+  - "no": 6
+    component_id: "05"
+    function_id: S002-FN-05-01
+    id: back_button
+    kind: 制御
+    type: ボタン
+    name: 戻る
+    text: 戻る
+  - "no": 7
+    component_id: "05"
+    function_id: S002-FN-05-02
+    id: next_button
+    kind: 制御
+    type: ボタン
+    name: 次へ（確認）
+    text: 次へ（確認）
+    constraints: 理由が選ばれていないとき押せない。理由が「その他」で自由記入が空のとき押せない
+  - "no": 8
+    component_id: "06"
+    function_id: S002-FN-06-01
+    id: font_size
+    kind: 制御
+    type: ボタン群
+    name: 文字の大きさ
+    text: 小／中／大
+    constraints: 対象は S002 だけでなく、全画面共通（FR-009）
+  - "no": 9
+    component_id: "07"
+    id: legacy_memo
+    kind: 対象外
+    type: 廃止
+    name: 旧・担当者メモ欄
+    constraints: 廃止済み。試験しない
+
+actions:
+  - id: act.back
+    trigger: 「戻る」ボタン押下（S002-FN-05-01）
+    steps:
+      - 入力済みの理由を保持して、前の段階（商品の選択）へ遷移する
+    navigate_to: S001（商品の選択）
+  - id: act.next
+    trigger: 「次へ（確認）」ボタン押下（S002-FN-05-02）
+    steps:
+      - "理由が選ばれている: 確認の段階へ遷移する"
+      - "理由が「その他」で自由記入が空: エラーを表示して遷移しない（MSG-001）"
+      - 理由が未選択 → 押せない（非活性）
+    navigate_to: S003（確認）
+
+messages:
+  - id: MSG-001
+    function_id: S002-FN-03-02
+    condition: 理由が「その他」で自由記入が空のまま「次へ」を押した
+    text: 理由が「その他」のときは、内容を入力してください
+    location: 自由記入欄の直下
+  - id: MSG-002
+    function_id: S002-FN-02-01
+    condition: 返品できる期間を過ぎている
+    text: 返品できる期間を過ぎています
+    location: 画面の上部（お知らせ）
+
+reference_tables:
+  - id: return_guide
+    rows:
+      - { reason: サイズ違い, guide: "確認が要る（Q8）" }
+      - { reason: イメージ違い, guide: "確認が要る（Q8）" }
+      - { reason: 破損, guide: "送料は当店が負担します。着払いか、集荷のどちらかをご案内します。" }
+      - { reason: 誤配送, guide: "確認が要る（Q8）" }
+      - { reason: その他, guide: "確認が要る（Q8）" }
+
+layout_states:
+  - key: initial
+    description: 理由が未選択。案内文なし、自由記入は入力不可、「次へ」は押せない
+  - key: reason_other_selected
+    description: 理由が「その他」。自由記入が入力可になる
+  - key: period_exceeded
+    description: 期間超過。画面上部にお知らせが出る

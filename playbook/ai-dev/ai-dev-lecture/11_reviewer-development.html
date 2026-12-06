@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>レビューア体制の設計と育成</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 仮説の検証</a><ul><li><a href="#1-1">1-1. 何が変わったのか</a></li><li><a href="#1-2">1-2. ただし「レビューアがいない」を単一問題として扱うと打ち手を誤る</a></li></ul></li><li><a href="#2">2. 育成の前提：判断力は講義では育たない</a><ul><li><a href="#2-1">2-1. 入口が塞がる問題（先に手当てが要る）</a></li></ul></li><li><a href="#3-5">3. 育成の5手法</a><ul><li><a href="#1predict-then-compare">手法1｜先出し照合（predict-then-compare）— 最も費用対効果が高い</a></li><li><a href="#2ai">手法2｜AIを反復相手にする — ベテランの時間を使わずに回数を稼ぐ</a></li><li><a href="#3">手法3｜判断の事例化（ケースバンク）</a></li><li><a href="#4">手法4｜観点の分割委譲 — 実務上の核</a></li><li><a href="#5">手法5｜判断の記録と結果照合</a></li></ul></li><li><a href="#4_1">4. 育成の段階</a></li><li><a href="#5_1">5. 体制の設計</a></li><li><a href="#6">6. 失敗パターン</a></li><li><a href="#7">7. 測定指標</a></li><li><a href="#8">8. レビューアを立てられない組織への現実解</a><ul><li><a href="#_2">結論として提案に据えるべき原則</a></li></ul></li><li><a href="#9">9. 未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="_1">レビューア体制の設計と育成</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：診断（04〜10）ではなく<strong>打ち手</strong>の設計。<a href="02_support-plan.html">02_support-plan.md</a> のフェーズ3（暗黙知のスキル化）・フェーズ4（定着・内製化）に接続する</li>
+<li>出発点：<strong>「レビューアを立てられる開発組織でないと、AI駆動開発の意思決定が滞る」</strong>という仮説</li>
+<li>状態：<strong>ドラフト（未検証）</strong></li>
+</ul>
+<hr />
+<h2 id="1">1. 仮説の検証</h2>
+<h3 id="1-1">1-1. 何が変わったのか</h3>
+<p>従来のコードレビューとAI駆動開発のレビューは、名前が同じでも中身が違う。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>従来のレビュー</th>
+<th>AI駆動開発のレビュー</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>作者</td>
+<td>人。<strong>意図を聞ける</strong></td>
+<td>AI。意図は指示文にしかない</td>
+</tr>
+<tr>
+<td>責任</td>
+<td>作者が負う。レビューは補助</td>
+<td>AIは責任を負わない。<strong>レビューアが実質の作者になる</strong></td>
+</tr>
+<tr>
+<td>分量</td>
+<td>人が書ける量が上限</td>
+<td>桁違いに増える</td>
+</tr>
+<tr>
+<td>判断の性質</td>
+<td>誤りの指摘</td>
+<td><strong>採否の決定</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>結論：レビューアは「点検役」から「意思決定者」に役割が変わった。</strong></p>
+<p>この変化が見落とされたまま、従来のレビュー体制の上に生産量だけが乗ると破綻する。仮説は正しい。</p>
+<h3 id="1-2">1-2. ただし「レビューアがいない」を単一問題として扱うと打ち手を誤る</h3>
+<p>滞る原因は3つあり、それぞれ処方が異なる。<strong>まずどれなのかを切り分ける。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>原因</th>
+<th>症状</th>
+<th>打ち手</th>
+<th>対応するフェーズ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>(a) 容量</strong> 判断できる人が少数に集中している</td>
+<td>特定の人の手が空くまで全部止まる</td>
+<td><strong>育成</strong>（本書4〜5章）</td>
+<td>フェーズ4</td>
+</tr>
+<tr>
+<td><strong>(b) 委譲不能</strong> 判断基準が言語化されていない</td>
+<td>ベテランは判断できるが「なぜか」を説明できず、渡せない</td>
+<td><strong>スキル化</strong>（判断基準の明文化）</td>
+<td>フェーズ3</td>
+</tr>
+<tr>
+<td><strong>(c) 権限</strong> 誰が決めるかが決まっていない</td>
+<td>判断できる人はいるが、決裁が回らず承認が滞る</td>
+<td><strong>制度設計</strong>（責任と権限の割り当て）</td>
+<td>フェーズ1で特定、フェーズ4で移管</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>(c)を(a)と誤診すると、人を育てても滞留が解消しない。</strong> <a href="10_industry-banking.html">10_industry-banking.md</a> K1-3（3線防御の承認）のように、(c)が主因の組織は珍しくない。</p>
+<hr />
+<h2 id="2">2. 育成の前提：判断力は講義では育たない</h2>
+<p>レビュー能力の中核は判断であり、判断は<strong>事例の蓄積</strong>でしか育たない。従来これはOJTで数年かけて移転されてきたが、AI駆動開発の導入はその年月を待てない。</p>
+<p><strong>したがって設計課題は「どう教えるか」ではなく、「事例の蓄積サイクルをどう圧縮するか」になる。</strong></p>
+<p>圧縮のボトルネックは<strong>ベテランの時間</strong>である。以下の育成法は、すべてこのボトルネックをどう回避・節約するかの工夫として設計する。</p>
+<h3 id="2-1">2-1. 入口が塞がる問題（<strong>先に手当てが要る</strong>）</h3>
+<p>DORA 2025は、AIによる自動化が<strong>従来の徒弟的な学習経路を侵食する</strong>と警告している（<a href="14_dora-org-transformation.html">14_dora-org-transformation.md</a> 6章）。シニアが若手に委譲していた<strong>易しく定型的なタスク＝学習機会</strong>が、そのままAIに置き換わるためである。</p>
+<ul>
+<li><a href="13_research-notes.html">13</a> のエージェントPR研究も、エージェントが<strong>文書化・依存関係管理・テスト</strong>に集中していると報告している。<strong>若手が最初に任される仕事そのもの</strong>である</li>
+<li>Bainbridge『Ironies of Automation』（1983）の「自動化は易しい部分から奪う」という指摘と一致する</li>
+<li>結果、<strong>Stage 0→1 の入口が塞がる</strong>。育成計画を立てても、練習材料が供給されない</li>
+</ul>
+<p><strong>対策：育成設計に「AIに渡さず、あえて人に残すタスク」の選定を組み込む。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>判断基準</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>学習価値があるか</td>
+<td>そのタスクを通じて何の判断が身につくか</td>
+</tr>
+<tr>
+<td>失敗コストが低いか</td>
+<td>影響範囲が限定的で、間違えても取り返せるか</td>
+</tr>
+<tr>
+<td>頻度があるか</td>
+<td>反復できるか。年1回のタスクでは育たない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>注意：</strong> これは短期的には非効率である。<strong>効率を意図的に捨てる判断</strong>であり、そう明示しなければ「なぜAIを使わないのか」と必ず問われる。</p>
+<hr />
+<h2 id="3-5">3. 育成の5手法</h2>
+<h3 id="1predict-then-compare">手法1｜先出し照合（predict-then-compare）— <strong>最も費用対効果が高い</strong></h3>
+<ol>
+<li>若手が<strong>先に</strong>レビューし、指摘を書き出す</li>
+<li>その後でベテランのレビュー結果と突き合わせる</li>
+<li><strong>一致した部分は議論しない。差分だけを扱う</strong></li>
+</ol>
+<ul>
+<li>ベテランの時間を、差分の説明にだけ使える。通常のOJT（横で見せる）に比べ、同じ時間で数倍の事例を回せる</li>
+<li><strong>差分の推移がそのまま育成の進捗指標になる</strong>（7章）</li>
+<li>若手が先に判断するため、受け身にならない</li>
+</ul>
+<h3 id="2ai">手法2｜AIを反復相手にする — ベテランの時間を使わずに回数を稼ぐ</h3>
+<p>AIに「このコード／設計のどこに問題があるか」を出させ、<strong>若手がその指摘の採否を判断する</strong>。</p>
+<ul>
+<li>AIの指摘には<strong>的外れなものが必ず混ざる</strong>。これが<strong>却下の練習</strong>になる（<a href="07_pillar3-code-judgment.html">07_pillar3-code-judgment.md</a> のR5停止判断・R6指示変換を直接鍛える）</li>
+<li>ベテランを使わずに反復回数を稼げるため、ボトルネックを回避できる</li>
+<li><strong>注意：</strong> これ単独では③AI追従型（AIの指摘を無批判に採用する）を量産する危険がある。<strong>必ず手法1と組み合わせ、定期的にベテランの判断と照合する</strong></li>
+</ul>
+<h3 id="3">手法3｜判断の事例化（ケースバンク）</h3>
+<p>ベテランのレビュー指摘を、対象の実物とセットで記録・蓄積する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>記録する内容</th>
+<th>理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>何を指摘したか</td>
+<td>検出の事例</td>
+</tr>
+<tr>
+<td><strong>なぜ問題か</strong></td>
+<td>判断基準の言語化。1-2の(b)の解消に直結</td>
+</tr>
+<tr>
+<td><strong>見送った判断とその理由</strong></td>
+<td>「やらない判断」の事例。これが最も残らない</td>
+</tr>
+<tr>
+<td>実際にどうなったか（後日追記）</td>
+<td>判断の当否のフィードバック</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>育成と資産化が同時に進むのが利点。</strong> ここで溜まった記録が、そのままフェーズ3のスキルファイルの原材料になる。育成のために別途工数を確保するのではなく、<strong>フェーズ3の作業の副産物として育成を回す</strong>設計にする。</p>
+<h3 id="4">手法4｜観点の分割委譲 — <strong>実務上の核</strong></h3>
+<p><strong>「一人前のレビューア」が育つのを待たない。</strong> 観点を分割し、判定できるものから順に任せる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>観点</th>
+<th>担い手</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>書式、命名規約、テストの存在</td>
+<td><strong>機械</strong>（CI・静的解析）。<a href="08_pillar4-verification-base.html">柱4</a> に寄せる</td>
+</tr>
+<tr>
+<td>命名の妥当性、テストの網羅性、責務分割</td>
+<td>若手レビューア（Stage 2）</td>
+</tr>
+<tr>
+<td>業務ルールの妥当性、影響範囲、非機能要件</td>
+<td>ベテラン</td>
+</tr>
+<tr>
+<td>スコープの採否、やらない判断</td>
+<td>意思決定者</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>レビューアを「1人前」ではなく <strong>「n分の1人前」から立てる</strong></li>
+<li>機械に寄せられるものを先に寄せることで、人の判断が必要な量そのものを減らす</li>
+<li><strong>エスカレーション基準を明示する</strong>ことが条件。「判断に迷ったら上げる」ではなく「これに該当したら上げる」</li>
+</ul>
+<h3 id="5">手法5｜判断の記録と結果照合</h3>
+<p>下した判断を記録し、後日その結果（事故が起きたか、手戻りが出たか）と照合する。</p>
+<ul>
+<li><strong>判断力は結果のフィードバックがないと伸びない。</strong> レビューは「指摘して終わり」になりやすく、当否が本人に返らない</li>
+<li><a href="10_industry-banking.html">10_industry-banking.md</a> 4-3のとおり、金融など監査要件のある業種では<strong>この記録が監査対応と兼ねられる</strong>ため、追加コストがほぼ発生しない</li>
+</ul>
+<hr />
+<h2 id="4_1">4. 育成の段階</h2>
+<p><a href="07_pillar3-code-judgment.html">07_pillar3-code-judgment.md</a> のL0〜L4と対応させる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>状態</th>
+<th>やること</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>0 観察</strong></td>
+<td>判断の場に同席する</td>
+<td>ベテランのレビューに同席し、<strong>記録係</strong>を担う（手法3の記録者を兼ねる）</td>
+<td>L0〜L1</td>
+</tr>
+<tr>
+<td><strong>1 先出し照合</strong></td>
+<td>自分の判断を持つ</td>
+<td>手法1・手法2を回す。差分を蓄積</td>
+<td>L1〜L2</td>
+</tr>
+<tr>
+<td><strong>2 限定領域の単独判定</strong></td>
+<td>部分的に任される</td>
+<td>手法4で割り当てられた観点のみ単独判定。エスカレーション基準に従う</td>
+<td>L2〜L3</td>
+</tr>
+<tr>
+<td><strong>3 全領域の単独判定</strong></td>
+<td>一人で回せる</td>
+<td>重大判断のみペアで実施</td>
+<td>L3</td>
+</tr>
+<tr>
+<td><strong>4 判断基準の言語化</strong></td>
+<td>他者・AIに委譲できる</td>
+<td>判断基準をスキルファイル化する。<strong>フェーズ3の実行者になる</strong></td>
+<td>L4</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>期間の目安（仮）：</strong> Stage 0→2 で約3か月、2→3 で6〜12か月。<strong>従来のOJTを大幅に短縮できるとは主張しない。</strong> 圧縮できるのは反復回数であって、判断の成熟に必要な事例の多様性は時間に依存する部分が残る。</p>
+<p><strong>Stage 2に到達した時点で戦力になる。</strong> ここが設計上の要点で、Stage 3を待つ必要はない。</p>
+<hr />
+<h2 id="5_1">5. 体制の設計</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>論点</th>
+<th>設計指針</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>必要人数</td>
+<td><strong>レビュー容量から逆算する</strong>（7章）。「とりあえず1人」では破綻する</td>
+</tr>
+<tr>
+<td>専任か兼務か</td>
+<td><strong>兼務を前提にする。</strong> 専任にすると現場感覚を失い、判断の質が落ちる。ただし<strong>時間枠を明示的に確保する</strong>（週N時間）。確保しないと必ず後回しになる</td>
+</tr>
+<tr>
+<td>評価</td>
+<td><strong>レビューを評価対象に入れる。</strong> レビューは減点されやすく加点されにくい。制度で手当てしないと、有能な人ほど避ける</td>
+</tr>
+<tr>
+<td>集中の回避</td>
+<td>1人に集中させない。<strong>バス係数</strong>を意識し、常に2人以上が判定できる状態を保つ</td>
+</tr>
+<tr>
+<td>外部レビューア</td>
+<td>支援側が一時的に担うのは有効だが、<strong>出口基準を先に合意する</strong>（<a href="02_support-plan.html">02</a> リスク表「伴走が終了できない」に直結）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="6">6. 失敗パターン</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>パターン</th>
+<th>何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ベテラン1人に集中させたまま生産量を上げる</strong></td>
+<td>最も多い失敗。開発は速くなるが<strong>全体のリードタイムは悪化</strong>し、当人が燃え尽きる</td>
+</tr>
+<tr>
+<td><strong>人数で解決しようとする</strong></td>
+<td>未熟なレビューアを増やすと、<a href="07_pillar3-code-judgment.html">③AI追従型</a>を量産する。<strong>判定できない人を増やしても容量は増えない</strong></td>
+</tr>
+<tr>
+<td><strong>形式レビュー化</strong></td>
+<td>承認印だけが回る。<a href="06_pillar2-requirements.html">06</a> の形骸化型と同じ構造</td>
+</tr>
+<tr>
+<td><strong>「AIが書いたから安全」バイアス</strong></td>
+<td>整った体裁のコードは、人が書いた雑なコードより疑われにくい。<strong>見た目の品質と設計の妥当性は無関係</strong>であることを明示的に教える必要がある</td>
+</tr>
+<tr>
+<td><strong>手法2だけを回す</strong></td>
+<td>ベテランとの照合を欠くと、AIの偏りをそのまま学習する</td>
+</tr>
+<tr>
+<td><strong>育成を別工数として計上する</strong></td>
+<td>承認が下りず立ち消える。フェーズ3の副産物として設計する</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="7">7. 測定指標</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>測り方</th>
+<th>見方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>レビュー容量充足率</strong></td>
+<td>必要レビュー量 ÷（判定可能人数 × 1人あたり処理量）</td>
+<td>1未満なら滞留が発生する。<strong>適用範囲を決める最重要指標</strong></td>
+</tr>
+<tr>
+<td><strong>差分収束率</strong></td>
+<td>手法1の先出し照合で、ベテランと一致した指摘の割合の推移</td>
+<td>育成の進捗そのもの。Stage判定の根拠になる</td>
+</tr>
+<tr>
+<td>エスカレーション率</td>
+<td>Stage 2のレビューアが上位に上げた件数の割合の推移</td>
+<td>低下していれば委譲が進んでいる。ゼロが続く場合は<strong>上げるべきものを上げていない</strong>疑い</td>
+</tr>
+<tr>
+<td>平均滞留時間</td>
+<td>レビュー待ち時間</td>
+<td>容量不足の実測値</td>
+</tr>
+<tr>
+<td>バス係数</td>
+<td>各観点を単独判定できる人数</td>
+<td>1の観点が残っていれば体制未完成</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="8">8. レビューアを立てられない組織への現実解</h2>
+<p>育成には時間がかかる。それまでどうするか。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>選択肢</th>
+<th>評価</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>外部（支援側）が一時的にレビューアを務める</td>
+<td>有効。ただし<strong>出口基準を先に合意しない限り、伴走が終わらない</strong></td>
+</tr>
+<tr>
+<td>機械に寄せられるものを先に全部寄せる（<a href="08_pillar4-verification-base.html">柱4</a>）</td>
+<td>有効。人の判断が必要な量そのものを減らせる。<strong>着手すべき順序としては最初</strong></td>
+</tr>
+<tr>
+<td><strong>適用範囲をレビュー容量に合わせて絞る</strong></td>
+<td><strong>最も誠実な解</strong>。下記</td>
+</tr>
+<tr>
+<td>人数を増やす</td>
+<td>効果なし。判定できない人を増やしても容量は増えない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_2">結論として提案に据えるべき原則</h3>
+<blockquote>
+<p><strong>AI駆動開発の適用範囲は、AIの能力でも開発者の人数でもなく、レビュー容量が決める。</strong></p>
+</blockquote>
+<p>したがって導入計画は、生産量から立てるのではなく<strong>レビュー容量から逆算して立てる</strong>。診断（<a href="04_assessment-pillars.html">04</a>）でレビュー容量充足率を測り、それに見合う範囲から始める。</p>
+<p>これは制約の説明ではなく、<strong>過剰な期待値を初期に是正するための道具</strong>として使える。「まず全社展開」を求められたときに、範囲を絞る根拠を数値で示せる。</p>
+<hr />
+<h2 id="9">9. 未確定・要検討</h2>
+<ul>
+<li>レビュー容量の実測方法（1人あたり処理量を、どの単位で・どう測るか）</li>
+<li>Stage移行の判定基準（差分収束率の閾値。現状は指標のみで閾値がない）</li>
+<li>手法1の運用負荷（ベテラン側に「先に見ない」規律を求めるため、実施に抵抗が出る可能性）</li>
+<li>本書を診断側にも折り返すか（柱6のチェック項目に「レビュー容量充足率」を追加すべきか）</li>
+<li><a href="10_industry-banking.html">10_industry-banking.md</a> K4-1のように<strong>行内にコードを書く人がいない</strong>組織での適用（レビューアをベンダー側に立てる場合の契約・責任の整理）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

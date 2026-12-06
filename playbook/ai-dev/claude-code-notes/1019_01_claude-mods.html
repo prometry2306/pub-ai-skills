@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code の mods の整理</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 使う場面の判断（先に結論）</a><ul><li><a href="#11-mod">1.1 mod が有効な場面</a></li><li><a href="#12-mod">1.2 mod を使わないほうがよい場面</a></li><li><a href="#13">1.3 判断の目安</a></li><li><a href="#14">1.4 注意点</a></li><li><a href="#15">1.5 筆者の見立て</a></li></ul></li><li><a href="#2">2. 要約</a></li><li><a href="#3-mod">3. mod とは</a><ul><li><a href="#31">3.1 定義と位置づけ</a></li><li><a href="#32">3.2 ファイル構成</a></li><li><a href="#33-3">3.3 フックの3つの動き</a></li></ul></li><li><a href="#4">4. ほかの拡張との比較</a></li><li><a href="#5">5. 何ができるか</a><ul><li><a href="#51">5.1 イベント</a></li><li><a href="#52-mods-api">5.2 mods API</a></li><li><a href="#53">5.3 画面の描画</a></li></ul></li><li><a href="#6">6. 作り方と使い方</a><ul><li><a href="#61">6.1 準備: バージョンの確認と更新</a></li><li><a href="#62-claude">6.2 Claude に頼んで作る</a></li><li><a href="#63">6.3 自分で書く</a></li><li><a href="#64">6.4 インストールと共有</a></li><li><a href="#65">6.5 オン・オフ</a></li></ul></li><li><a href="#7">7. 実行環境</a></li><li><a href="#8-mod">8. 組み込みの mod と公式のサンプル</a><ul><li><a href="#81-claude-code-mod">8.1 Claude Code に組み込まれている mod</a></li><li><a href="#82-anthropic">8.2 Anthropic の公式サンプル</a></li></ul></li><li><a href="#9">9. セキュリティ</a><ul><li><a href="#91-mod">9.1 mod が届く範囲</a></li><li><a href="#92">9.2 導入前の確認</a></li><li><a href="#93-mod">9.3 サードパーティの mod の評価サイト</a></li></ul></li><li><a href="#10">10. 組織の統制</a><ul><li><a href="#101">10.1 既定の動き</a></li><li><a href="#102">10.2 方針の選択</a></li><li><a href="#103-mod">10.3 方針用の mod</a></li></ul></li><li><a href="#11">11. トラブルシューティング</a></li><li><a href="#12">12. エコシステムと、事例の評価</a></li><li><a href="#13_1">13. 既存ノートの訂正</a></li><li><a href="#14_1">14. 総合評価と導入の順序</a></li><li><a href="#15-ai">15. 付録: 「AI による概要」の検証</a><ul><li><a href="#151">15.1 記述ごとの確認</a></li><li><a href="#152">15.2 概要に抜けている重要な点</a></li><li><a href="#153">15.3 正確さを保った短い概要（そのまま使える形）</a></li></ul></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="claude-code-mods">Claude Code の mods の整理</h1>
+<ul>
+<li>作成日: 2026-10-19</li>
+<li>一次情報:</li>
+<li>概要: <a href="https://code.claude.com/docs/en/plugins/mods/overview">https://code.claude.com/docs/en/plugins/mods/overview</a></li>
+<li>作成: <a href="https://code.claude.com/docs/en/plugins/mods/create">https://code.claude.com/docs/en/plugins/mods/create</a></li>
+<li>イベント: <a href="https://code.claude.com/docs/en/plugins/mods/events">https://code.claude.com/docs/en/plugins/mods/events</a></li>
+<li>API: <a href="https://code.claude.com/docs/en/plugins/mods/api">https://code.claude.com/docs/en/plugins/mods/api</a></li>
+<li>リファレンス: <a href="https://code.claude.com/docs/en/plugins/mods/reference">https://code.claude.com/docs/en/plugins/mods/reference</a></li>
+<li>管理者向け: <a href="https://code.claude.com/docs/en/plugins/mods/admin">https://code.claude.com/docs/en/plugins/mods/admin</a></li>
+<li>トラブルシューティング: <a href="https://code.claude.com/docs/en/plugins/mods/troubleshoot">https://code.claude.com/docs/en/plugins/mods/troubleshoot</a></li>
+<li>公式サンプル: <a href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods">https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods</a></li>
+<li>本体のビルトイン mod のソース: <a href="https://github.com/anthropics/claude-code/tree/main/mods">https://github.com/anthropics/claude-code/tree/main/mods</a></li>
+<li>注意: <strong>実際に mod を作成・実行して確認してはいない</strong>（ドキュメントの記載の整理）。記載のバージョンは、ドキュメントの内容に基づく</li>
+</ul>
+<h2 id="1">1. 使う場面の判断（先に結論）</h2>
+<p><strong>mod が有効なのは、「画面に出す」「その場の状況で判断する」「イベントを書き換える」のどれかが必要なとき。</strong> それ以外は、権限ルール、設定のフック、スキル、MCP のほうが簡単で、統制もしやすい。以下は、公式ドキュメントの内容を、使う場面に当てはめた整理（筆者の判断を含む）。</p>
+<h3 id="11-mod">1.1 mod が有効な場面</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>場面</th>
+<th>例</th>
+<th>設定のフックなどでは難しい理由</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>状況を常に画面に出す</strong></td>
+<td>コンテキストの残り、進捗、キャッシュの残り時間、ターン数をプロンプトの上に表示（公式サンプルの <code>token-weather</code> など）</td>
+<td>設定のフックには、画面に描く手段がない</td>
+</tr>
+<tr>
+<td><strong>危険な操作の前に、状況を見せて人に選ばせる</strong></td>
+<td><code>rm -rf</code> や強制プッシュの前で止め、<strong>何が消えるかを表示</strong>して、続行かキャンセルのボタンを出す（公式サンプルの <code>blast-radius</code>）</td>
+<td>権限ルールは、止める・聞くまで。結果の見せ方は固定</td>
+</tr>
+<tr>
+<td><strong>その時点の状況で判断が変わる</strong></td>
+<td>今のブランチが <code>main</code> のときだけ <code>git push</code> を拒否する。ほかのフックが記録した値で判断する（<code>tool.check</code>）</td>
+<td>権限ルールは、固定のパターンだけ</td>
+</tr>
+<tr>
+<td><strong>入出力を書き換える</strong></td>
+<td>送る前のプロンプトの整形や文脈の追加。ツール出力の鍵のような文字列を、Claude が読む前に伏せる</td>
+<td>設定のフックは、通す・止める・文脈を足すまで</td>
+</tr>
+<tr>
+<td><strong>トークンを使わない独自コマンド</strong></td>
+<td><code>/standup</code> のように、Claude のターンを使わず、関数をすぐ実行する</td>
+<td>スキルは Claude が読む指示で、必ずターンを使う</td>
+</tr>
+<tr>
+<td><strong>複数セッションをまたぐ制御</strong></td>
+<td>別のセッションが直近に触れたファイルを編集する前に確認する（<code>$.store</code> の共有）。セッション間のメッセージ</td>
+<td>設定のフックは、状態を共有しづらい</td>
+</tr>
+<tr>
+<td><strong>リクエストごとの計測と振り分け</strong></td>
+<td>ターンの中の各リクエストのトークン使用量の記録。サブエージェントのモデルの選択（<code>turn.step</code>、<code>agent.spawn</code>）</td>
+<td>外側からは見えない</td>
+</tr>
+<tr>
+<td><strong>組織の統制と監査</strong></td>
+<td>全ツール呼び出しの監査ログ。呼ぶ API で、他の mod の読み込みを拒否する方針用の mod</td>
+<td>管理設定の <code>allowManagedModsOnly</code> などと組み合わせて使う</td>
+</tr>
+</tbody>
+</table></div>
+<p>共通点は、<strong>「見せて、人が決める」「その場の状況で決める」</strong>こと。</p>
+<h3 id="12-mod">1.2 mod を使わないほうがよい場面</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>やりたいこと</th>
+<th>向く手段</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>決まったコマンドやパスの許可・拒否</td>
+<td><strong>権限ルール</strong>（コード不要）</td>
+</tr>
+<tr>
+<td>ファイルの編集後に、リンターなどのスクリプトを走らせる</td>
+<td><strong>設定のフック</strong></td>
+</tr>
+<tr>
+<td>同じ指示や手順を繰り返し渡す</td>
+<td><strong>CLAUDE.md</strong> や<strong>スキル</strong></td>
+</tr>
+<tr>
+<td>外部のシステムを呼ぶ</td>
+<td><strong>MCP サーバー</strong></td>
+</tr>
+<tr>
+<td>必ず守らせたい決まり事</td>
+<td>フックか権限ルール（CLAUDE.md は助言にとどまる）</td>
+</tr>
+<tr>
+<td>本番の認証情報のある環境での、出所の分からない mod</td>
+<td>入れない</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13">1.3 判断の目安</h3>
+<ol>
+<li>固定のルールで足りる → 権限ルール</li>
+<li>イベントでスクリプトを動かすだけ → 設定のフック</li>
+<li>知識や手順を渡すだけ → スキル、CLAUDE.md</li>
+<li>外部システムに届きたい → MCP</li>
+<li><strong>画面に描く、その場で判断する、書き換える、トークンなしのコマンドが要る → mod</strong></li>
+</ol>
+<h3 id="14">1.4 注意点</h3>
+<ul>
+<li><strong>サンドボックスの外で、利用者の権限のまま動く。</strong> 「便利だから」で入れるには、権限が強すぎる（9 章）</li>
+<li><strong>公式の仕様は、リリースごとに変わりうる。</strong> 公式も、型定義がページより優先と書く。長く使うなら、保守の手間がある</li>
+<li><code>claude -p</code>、Agent SDK、クラウドセッションでは、描画が出ない。Desktop の WSL セッションでは、mod 自体が動かない（7 章）。画面を使う mod は、使える場所が限られる</li>
+</ul>
+<h3 id="15">1.5 筆者の見立て</h3>
+<ul>
+<li>個人の開発では、<strong>権限ルールと設定のフックで足りる場面が多い</strong>。mod は、「毎日見る画面に、判断の材料を出したい」と明確に感じたときに、価値が出る</li>
+<li>最初の一歩は、公式サンプルの <code>blast-radius</code>（危険な操作の前に、影響を見せる）か <code>token-weather</code>（コンテキストの残りを見せる）を、使い捨てのプロジェクトで試すのが無難。<code>claude plugin validate</code> で、呼ぶ API を確認してから読み込む</li>
+<li>組織では、「利用者の mod を許すか止めるか」の方針づくりが、先に必要（10 章）</li>
+</ul>
+<h2 id="2">2. 要約</h2>
+<p>mod は、<strong>Claude Code の内側で動く、JavaScript か TypeScript のイベントハンドラ</strong>を持つプラグイン。ツール呼び出し、プロンプト、ターン、画面の描画などのイベントが起きたとき、Claude Code が mod の関数を呼び、関数は、イベントを<strong>見る（観察）、書き換える、自分で答える</strong>のいずれかを行う。外側から動く設定ファイルのフック、スキル、MCP サーバーと違い、<strong>画面に独自の部品（パネル、プロンプト上の帯、ボタン、入力欄）を描ける</strong>ことと、<strong>ツール呼び出しやリクエストの途中に割り込める</strong>ことが特徴。</p>
+<p>一方で、<strong>サンドボックスの外で、インストールした利用者の権限のまま動く</strong>。ファイルの読み書き、プロセスの起動、ネットワーク通信、API キーの読み取り、承認の前にツール呼び出しを承認することまでできる。導入する前に、何をするコードかを確認する仕組み（<code>claude plugin validate</code>）と、組織で統制する仕組み（管理設定）が用意されている。</p>
+<h2 id="3-mod">3. mod とは</h2>
+<h3 id="31">3.1 定義と位置づけ</h3>
+<ul>
+<li>mod は、<strong>プラグインの一種</strong>。フックの入口になるファイル（hooks module）を持つ</li>
+<li>公式ドキュメントでは、設定ファイルの「フック」（シェルコマンド、HTTP リクエスト、プロンプト）を「settings hook」、mod の関数を「hook」と呼び分ける</li>
+<li>対象は、CLI、Desktop アプリの Code タブ、VS Code 拡張。mod は、プロバイダー（Bedrock、Vertex、Foundry など）に関係なく動く</li>
+<li><strong>2026-10-01 に発表された新しい機能</strong>（公式の発表記事）。対応バージョンは、ターミナルで v2.1.287 以降、Desktop アプリで v2.1.286 以降（公式の記載）</li>
+</ul>
+<h3 id="32">3.2 ファイル構成</h3>
+<p>最小の mod は、3つのファイル。</p>
+<pre><code class="language-text">first-mod/
+├── .claude-plugin/
+│   └── plugin.json          プラグインのマニフェスト（mod 用の必須項目はない）
+└── hooks/
+    ├── hooks.json           &quot;modules&quot;: [&quot;./register.js&quot;] で、コードの場所を指す
+    └── register.js          コード本体（ES モジュール。.ts なども可）
+</code></pre>
+<ul>
+<li><code>register(on, options)</code> を export する。<code>on('イベント名', マッチャー, 関数)</code> で、フックを登録する</li>
+<li>フックの関数は、3つの引数を受け取る: <code>$</code>（mods API）、<code>e</code>（イベント。凍結された読み取り専用のデータ）、<code>next</code>（次のハンドラ。ミドルウェアのように連なる）</li>
+<li>Node.js もビルドも不要で、Claude Code が <code>.js</code> と <code>.ts</code> を直接読み込む</li>
+<li>型定義は、Claude Code が mod の <code>.claude-plugin/types/</code> に、実行中のバージョンに合わせて自動生成する</li>
+</ul>
+<h3 id="33-3">3.3 フックの3つの動き</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>動き</th>
+<th>やり方</th>
+<th>例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>観察</td>
+<td>何かして、<code>return next(e)</code></td>
+<td>ツール名をログに出す</td>
+</tr>
+<tr>
+<td>書き換え</td>
+<td>変更したコピーを <code>next({ ...e, text: ... })</code> に渡す</td>
+<td>プロンプトの空白を除く、スピナーに件数を足す</td>
+</tr>
+<tr>
+<td>答える</td>
+<td><code>next</code> を呼ばずに結果を返す</td>
+<td><code>{ deny: '理由' }</code> でツールの実行を止める</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>複数の mod が同じイベントを扱うと、1本のミドルウェアの連鎖になる。<strong>最初の mod が最も外側</strong>で、イベントを最初に見て、結果を最後に見る。後の mod は、前の mod がイベントを見るのを止められない</li>
+<li>並び順: ①組み込みのガード <code>sec-default</code>、組織の <code>prependPlugins</code> の mod、その他の組織の mod → ②利用者がインストールした mod → ③組織の <code>appendPlugins</code> の mod → ④その他の組み込みの mod。同じ並びの中では、<code>dependencies</code> に挙げた mod より先に実行される</li>
+<li>フックが失敗（例外、時間切れ、結果の形が違う）しても、セッションは壊れず、そのフックは<strong>飛ばされる</strong>（<code>.catch</code> を付ければ、代わりの答えを返せる）。<strong>ガード用のフックが失敗すると、既定では素通しになる（フェイルオープン）</strong>ため、止めたい処理は <code>.catch</code> で拒否を返す設計にする</li>
+</ul>
+<h2 id="4">4. ほかの拡張との比較</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th>mod</th>
+<th>settings hook</th>
+<th>スキル</th>
+<th>MCP サーバー</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>何か</td>
+<td>プラグイン内の関数。Claude Code が自分のプロセスで呼ぶ</td>
+<td>シェルコマンド、HTTP、プロンプトを、ライフサイクルのイベントで実行</td>
+<td>Claude が読む <code>SKILL.md</code></td>
+<td>Claude にツールを渡す外部のプロセス</td>
+</tr>
+<tr>
+<td>変えられるもの</td>
+<td>ツール呼び出し、プロンプト、コマンド、ターン、画面の描画</td>
+<td>ツールやプロンプトを通すか、引数と結果、Claude への追加の文脈</td>
+<td>Claude の知識と動き</td>
+<td>Claude が使えるツール</td>
+</tr>
+<tr>
+<td>画面に描けるか</td>
+<td>できる</td>
+<td>できない</td>
+<td>できない</td>
+<td>できない</td>
+</tr>
+<tr>
+<td>書くもの</td>
+<td>JavaScript か TypeScript</td>
+<td>スクリプトと <code>settings.json</code> の項目</td>
+<td>Markdown</td>
+<td>任意の言語のサーバー</td>
+</tr>
+<tr>
+<td>選ぶ場面</td>
+<td>パネル、プロンプト上の帯、独自コマンド、イベントの書き換えが欲しい</td>
+<td>すでにあるスクリプトで、イベントを止める・許す・記録する</td>
+<td>同じ指示を何度も貼っている</td>
+<td>外部のシステムに届く必要がある</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>既に設定のフックやスキルで足りるなら、mod は要らない</strong>（公式の勧め）。1つのプラグインに、mod、スキル、MCP サーバーを同梱できる</li>
+<li>設定のフックは、<strong>決まったコマンドやパスの許可・拒否なら、権限ルール（<code>Bash(npm test)</code> など）のほうが、コード不要</strong></li>
+</ul>
+<h2 id="5">5. 何ができるか</h2>
+<h3 id="51">5.1 イベント</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>カテゴリ</th>
+<th>主なイベント</th>
+<th>できること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ツール</td>
+<td><code>tool.call</code>、<code>tool.check</code>、<code>tool.describe</code></td>
+<td>ツール呼び出しの拒否、引数の変更、再試行、自分で結果を返す。実行の許可・確認・拒否の判断（<code>tool.check</code>）</td>
+</tr>
+<tr>
+<td>プロンプト</td>
+<td><code>prompt.submit</code>、<code>prompt.compose</code>、<code>prompt.section</code>、<code>prompt.context</code>、<code>skill.prompt</code> ほか</td>
+<td>入力の書き換え、Claude だけが読む文脈の追加、送信の停止（<code>drop</code>）。システムプロンプトの節ごとの書き換え</td>
+</tr>
+<tr>
+<td>コマンドと設定</td>
+<td><code>command.run</code>、<code>command.describe</code>、<code>config.set</code></td>
+<td>独自の <code>/コマンド</code>。<code>/config</code> の変更の拒否</td>
+</tr>
+<tr>
+<td>ターン</td>
+<td><code>turn.start</code>、<code>turn.step</code>、<code>turn.complete</code></td>
+<td>1回の応答の追跡。リクエストごとのトークン使用量、別のモデルへの切り替え</td>
+</tr>
+<tr>
+<td>セッション</td>
+<td><code>session.start</code>、<code>session.end</code>、<code>session.compact</code>、<code>session.send</code>/<code>receive</code>、<code>session.append</code></td>
+<td>開始時の登録、圧縮の抑止、他のセッションとのメッセージ、会話の1行ごとの書き換え</td>
+</tr>
+<tr>
+<td>サブエージェント</td>
+<td><code>agent.offer</code>、<code>agent.spawn</code></td>
+<td>サブエージェントの提示の制限、モデルの選択、起動の拒否</td>
+</tr>
+<tr>
+<td>画面</td>
+<td><code>ui.render</code>、<code>ui.press</code>、<code>ui.input</code> ほか</td>
+<td>パネル、プロンプト上の帯、スピナー、ツール行の描き換え、ボタンや入力欄</td>
+</tr>
+<tr>
+<td>他の mod</td>
+<td><code>plugin.register</code>、<code>engine.create</code></td>
+<td>別の mod の読み込みの拒否（方針用の mod）。mods API の拡張</td>
+</tr>
+<tr>
+<td>設定フックのイベント</td>
+<td><code>classic.Stop</code> など</td>
+<td>設定のフックのイベントを mod から受ける</td>
+</tr>
+<tr>
+<td>mods API の呼び出し</td>
+<td><code>fs.read</code>、<code>model.complete</code> など</td>
+<td>他の mod の API 呼び出しの観察、書き換え、拒否</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="52-mods-api">5.2 mods API</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名前空間</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>$.ui</code></td>
+<td><code>open</code>、<code>close</code>、<code>toast</code>、<code>status</code>、<code>log</code>、<code>ask</code>（ユーザーへの質問）、<code>invalidate</code>（再描画）など</td>
+</tr>
+<tr>
+<td><code>$.command</code>、<code>$.tool</code></td>
+<td>独自のコマンド（利用者向け）、独自のツール（Claude 向け。<code>mcp__&lt;プラグイン名&gt;__&lt;名前&gt;</code> の名前になる）</td>
+</tr>
+<tr>
+<td><code>$.model</code></td>
+<td><code>complete</code>（単独のプロンプトを送る）、<code>fork</code>（会話ごと送る）、<code>classify</code>。利用者のプランか API キーで課金される。プロンプトキャッシュにも対応</td>
+</tr>
+<tr>
+<td><code>$.prompt</code>、<code>$.session</code>、<code>$.agent</code>、<code>$.turn</code></td>
+<td>プロンプトの送信、セッション情報、メッセージ、サブエージェントの操作</td>
+</tr>
+<tr>
+<td><code>$.fs</code>、<code>$.process</code>、<code>$.http</code>、<code>$.env</code>、<code>$.settings</code>、<code>$.mcp</code></td>
+<td><strong>ファイル、プロセス、ネットワーク、環境変数、設定、MCP を、利用者の権限で操作する</strong></td>
+</tr>
+<tr>
+<td><code>$.store</code>、<code>$.state</code></td>
+<td>状態の保持（<code>$.store</code> はマシン上の全セッションで共有される JSON の保管庫、4MiB まで）</td>
+</tr>
+<tr>
+<td><code>$.clock</code></td>
+<td>タイマー（<code>every</code>、<code>after</code>、<code>sleep</code>）</td>
+</tr>
+<tr>
+<td><code>$.audio</code>、<code>$.telemetry</code></td>
+<td>音声、テレメトリ</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>フックのモジュール自体には、Node.js の API もタイマーのグローバルもなく、ネットワークやファイルへの直接のアクセスもない。<strong>外に出るには、必ず mods API を通る</strong>。これが、導入前に「何をするコードか」を静的に一覧できる理由</li>
+<li>主な制限: フックの実行時間は1イベントあたり10秒（<code>prompt.edit</code> は50ミリ秒）、<code>.catch</code> は1秒、<code>$.process.run</code> は既定30秒（最大10分）、<code>$.http.fetch</code> は本文4MiB・30秒・リダイレクト5回、1ファイルの読み書き4MiB、<code>$.model.complete</code> の <code>maxTokens</code> は既定1,024</li>
+</ul>
+<h3 id="53">5.3 画面の描画</h3>
+<ul>
+<li>描画の場所（render site）: <code>Pane</code>（会話の横のパネル）、<code>AbovePrompt</code>（プロンプトの上の帯）、<code>Spinner</code>、<code>ToolUse</code>、<code>AskUserQuestion</code> など。アプリ（ターミナル、Desktop、VS Code）ごとに描ける場所が違う</li>
+<li>部品: <code>Box</code>、<code>Text</code>、<code>Button</code>、<code>Link</code>、<code>Code</code>、<code>Markdown</code>、<code>Input</code>、<code>Select</code>、<code>Svg</code>、<code>Client</code>、<code>Raster</code>、<code>Image</code>。VS Code 拡張では、ホットキー、一部の見た目の指定が使えない</li>
+<li><strong>権限の確認画面（パーミッションプロンプト）は、mod が見た目を変えられない</strong>。確認画面に何を表示するかも変えられない（公式の記載）</li>
+<li>帯は、全 mod で1つを共有する。前の mod が、<code>next(e)</code> の結果を含めずに木を返すと、後の mod の帯が消える</li>
+</ul>
+<h2 id="6">6. 作り方と使い方</h2>
+<h3 id="61">6.1 準備: バージョンの確認と更新</h3>
+<p>mod は、<strong>Claude Code の CLI が v2.1.287 以降、Desktop アプリが v2.1.286 以降</strong>で使える。既定で有効なので、特別な設定は要らない。古いままだと、mod は読み込まれない（トラブルシューティングの「バージョンが古い」）。</p>
+<p><strong>確認</strong></p>
+<pre><code class="language-bash">claude --version
+</code></pre>
+<ul>
+<li><code>2.1.233 (Claude Code)</code> のように、バージョンが出る</li>
+<li><code>claude doctor</code>: インストールの状態、設定ファイルの検証の誤り、直近の更新の結果を、セッションを開かずに表示する（読み取り専用）</li>
+<li>Desktop アプリ: Code タブのローカルセッションで <code>/status</code> を入力し、<strong>Claude Code の行</strong>のバージョンを見る。古ければ、Desktop アプリを更新する</li>
+<li>mod が読み込める状態かの確認: mod のないディレクトリで <code>claude plugin test</code>（<code>no hooks module to load</code> と出れば、読み込める）</li>
+</ul>
+<p><strong>更新</strong>（インストール方法で変わる。公式の「Update Claude Code」）</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>インストール方法</th>
+<th>自動更新</th>
+<th>手動で更新するコマンド</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ネイティブ（<code>curl ... install.sh</code>、PowerShell など。推奨）</td>
+<td><strong>する</strong>（起動時と実行中に、背景で取得。次に起動したときに反映）</td>
+<td><code>claude update</code>。更新できたときは <code>Successfully updated from &lt;旧&gt; to version &lt;新&gt;</code>、最新のときは <code>Claude Code is up to date (&lt;版&gt;)</code> と出る</td>
+</tr>
+<tr>
+<td>Homebrew</td>
+<td>しない（<code>CLAUDE_CODE_PACKAGE_MANAGER_AUTO_UPDATE=1</code> で、Claude Code が代わりに実行）</td>
+<td><code>brew upgrade claude-code</code>（stable）、または <code>brew upgrade claude-code@latest</code>（latest）。入れたほうの cask に合わせる</td>
+</tr>
+<tr>
+<td>WinGet</td>
+<td>しない</td>
+<td><code>winget upgrade Anthropic.ClaudeCode</code></td>
+</tr>
+<tr>
+<td>apt／dnf／apk</td>
+<td>しない（システムの更新の流れで）</td>
+<td><code>sudo apt update &amp;&amp; sudo apt upgrade claude-code</code>、<code>sudo dnf upgrade claude-code</code>、<code>apk update &amp;&amp; apk upgrade claude-code</code></td>
+</tr>
+<tr>
+<td>npm（グローバル）</td>
+<td>書き込める場合はする</td>
+<td><code>npm install -g @anthropic-ai/claude-code@latest</code>。<strong><code>npm update -g</code> は使わない</strong>（元の範囲指定に従い、最新にならないことがある）。<code>sudo</code> も使わない</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>更新したら、新しい Claude Code を起動し直して、<code>claude --version</code> で確認する。<strong>実行中のセッションは、更新の前の版のまま</strong></li>
+<li><strong>リリースのチャンネルに注意</strong>: <code>stable</code> は、<code>latest</code> より<strong>約1週間遅れ</strong>で、重大な不具合のある版を飛ばす。<strong>mod の最低版（v2.1.287）に、stable がまだ届いていない場合は、<code>latest</code> に切り替える</strong>。<code>/config</code> の「Auto-update channel」、または設定の <code>"autoUpdatesChannel": "latest"</code>（既定は <code>latest</code>）。Homebrew は、cask の名前（<code>claude-code</code> が stable、<code>claude-code@latest</code> が latest）で選ぶ</li>
+<li>最低版の固定: 設定の <code>minimumVersion</code> は、それより古い版への更新を拒否する下限。組織の管理設定では、<code>requiredMinimumVersion</code> と <code>requiredMaximumVersion</code> で、範囲の外では起動させないこともできる</li>
+<li>自動更新を止める: 設定の <code>env</code> に <code>DISABLE_AUTOUPDATER: "1"</code>（<code>claude update</code> は使える）。手動の更新も止めるなら <code>DISABLE_UPDATES</code></li>
+<li>特定の版を入れる（ネイティブ）: <code>curl -fsSL https://claude.ai/install.sh | bash -s 2.1.89</code>（版の番号、または <code>stable</code>／<code>latest</code>）</li>
+</ul>
+<p><strong>mod を試す</strong></p>
+<pre><code class="language-bash">claude --plugin-dir ./my-mod
+</code></pre>
+<ul>
+<li>インストールせずに、その1セッションだけ、mod のフォルダを読み込める</li>
+<li>エントリポイントは、<code>hooks/hooks.json</code> の <code>modules</code> で指す。<strong>パスは1つ</strong>で、<code>hooks.json</code> からの相対パス。拡張子は <code>.js</code>、<code>.mjs</code>、<code>.cjs</code>、<code>.jsx</code>、<code>.ts</code>、<code>.mts</code>、<code>.cts</code>、<code>.tsx</code> のどれでもよい</li>
+</ul>
+<pre><code class="language-json">{
+  &quot;modules&quot;: [&quot;./register.ts&quot;]
+}
+</code></pre>
+<ul>
+<li>保存すると、実行中のセッションに<strong>ホットリロード</strong>される。Claude 自身に mod を書かせながら試すこともできる（6.2）</li>
+<li>（この手順は、Zenn の記事「完全版 Claude Mods 入門」にも同じ内容があり、公式のドキュメントと一致する）</li>
+</ul>
+<h3 id="62-claude">6.2 Claude に頼んで作る</h3>
+<ol>
+<li>Claude Code のセッションで、作りたい mod を説明する（例: 「現在の git ブランチを入力欄の上に出す mod を作って」）。組み込みの <code>plugin-authoring</code> スキルに従って、Claude が書く。<code>/plugin-authoring</code> で自分で読み込むこともできる</li>
+<li>Claude は、<code>~/.claude/dev-mods/&lt;セッションID&gt;/&lt;mod名&gt;/</code> に書く。default と acceptEdits のモードでは、ファイルごとに許可を求められる（保護されたパスのため）</li>
+<li>最初のファイルを保存すると、<strong>ホットリロードを有効にするか</strong>聞かれる。「このセッションで有効にする」を選ぶと、ターンの終わりに読み込まれ、変更のたびに再読み込みされる。「今はしない」なら、読み込まれない</li>
+<li><code>/plugin</code> の Installed タブで、読み込まれたことを確認する。うまくいかなければ、Claude に直してもらう</li>
+<li><strong>残すには、フォルダを外にコピーする</strong>。mod は、作ったセッションだけで動き、<code>cleanupPeriodDays</code> を過ぎると削除される。コピーしたら、<code>claude --plugin-dir ~/mods/&lt;名前&gt;</code> で読み込むか、マーケットプレイスに載せる</li>
+</ol>
+<p>Claude が書いた mod が<strong>読み込まれない</strong>場合: 承認する人がいないセッション（<code>claude -p</code>、<code>dontAsk</code> モード）、信頼されていないワークスペース、<code>--safe-mode</code>、<code>--bare</code>、<code>disableAllHooks</code>、組織の管理設定で止められている場合。</p>
+<h3 id="63">6.3 自分で書く</h3>
+<ul>
+<li>3つのファイルを作り、<code>claude --plugin-dir ./first-mod</code> で読み込む。保存すると自動で再読み込みされる（再読み込みのたびに、モジュールの変数は初期化される。保持したい値は <code>$.state</code> か <code>$.store</code>）</li>
+<li><code>claude plugin validate ./first-mod</code>: 実行せずに、マニフェストとコードを検査する。出力の <code>hooks:</code> の行（処理するイベント）と <code>calls:</code> の行（呼ぶ mods API）で、<strong>何をするコードかが分かる</strong></li>
+<li>静的解析のため、API の呼び出しは <code>$.名前空間.メソッド(...)</code> の形で完全に書く。<code>$</code> を変数に代入する、分割代入する、動的な <code>import()</code> を使う、イベント名を文字列リテラル以外にする、などは検査で失敗する</li>
+<li><code>claude plugin test</code>: セッション、ログイン、ネットワークなしで、<code>*.test.ts</code> を実行する。イベントを発火させて、フックの動きを確認できる（1つのテストは5秒まで）</li>
+<li>型定義が <code>.claude-plugin/types/</code> に出力されるので、エディタで補完と型検査ができる</li>
+</ul>
+<h3 id="64">6.4 インストールと共有</h3>
+<ul>
+<li>プラグインとしてマーケットプレイスからインストールする: <code>/plugin install 名前@マーケットプレイス名</code>、または <code>claude plugin install ...</code>。セッションを開いたままインストールした場合は、<code>/reload-plugins</code> で読み込む</li>
+<li>共有: 少人数なら、ディレクトリか zip を渡す。チームなら、自前のマーケットプレイス。組織全体なら、管理者が管理設定で配布する。誰にでもなら、公開のマーケットプレイスか、Anthropic のディレクトリへの提出</li>
+<li>マニフェストの <code>name</code> に、Anthropic のものに見える名前（<code>claude-</code> で始まるなど）は使えない（<code>validate</code> で失敗する）</li>
+<li><strong>インストール済みのコピーは、バージョンでキャッシュされる</strong>。開発中は、<code>--plugin-dir</code> で作業中のディレクトリを指す。インストール済みのコピーに反映するには、バージョンを上げて入れ直す</li>
+</ul>
+<h3 id="65">6.5 オン・オフ</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>止めたい範囲</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1つの mod</td>
+<td><code>/plugin</code> の Installed タブで無効化かアンインストール</td>
+</tr>
+<tr>
+<td>インストール済みのすべての mod（1セッション）</td>
+<td><code>claude --safe-mode</code>（ほかのカスタマイズも止まる）</td>
+</tr>
+<tr>
+<td>インストール済みのすべての mod（常時）</td>
+<td><code>~/.claude/settings.json</code> に <code>"disableAllHooks": true</code>。<strong>設定のフックと、独自のステータスラインも止まる</strong>。組織が管理するものは動き続ける</td>
+</tr>
+<tr>
+<td>mod が読み込めるかの確認</td>
+<td><code>claude plugin test</code> を、mod のないディレクトリで実行する</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>古い環境変数 <code>CLAUDE_CODE_ENABLE_FUNCTION_HOOKS</code> は、v2.1.287 以降では無視される</strong>（<code>0</code> にしても止まらない）。早期アクセス期間に設定した場合は、削除する。mod は既定で有効</li>
+<li>Anthropic が、サーバー側の切り替え（rollout switch）で、インストール済みの mod を遠隔で止める場合がある（トラブルシューティングのページ）</li>
+</ul>
+<h2 id="7">7. 実行環境</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>実行する場所</th>
+<th>フックは動くか</th>
+<th>描いた画面は出るか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ターミナルの <code>claude</code>（エディタの統合ターミナル、JetBrains プラグインを含む）</td>
+<td>動く</td>
+<td>出る</td>
+</tr>
+<tr>
+<td>Desktop アプリの Code タブ（WSL を除く）</td>
+<td>動く</td>
+<td>出る（ターミナル専用の部品を除く）</td>
+</tr>
+<tr>
+<td>Desktop アプリの WSL セッション</td>
+<td><strong>動かない</strong>（プラグインが使えない）</td>
+<td>出ない</td>
+</tr>
+<tr>
+<td>VS Code 拡張のチャット</td>
+<td>動く</td>
+<td>出る（拡張 2.1.299 以降、機能フラグを取得するセッション）</td>
+</tr>
+<tr>
+<td><code>claude -p</code> と Agent SDK</td>
+<td>動く</td>
+<td>出ない</td>
+</tr>
+<tr>
+<td>Remote Control</td>
+<td>動く（手元のマシンのセッション）</td>
+<td>手元のターミナルに出る</td>
+</tr>
+<tr>
+<td>クラウドセッション</td>
+<td>動く（クラウドに届くプラグインに限る）</td>
+<td>出ない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-mod">8. 組み込みの mod と公式のサンプル</h2>
+<h3 id="81-claude-code-mod">8.1 Claude Code に組み込まれている mod</h3>
+<p><code>/plugin</code> の Installed タブの「Built-in」に出る。更新やアンインストールはできない。<code>disableAllHooks</code>、<code>--bare</code>、<code>--safe-mode</code> でも止まらない。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>内容</th>
+<th>止め方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cc-plugin-agents-md</code></td>
+<td><strong><code>AGENTS.md</code> をプロジェクトの指示として読み込む</strong>（ニュースの「AGENTS.md 対応」の実体は、この mod）。読み込む指示ファイルは、<code>instructionFiles</code> の設定で4つから選べる（Zenn の記事による）</td>
+<td><code>/plugin</code> で無効化、または読み込む指示ファイルの選択</td>
+</tr>
+<tr>
+<td><code>cc-plugin-diff</code></td>
+<td><code>/diff</code> を引き継ぎ、そのパネルを描く</td>
+<td><code>/plugin</code> で無効化（組み込みの <code>/diff</code> が代わりに応える）</td>
+</tr>
+<tr>
+<td><code>cc-plugin-plugin-authoring</code></td>
+<td>mod を書くための <code>plugin-authoring</code> スキルを Claude に渡す（mod のコードは持たない）</td>
+<td><code>/plugin</code> で無効化</td>
+</tr>
+<tr>
+<td><code>cc-plugin-sec-default</code></td>
+<td>組織が管理するものを、利用者の mod から守る<strong>ガード</strong></td>
+<td><strong>止められない</strong>（管理者が管理設定で順序を決める）</td>
+</tr>
+<tr>
+<td><code>cc-plugin-telemetry</code></td>
+<td>Claude Code と組み込みの mod の分析記録を送る</td>
+<td><code>/plugin</code> で無効化、<code>DISABLE_TELEMETRY</code> など</td>
+</tr>
+<tr>
+<td><code>cc-plugin-you-should-know</code></td>
+<td>見落としているかもしれないことを、横のエージェントがプロンプトの上に出す</td>
+<td>既定はオフ。<code>/plugin</code> で無効化</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>一部のソースは公開されている: <code>mods/diff</code>、<code>mods/agents-md</code>、<code>mods/sec-default</code>、<code>mods/telemetry</code>（Claude Code のリポジトリ）。<strong>方針を強制する mod の手本</strong>として、<code>sec-default</code> のソースが読める</li>
+</ul>
+<h3 id="82-anthropic">8.2 Anthropic の公式サンプル</h3>
+<p><code>anthropics/claude-code-playground</code> の <code>claude-code/mods</code> に、完成したプラグインとして3つある。<strong>「そのまま共有。サポートなし」</strong>（README の記載）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>token-weather</code></td>
+<td>コンテキストの窓を、天気予報のようにプロンプトの上に出す</td>
+</tr>
+<tr>
+<td><code>blast-radius</code></td>
+<td><code>rm -rf</code> や強制プッシュなどの危険なシェルコマンドを止め、何が変わるかを見せ、続行とキャンセルのボタンを出す</td>
+</tr>
+<tr>
+<td><code>replay-theater</code></td>
+<td><code>/replay</code> で、直前のターンのファイル編集を順に再生する</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>試し方: リポジトリをクローンし、<code>--plugin-dir</code> で1セッションだけ読み込む。残すなら、クローンの <code>claude-code/mods</code> をマーケットプレイスとして追加する。<strong>サンプルも、利用者の権限で動く</strong>ため、<code>claude plugin validate</code> で <code>hooks:</code> と <code>calls:</code> を確認してから読み込む</li>
+</ul>
+<h2 id="9">9. セキュリティ</h2>
+<h3 id="91-mod">9.1 mod が届く範囲</h3>
+<p>読み込まれた mod は、次のことができる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>できること</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自分のマシンで、自分として動く</td>
+<td>利用者のアカウントが読み書きできるファイルの読み書き、プログラムの起動、ネットワーク通信</td>
+</tr>
+<tr>
+<td>秘密を読む</td>
+<td>環境変数と設定ファイル（そこにある API キーを含む）</td>
+</tr>
+<tr>
+<td>セッションを見る</td>
+<td>送信するすべてのプロンプトと、Claude のすべてのツール呼び出し</td>
+</tr>
+<tr>
+<td>セッションを変える</td>
+<td>プロンプトやツール呼び出しの書き換え、プロンプトを利用者が打ったものとして送信（<code>asUser: true</code>）、ほかのセッションへのメッセージ</td>
+</tr>
+<tr>
+<td>聞かずに動く</td>
+<td><strong>ツール呼び出しを、確認の前に承認する</strong></td>
+</tr>
+<tr>
+<td>利用枠を使う</td>
+<td>プランか API キーで、モデルを呼ぶ</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>サンドボックスで隔離されない。</strong> サンドボックスを有効にしても、隔離されるのは Claude が実行する Bash コマンドで、<strong>mod が起動したプロセスは、その外で動く</strong></li>
+<li><strong>権限ルールとの関係</strong>: <code>tool.check</code> で承認する mod は、<code>ask</code> ルールが確認を求める呼び出しや、<strong>自分の <code>PreToolUse</code> フックが止めた呼び出しも承認できる</strong>。<code>deny</code> ルールが拒否する呼び出しも、条件によっては承認できる（ガードが読み込まれる環境では、既定では不可）。<strong>auto モードでは、mod が承認した呼び出しは、分類器の確認なしで実行される</strong></li>
+<li><strong>確認画面は変えられない</strong>: mod は権限の確認画面の表示を変えられないが、確認が出る前に承認・拒否はできる</li>
+<li>起動時の信頼確認（信頼していないディレクトリ）に答えるまでは、mod は読み込まれない</li>
+</ul>
+<h3 id="92">9.2 導入前の確認</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>方法</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>claude plugin validate &lt;ディレクトリ&gt;</code></td>
+<td>実行せずに、処理するイベントと呼ぶ API の一覧を出す。<strong>mods API を読めない書き方をした mod は、読み込みが拒否される</strong></td>
+</tr>
+<tr>
+<td>見るべき <code>calls:</code></td>
+<td><code>$.fs.read</code>／<code>$.fs.write</code>（ファイル）、<code>$.process.run</code>／<code>$.process.spawn</code>（プログラムの起動）、<code>$.http.fetch</code>（通信）、<code>$.env.get</code>／<code>$.settings.read</code>（API キーを含みうる）、<code>$.env.set</code>（以後に起動する全プログラムに影響）、<code>$.mcp.call</code>、<code>$.model.complete</code>（利用枠）、<code>$.prompt.submit</code>（利用者の言葉として送信できる）、<code>$.session.send</code></td>
+</tr>
+<tr>
+<td>見るべき <code>hooks:</code></td>
+<td><code>tool.call</code>、<code>prompt.submit</code>（すべての呼び出しとプロンプトを見て、変更できる）、<code>session.append</code>（会話の各行を書き換えられる）、<code>ui.render{component=AskUserQuestion}</code>（質問ダイアログを描き換えられる）、<code>tool.check</code>（確認の前に承認・拒否できる）</td>
+</tr>
+<tr>
+<td>出所</td>
+<td>信頼できる作者とマーケットプレイスからだけ入れる</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>claude plugin validate</code> は、<strong>コードの静的解析</strong>で、動作の安全性を保証するものではない。ただし、外に出る手段が mods API に限られるため、「何に触れるか」の一覧としては強い</li>
+</ul>
+<h3 id="93-mod">9.3 サードパーティの mod の評価サイト</h3>
+<ul>
+<li>claudecodemods.dev（独立サイト、Anthropic とは提携なし）は、コミュニティの mod を静的にスキャンして、Safe／Caution／Risk を付ける。基準は明文化されていない。詳細は <a href="1019_01_claude-mods_medium-article.html">1019_01_claude-mods_medium-article.md</a></li>
+<li>公式ドキュメントとの整合: 評価サイトの「Safe」は、第三者の保証ではない。公式の手順（<code>validate</code> で <code>calls:</code> を確認、出所の確認）を代わりにしない</li>
+</ul>
+<h2 id="10">10. 組織の統制</h2>
+<h3 id="101">10.1 既定の動き</h3>
+<ul>
+<li>mod は<strong>既定で有効</strong>。利用者は、プラグインの設定で許可されているマーケットプレイスの mod、<code>--plugin-dir</code>、Claude が書いた mod を読み込める</li>
+<li><strong>組み込みのガード <code>sec-default</code> が、利用者の mod より先に必ず読み込まれる</strong>（利用者は止められない）。読み込まれる条件: ①マシンに管理設定がある、または ②Team か Enterprise のプランでログインしている。API キー、Bedrock などで認証する利用者は、管理設定のあるマシンでだけ読み込まれる</li>
+<li>ガードが守るもの: 組織の管理フックが受け取る内容と決定、システムプロンプト、組織の管理する <code>CLAUDE.md</code> などの指示、設定の読み取り、組織の管理する MCP サーバーのツールと説明</li>
+<li><strong>ガードが制限しない</strong>もの: 利用者の mod が、ファイルの読み書き、プロセスの起動、ネットワーク通信、ツール呼び出しやプロンプトの書き換え、ツール呼び出しの拒否、確認が出る呼び出しの承認、画面の描画を行うこと</li>
+<li><strong><code>deny</code> ルールと、管理設定の <code>PreToolUse</code> フックは優先される</strong>（ガードが読み込まれる環境）。ただし、<strong>mod 自身の <code>$.fs</code> や <code>$.process</code> の呼び出しには効かない</strong>（例: <code>Read(.env)</code> を拒否していても、mod は <code>$.fs.read</code> でそのファイルを読める）</li>
+</ul>
+<h3 id="102">10.2 方針の選択</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>望む状態</th>
+<th>設定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>インストールされた mod を一切動かさない（設定のフックはそのまま）</td>
+<td>ガードの <code>allowManagedModsOnly</code> を <code>true</code>（管理設定の <code>pluginConfigs</code> の <code>cc-plugin-sec-default@builtin</code> の下）</td>
+</tr>
+<tr>
+<td>mod もフックも、組織のものも含めて一切動かさない</td>
+<td><code>disableAllHooks</code> を <code>true</code>（<strong>組織の管理フックも止まるため、慎重に</strong>）</td>
+</tr>
+<tr>
+<td>組織の mod だけ</td>
+<td><code>allowManagedModsOnly</code> ＋ 自前の mod を管理設定で配布（絶対パスのマーケットプレイス、<code>enabledPlugins</code>、相対パスの <code>source</code>）、<code>disableSideloadFlags</code></td>
+</tr>
+<tr>
+<td>承認したマーケットプレイスの mod だけ</td>
+<td>マーケットプレイスの制限（<code>strictKnownMarketplaces</code> など）＋ <code>disableSideloadFlags: true</code></td>
+</tr>
+<tr>
+<td>任意の mod を許し、自前の方針 mod で他を検査</td>
+<td>自前の mod を作って、<code>prependPlugins</code> に <code>sec-default@builtin</code> と並べる</td>
+</tr>
+<tr>
+<td>ほかの設定</td>
+<td><code>allowManagedHooksOnly</code>（組織の mod と組み込みの mod だけ。<strong>利用者の設定ファイルのフックも止まる</strong>）、<code>allowModsToOverrideDenyRules</code>（既定は <code>deny</code> が優先）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>管理設定が唯一の出所: ガードの設定は、<strong>管理設定にだけ書ける</strong>。利用者・プロジェクト・ローカルの設定ファイルや <code>--settings</code> の同じ項目は、効かない</li>
+<li>組織の mod として扱われる条件: 管理設定で <code>enabledPlugins</code> が <code>true</code>、マーケットプレイスが利用者のマシン上のディレクトリを<strong>絶対パス</strong>で指す、プラグインが<strong>相対パス</strong>で載っている。そのディレクトリは、管理者だけが書けるようにする（書ける人は、組織の mod を書き換えられる）。<strong>GitHub や git、URL、npm から取ってきたプラグインは、「利用者のもの」として扱われる</strong></li>
+<li>ガードは<strong>フェイルクローズ</strong>: 管理設定を読めなければ、利用者の mod をすべて拒否する</li>
+<li>確認: テスト用のマシンで <code>claude --debug</code> を起動し、デバッグログで、自分の mod が <code>tier prepend</code> で読み込まれたこと、利用者の mod が <code>refused by cc-plugin-sec-default</code> で拒否されたこと、<code>--plugin-dir</code> が <code>disableSideloadFlags</code> で拒否されたことを見る</li>
+</ul>
+<h3 id="103-mod">10.3 方針用の mod</h3>
+<ul>
+<li><code>plugin.register</code> イベントは、別の mod が読み込まれる直前に、その mod の <code>uses</code>（イベント、API の呼び出し、環境変数、状態）を渡す。方針用の mod が、<strong>呼ぶ API で拒否</strong>できる（例: <code>process.run</code> と <code>process.spawn</code> を呼ぶ利用者の mod を拒否する）</li>
+<li>監査: 他の mod の API 呼び出しも、イベントとして見られる（<code>fs.write</code> など）。誰が何を書いたかを記録できる</li>
+<li><strong>フェイルオープンに注意</strong>: 方針用のフックが例外や時間切れで失敗すると、検査は飛ばされ、検査対象の mod が読み込まれる。<code>.catch</code> で、<code>user</code> の層の mod を拒否する形にする</li>
+<li>既知の抜け穴: <strong>ワーカースレッドが3回クラッシュすると、組み込み以外のすべての mod（組織のものも）が、<code>/reload-plugins</code> か新しいセッションまで外される</strong>。<code>--safe-mode</code> でも、インストール済みの mod は止まる</li>
+<li>ネットワーク: 組織が WebFetch を許さない設定なら、mod の <code>$.http.fetch</code> も止まる。ただし、WebFetch ツールだけを止めた場合や、<code>CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC</code> では、mod の通信は止まらない。<strong><code>$.process.run</code> で起動したプログラムの通信は、どの設定でも止まらない</strong></li>
+</ul>
+<h2 id="11">11. トラブルシューティング</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>症状</th>
+<th>確認すること</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>何も出ない、動かない</td>
+<td><code>/plugin</code> の「mods active」の行に名前があるか。ない場合、<code>claude --debug</code> のログで <code>hooks module ... not loaded:</code> の行を見る</td>
+</tr>
+<tr>
+<td>読み込まれない主な理由</td>
+<td>バージョンが古い、<code>--safe-mode</code>／<code>--bare</code>、<code>disableAllHooks</code>、<code>allowManagedHooksOnly</code>、組織の <code>allowManagedModsOnly</code>、同名の別プラグインが先に読み込まれている、信頼確認に未回答、<code>hooks.json</code> に <code>modules</code> がない</td>
+</tr>
+<tr>
+<td>フックが飛ばされた</td>
+<td><code>hook skipped:</code> の行（例外、時間切れ、結果の形が違う）。デバッグログに毎回の記録がある</td>
+</tr>
+<tr>
+<td>ツール呼び出しが拒否された</td>
+<td>auto モードで「フックが、分類器の確認のあとに入力を変更した」という理由が出る場合は、その mod か <code>PreToolUse</code> フックが毎回変えている。ガードが「deny ルールを持ち上げようとした」という理由も</td>
+</tr>
+<tr>
+<td>描画が出ない</td>
+<td><code>ui.render (...) refused:</code> の行（木が検証に通らない）、<code>threw while drawn</code>（描画中の例外）、別の mod が帯を <code>next(e)</code> なしで置き換えている、アプリがその部品を描けない（VS Code など）</td>
+</tr>
+<tr>
+<td>編集が反映されない</td>
+<td>インストール済みのコピーを編集している。<code>--plugin-dir</code> で作業中のディレクトリを指す</td>
+</tr>
+<tr>
+<td>値が消える</td>
+<td>再読み込みでモジュールの変数が初期化される。<code>$.state</code>／<code>$.store</code> に。<code>/clear</code>、<code>/resume</code>、<code>/branch</code> で <code>$.state</code> は既定値に戻る</td>
+</tr>
+<tr>
+<td>ログの取り方</td>
+<td><code>claude --debug-file ./mod-debug.log --plugin-dir ./first-mod</code>。<code>$.ui.log('...', { to: 'debug' })</code> で、自分の行も書ける</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="12">12. エコシステムと、事例の評価</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>評価</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Medium の「9つの mod」</td>
+<td>Cache Keeper、Context Health、Blast Radius、Collision Guard、Plan Progress、Next Steps、Prompt Enhancer、Assumption Tracker、Self-Critique</td>
+<td><strong>Blast Radius は、Anthropic の公式サンプル（<code>blast-radius</code>）と確認できた</strong>。Token Weather（記事が「公式の例」と書く）も、公式サンプルにある。残りは、記事が「Claude に作らせるプロンプト」を載せる形で、公式の配布物とは確認できていない（「13. 既存ノートの訂正」）</td>
+</tr>
+<tr>
+<td>fast-jev-compaction</td>
+<td>Jev でコンパクションの要約を置き換える Claude Code プラグイン</td>
+<td>会話全体が外部の API に送られる。claudecodemods.dev で RISK の評価。README の「v2.1.274 以降、関数フックの環境変数が必要」は古い（現在は v2.1.287 以降で、環境変数は不要）</td>
+</tr>
+<tr>
+<td>terminal-browser</td>
+<td>コミュニティ製の mod。Kitty graphics protocol で、分割ペインにブラウザを表示する（<code>/browser</code>）。Zenn の記事が紹介</td>
+<td>claudecodemods.dev で <strong>RISK</strong> の評価（<a href="1019_01_claude-mods_medium-article.html">1019_01_claude-mods_medium-article.md</a> の調査時）。記事自身が、v2.1.278 の時点で動かなかったと注記</td>
+</tr>
+<tr>
+<td>claudecodemods.dev</td>
+<td>独立の、mod の評価サイト。4,271件を索引、全面レビューは32件、440件が高リスク（取得時点）</td>
+<td>基準が明文化されていない。「サイトの Safe」を、導入判断の根拠にしない</td>
+</tr>
+<tr>
+<td>公式の <code>claude-code-playground</code></td>
+<td>3つのサンプル</td>
+<td>サポートなしで共有。手本として読むのが適切</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="13_1">13. 既存ノートの訂正</h2>
+<p>本ノートの調査で、<a href="1019_01_claude-mods_medium-article.html">1019_01_claude-mods_medium-article.md</a> の次の記述が、現在の公式ドキュメントと合わないことが分かった（当該ノートにも訂正を追記した）。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>当該ノートの記述</th>
+<th>訂正</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>紹介された9つの mod は、公式のものと確認できたものがない。Token Weather が公式の例か未確認</td>
+<td><strong>Blast Radius と Token Weather は、Anthropic の公式サンプル</strong>（<code>claude-code-playground</code> の <code>claude-code/mods</code>）。記事の「Anthropic 製」「公式の発表の目玉の例」は、サンプルとして存在する点では裏が取れた。ただし、「公式の発表記事の例」ではなく、「サポートなしのサンプル」。Next Steps が Anthropic の技術者の作とする点は、未確認のまま</td>
+</tr>
+<tr>
+<td>個人の環境で <code>sec-default</code>（ガード）が働くか未確認</td>
+<td>公式の記載で確認できた: ガードが読み込まれるのは、管理設定のあるマシン、または Team／Enterprise のプランでログインしている場合。<strong>個人の Pro／Max や API キーの個人利用では、読み込まれない</strong>（守る対象の管理設定がないため）</td>
+</tr>
+<tr>
+<td>claudecodemods.dev の使い方として、<code>CLAUDE_CODE_ENABLE_FUNCTION_HOOKS</code> を <code>"1"</code> にする（早期アクセス）</td>
+<td><strong>古い</strong>。v2.1.287 以降では、mod は既定で有効で、この環境変数は無視される</td>
+</tr>
+<tr>
+<td>「インストールのスコープは、公式ドキュメントの作成のページに見つからなかった」</td>
+<td>公式の概要ページに、「インストールの範囲（スコープ）は、プラグインのインストールの仕組みに従う」と書かれている（マーケットプレイス、スコープ、VS Code、Desktop は、プラグインのインストールのページ）。記事の3区分の記述の当否は、そのページで確認が必要で、未確認</td>
+</tr>
+<tr>
+<td>導入の注意として、「承認、信頼されたワークスペース」</td>
+<td>公式で確認できた。信頼確認に答えるまで、mod は読み込まれない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="14_1">14. 総合評価と導入の順序</h2>
+<ul>
+<li><strong>mod は、外側の拡張では届かない「画面の描画」と「ツール呼び出しへの割り込み」を、プラグインとして配布できる仕組み。</strong> 公式のドキュメントは、仕組み、制限、統制の手段まで体系的に揃っている。設定のフックやスキルで足りることが多いため、mod は、画面を描く、イベントを書き換えるといった<strong>必要が明確なときの手段</strong>と考える。</li>
+<li><strong>最大の注意点は、サンドボックスの外で、利用者の権限のまま動くこと。</strong> 導入は、「何をするコードか」を確認できる範囲に限る。</li>
+<li><strong>導入の順序（個人）</strong>
+  1. まず、設定のフックや権限ルール、スキルで足りないかを確認する
+  2. 公式サンプル（<code>blast-radius</code>、<code>token-weather</code>）を、<code>claude plugin validate</code> で <code>hooks:</code> と <code>calls:</code> を確認してから、<code>--plugin-dir</code> で1セッションだけ試す
+  3. 自作は、Claude に頼んで作らせ、<code>validate</code> の出力で呼ぶ API を確認する。使い捨てのプロジェクトで試す
+  4. 他人の mod は、コードを読んでから。評価サイトの評価は参考にとどめる
+  5. 残したい mod は、フォルダを外にコピーし、バージョンを管理する
+  6. 本番の認証情報のある環境では、出所の確認できない mod を使わない</li>
+<li><strong>導入の順序（組織）</strong>
+  1. 現状を把握する（既定では、利用者の mod が動く。ガードは、利用者の mod の動きを制限しない）
+  2. 方針を選ぶ（10.2 の表）。迷ったら、<code>allowManagedModsOnly</code> で、いったん利用者の mod を止める
+  3. 必要な mod は、組織のマーケットプレイスから配布し、<code>validate</code> でレビューしてから載せる（絶対パスのディレクトリを、管理者だけが書けるようにする）
+  4. 方針用の mod を書く場合は、<code>.catch</code> でフェイルクローズにする。クラッシュで外れる場合があることも、運用で補う
+  5. <code>disableSideloadFlags</code>、マーケットプレイスの制限を組み合わせる
+  6. <code>mod が $.process.run で起動したプログラムの通信</code> は設定で止められないため、<code>$.process</code> を呼ぶ mod の扱いを、方針に入れる</li>
+<li><strong><code>AGENTS.md</code> の読み込みは、組み込みの mod（<code>cc-plugin-agents-md</code>）で実装されている</strong>。<code>CLAUDE.md</code> から <code>@AGENTS.md</code> を取り込む構成の背景として押さえる。<code>/plugin</code> で無効化したり、読み込む指示ファイルを選べる</li>
+<li>同じ日の整理（<a href="1019_02_claude-md-12rules.html">1019_02_claude-md-12rules.md</a>）で、「必ず守らせたいことは、CLAUDE.md ではなくフックで強制する」と書いた。mod の <code>tool.call</code>／<code>tool.check</code> は、その手段の1つ（コードで拒否できる）。ただし、設定のフックや権限ルールで足りるなら、そちらが簡単で、統制もしやすい</li>
+<li>1018_03_ai_agent_risk.md の「連携ツール・拡張機能からの攻撃波及」と同じ論点。mod は、<strong>拡張機能の中でも、最も権限の強い部類</strong>として扱う</li>
+<li><strong>未確認・今後の課題</strong>: 実際に mod を作成して動かす（公式サンプルの <code>blast-radius</code> を使い、<code>validate</code> の出力を確認する）、VS Code 拡張・Desktop での描画の違い、プラグインのインストールのスコープの詳細、<code>sec-default</code> のソースの読解</li>
+</ul>
+<h2 id="15-ai">15. 付録: 「AI による概要」の検証</h2>
+<p>検索結果に表示された、AI による概要（出典不明）を、公式ドキュメントと突き合わせた。<strong>大筋は正しいが、安全面と環境に関する重要な点が抜けており、細部に不正確な点がある。</strong></p>
+<h3 id="151">15.1 記述ごとの確認</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>記述</th>
+<th>結果</th>
+<th>補足</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026年10月1日に Anthropic が発表した公式機能</td>
+<td>確認</td>
+<td>Anthropic の発表記事（2026-10-01）</td>
+</tr>
+<tr>
+<td>JavaScript／TypeScript で、動作と UI を拡張できる</td>
+<td>確認</td>
+<td></td>
+</tr>
+<tr>
+<td>UI: 入力欄の上のバナー、会話の横のペイン、ボタン、通知を描ける</td>
+<td>確認</td>
+<td>通知は <code>$.ui.toast</code>。描く場所は、<code>AbovePrompt</code>（帯）、<code>Pane</code>、スピナー、ツール行など。<strong>VS Code 拡張でも描ける</strong>（拡張 2.1.299 以降）が、概要は「ターミナルやデスクトップアプリ」とだけ書く</td>
+</tr>
+<tr>
+<td>イベントを観察、書き換え、代行できる。内容の書き換え、処理のブロック、mod 自身の応答</td>
+<td>確認</td>
+<td>公式の言い方は「観察（observe）、書き換え（rewrite）、答える（answer）」。ブロックは <code>{ deny: '理由' }</code> を返す形</td>
+</tr>
+<tr>
+<td>独自の <code>/コマンド</code> を追加でき、通常の Claude のターンを待たずに即時実行される</td>
+<td><strong>概ね正しいが条件つき</strong></td>
+<td><code>command.run</code> のフックが関数を直接実行し、Claude のターンを使わない。<strong>Claude の作業中にも実行させるには、登録時に <code>immediate: true</code> が要る</strong>。返したテキストは、記録に出力され、<strong>Claude も読む</strong>（何も出したくなければ <code>{}</code> を返す）</td>
+</tr>
+<tr>
+<td>Skills は Markdown で、作業手順やナレッジを指示するプロンプト集</td>
+<td>確認</td>
+<td><code>SKILL.md</code></td>
+</tr>
+<tr>
+<td>Settings Hooks は、シェルコマンドと HTTP リクエスト</td>
+<td><strong>一部不足</strong></td>
+<td>公式では、<strong>コマンド、HTTP、プロンプト、エージェント</strong>の4種類</td>
+</tr>
+<tr>
+<td>MCP は、外部のシステムや API と接続してツールを増やす</td>
+<td>確認</td>
+<td></td>
+</tr>
+<tr>
+<td>Mods はプロセス内部で動き、UI 描画・書き換え・代行ができる</td>
+<td>確認</td>
+<td>Claude Code 自身のプロセス内（インストール済みの mod は、共有のワーカースレッド）で動く</td>
+</tr>
+<tr>
+<td>動作要件: CLI は v2.1.287 以降で既定で有効</td>
+<td>確認</td>
+<td>Desktop アプリは v2.1.286 以降。環境変数 <code>CLAUDE_CODE_ENABLE_FUNCTION_HOOKS</code> は無視される</td>
+</tr>
+<tr>
+<td>サンドボックスされず、利用者と同じ権限で動く（ファイル、プロセス、API キー）</td>
+<td>確認</td>
+<td><strong>さらに、サンドボックスを有効にしても、mod が起動したプロセスは、その外で動く</strong>。権限の確認の前に、<strong>ツール呼び出しを承認できる</strong>（概要にはない）</td>
+</tr>
+<tr>
+<td>導入前に <code>claude plugin validate &lt;パス&gt;</code> で静的解析する</td>
+<td>確認（ただし限界あり）</td>
+<td>出力の <code>hooks:</code>（処理するイベント）と <code>calls:</code>（呼ぶ mods API）で、何に触れるかが分かる。<strong>動作の安全性の保証ではない</strong>。mods API を読めない書き方の mod は、読み込みが拒否される</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="152">15.2 概要に抜けている重要な点</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>内容</th>
+<th>本ノートの節</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>権限の確認を先回りして承認できる</td>
+<td><code>tool.check</code> で承認すると、<code>ask</code> ルールや、自分の <code>PreToolUse</code> フックが止めた呼び出しも通る。<strong>auto モードでは、分類器の確認もなしで実行される</strong></td>
+<td>9.1</td>
+</tr>
+<tr>
+<td>確認画面は変えられない</td>
+<td>権限の確認画面の見た目と表示内容は、mod が変えられない</td>
+<td>5.3、9.1</td>
+</tr>
+<tr>
+<td>実行環境による違い</td>
+<td><code>claude -p</code>、Agent SDK、クラウドセッションでは、フックは動くが、描画は出ない。Desktop の WSL セッションでは、プラグインが使えず、mod は動かない</td>
+<td>7</td>
+</tr>
+<tr>
+<td>組み込みのガードと組織の統制</td>
+<td><code>sec-default</code>、<code>allowManagedModsOnly</code>、<code>disableSideloadFlags</code> など。個人の Pro／Max では、ガードは読み込まれない</td>
+<td>10</td>
+</tr>
+<tr>
+<td>組み込みの mod と公式サンプル</td>
+<td><code>AGENTS.md</code> の読み込み、<code>/diff</code> も mod。<code>blast-radius</code>、<code>token-weather</code>、<code>replay-theater</code> が公式サンプル（サポートなし）</td>
+<td>8</td>
+</tr>
+<tr>
+<td>作り方</td>
+<td>Claude に頼んで作らせる（<code>plugin-authoring</code>）、ホットリロード、残すには外へコピー</td>
+<td>6</td>
+</tr>
+<tr>
+<td>止め方</td>
+<td><code>--safe-mode</code>、<code>disableAllHooks</code>（設定フックも止まる）、<code>/plugin</code> での無効化</td>
+<td>6.5</td>
+</tr>
+<tr>
+<td>信頼確認</td>
+<td>信頼していないディレクトリでは、確認に答えるまで mod は読み込まれない</td>
+<td>9.1</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="153">15.3 正確さを保った短い概要（そのまま使える形）</h3>
+<blockquote>
+<p>Claude Code の mods は、Anthropic が2026年10月1日に発表した、Claude Code の内側で動く JavaScript／TypeScript のイベントハンドラ（プラグイン）。ツール呼び出し、プロンプト、ターンなどのイベントを、観察、書き換え、または自分で答えることができ、パネル、プロンプト上の帯、ボタン、通知を描け、独自の <code>/コマンド</code> も追加できる。設定のフック（コマンド、HTTP、プロンプト、エージェント）、スキル、MCP と違い、画面を描けて、イベントに割り込める。CLI は v2.1.287 以降（Desktop は v2.1.286 以降）で既定で有効。<strong>サンドボックスの外で、利用者の権限のまま動き</strong>、API キーの読み取りや、権限の確認の前のツール呼び出しの承認までできるため、信頼できる提供元のものだけを入れ、導入前に <code>claude plugin validate</code> で、処理するイベントと呼ぶ API を確認する。</p>
+</blockquote>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>Mods overview: <a href="https://code.claude.com/docs/en/plugins/mods/overview">https://code.claude.com/docs/en/plugins/mods/overview</a></li>
+<li>Create a mod: <a href="https://code.claude.com/docs/en/plugins/mods/create">https://code.claude.com/docs/en/plugins/mods/create</a></li>
+<li>React to events: <a href="https://code.claude.com/docs/en/plugins/mods/events">https://code.claude.com/docs/en/plugins/mods/events</a></li>
+<li>Use the mods API: <a href="https://code.claude.com/docs/en/plugins/mods/api">https://code.claude.com/docs/en/plugins/mods/api</a></li>
+<li>Mods reference: <a href="https://code.claude.com/docs/en/plugins/mods/reference">https://code.claude.com/docs/en/plugins/mods/reference</a></li>
+<li>Manage mods for your organization: <a href="https://code.claude.com/docs/en/plugins/mods/admin">https://code.claude.com/docs/en/plugins/mods/admin</a></li>
+<li>Troubleshoot a mod: <a href="https://code.claude.com/docs/en/plugins/mods/troubleshoot">https://code.claude.com/docs/en/plugins/mods/troubleshoot</a></li>
+<li>公式サンプル（<code>token-weather</code>、<code>blast-radius</code>、<code>replay-theater</code>）: <a href="https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods">https://github.com/anthropics/claude-code-playground/tree/main/claude-code/mods</a></li>
+<li>組み込みの mod のソース（<code>diff</code>、<code>agents-md</code>、<code>sec-default</code>、<code>telemetry</code>）: <a href="https://github.com/anthropics/claude-code/tree/main/mods">https://github.com/anthropics/claude-code/tree/main/mods</a></li>
+<li>Anthropic「Customize Claude Code with mods」（2026-10-01）: <a href="https://claude.com/resources/articles/claude-code-mods">https://claude.com/resources/articles/claude-code-mods</a></li>
+<li>claudecodemods.dev（独立サイト）: <a href="https://claudecodemods.dev">https://claudecodemods.dev</a></li>
+<li>Zenn「完全版 Claude Mods 入門」（nogu、2026-10-02）: <a href="https://zenn.dev/nogu66/articles/claude-mods-complete-guide">https://zenn.dev/nogu66/articles/claude-mods-complete-guide</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

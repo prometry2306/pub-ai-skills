@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>10 Claude Code extensions, skills, and tools that can keep your token bill under $13 a day</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#_1">前提となる主張</a></li><li><a href="#10">紹介された10項目</a></li><li><a href="#1_1">読者コメント（記事内・1件）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（○＝裏が取れた、△＝一部のみ、×＝取れない／食い違い）</a></li><li><a href="#22">2.2 誤り・誇張・注意点（要修正）</a></li><li><a href="#23">2.3 コスト側（追加費用・手間・失敗モード）とセキュリティ</a></li><li><a href="#24-2026-10-17-github-api">2.4 リポジトリの規模（2026-10-17 時点、GitHub API / レジストリ）</a></li></ul></li><li><a href="#3">3. 総合評価</a><ul><li><a href="#_2">採用するなら</a></li><li><a href="#_3">取れなかったもの</a></li></ul></li><li><a href="#_4">参考リンク</a></li></ul></details>
+<main>
+<h1 id="10-claude-code-extensions-skills-and-tools-that-can-keep-your-token-bill-under-13-a-day">10 Claude Code extensions, skills, and tools that can keep your token bill under $13 a day</h1>
+<ul>
+<li>出典: Medium / Nitin Gavhane, 2026-08-21, 約6分</li>
+<li>URL: 取得時のURLは記録なし（PDFの機械変換のため。著者サイトは <a href="https://nitingavhane.com/">https://nitingavhane.com/</a>）</li>
+<li>原文ファイル: 削除済み（2026-10-17。要約は本ノートの1章）</li>
+<li>検証日: 2026-10-17（リポジトリの状態・star 数はこの時点のもの）</li>
+</ul>
+<hr />
+<h2 id="1">1. 要約</h2>
+<h3 id="_1">前提となる主張</h3>
+<ul>
+<li>Claude Code のトークン費用の大半は「コンテキストの肥大」（肥大した CLAUDE.md、生のターミナル出力、重複したファイル読み込み、長い会話履歴、冗長な応答）に由来する。</li>
+<li>統制のないセッションは「重い日に 200k〜400k トークン」を消費するとし、出典は「Anthropic のガイダンスと複数のコミュニティ・ベンチマーク」とだけ書く。</li>
+<li>10項目を組み合わせると、セッションが 300k トークン級から「1日 $13 の目標」に収まる、または Max プランの枠を延ばせると結論する。</li>
+<li>数値は「READMEや独立ベンチマーク由来であり、保証ではない」と断り書きがある。</li>
+</ul>
+<h3 id="10">紹介された10項目</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>項目</th>
+<th>種別</th>
+<th>記事の主張（効能）</th>
+<th>記事のコマンド</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>codesight</td>
+<td>npx CLI</td>
+<td>プロジェクトを一度走査して文脈パックを生成。探索読みの 25k〜60k トークンを回避。「9x〜13x の削減」</td>
+<td><code>npx codesight</code>、<code>--profile claude-code</code>、<code>--mcp</code>、<code>--wiki</code>、<code>--init</code>、<code>--hook</code></td>
+</tr>
+<tr>
+<td>2</td>
+<td>obra/superpowers</td>
+<td>プラグイン</td>
+<td>ブレスト→計画→TDD→デバッグ等の流れを強制。「統制比較で約 9〜14% のトークン減」。関連タスクで自動発動、<code>/brainstorm</code> <code>/write-plan</code> <code>/execute-plan</code> も使える</td>
+<td><code>/plugin install superpowers@claude-plugins-official</code> ほか</td>
+</tr>
+<tr>
+<td>3</td>
+<td>cost-mode</td>
+<td>スキル</td>
+<td>冗長表現の削除、安いモデルの提案、compact の促し。「混在ワークロードで 30〜60% 削減」</td>
+<td><code>/plugin marketplace add Sagargupta16/claude-cost-optimizer</code>、<code>/cost-mode [lite\|strict\|off]</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td>rtk</td>
+<td>CLI プロキシ（フック）</td>
+<td>git status やテスト実行の出力を要約。「60〜90% 削減」。独立ベンチは「まちまち」と注記</td>
+<td><code>curl ... install.sh \| sh</code>、<code>brew install rtk</code>、<code>rtk init -g</code></td>
+</tr>
+<tr>
+<td>5</td>
+<td>Headroom</td>
+<td>ローカルプロキシ</td>
+<td>ツール出力・ログを圧縮。「実ワークロードでセッション全体 40〜50% 減」。圧縮は可逆</td>
+<td><code>pip install "headroom-ai[all]"</code>、<code>headroom wrap claude</code></td>
+</tr>
+<tr>
+<td>6</td>
+<td>段階的スキル</td>
+<td>運用</td>
+<td>CLAUDE.md を痩せさせ（150〜200 行以下）、手順をスキルへ。「20 手順で 1 セッション 10k〜15k トークン回収」</td>
+<td>追加導入なし</td>
+</tr>
+<tr>
+<td>7</td>
+<td>/compact・/clear・/context</td>
+<td>組み込み</td>
+<td>無関係なタスク間で /clear、開始時に /context、離席前に /compact（キャッシュが温かいうちに要約するほうが安い）</td>
+<td>組み込み</td>
+</tr>
+<tr>
+<td>8</td>
+<td>サブエージェント</td>
+<td>組み込み</td>
+<td>重い探索を別コンテキストに逃がし、要約だけ戻す</td>
+<td>追加導入なし</td>
+</tr>
+<tr>
+<td>9</td>
+<td>コードインテリジェンス・プラグイン</td>
+<td>プラグイン</td>
+<td>シンボル単位のナビゲーションで探索読みを削減</td>
+<td><code>/plugin install typescript-lsp@claude-plugins-official</code></td>
+</tr>
+<tr>
+<td>10</td>
+<td>モデル・effort の切替</td>
+<td>組み込み</td>
+<td>定型作業は Haiku や medium effort。「high→medium で出力トークン約 45% 減」。途中切替はキャッシュを壊すので最初に決める</td>
+<td><code>/model</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="1_1">読者コメント（記事内・1件）</h3>
+<ul>
+<li>「よくまとまっている」という称賛のみ。技術的な指摘はなし。</li>
+</ul>
+<hr />
+<h2 id="2">2. 検証結果</h2>
+<p>GitHub API・npm/PyPI レジストリ・各 README/SKILL.md の生データ・Anthropic 公式ドキュメント（code.claude.com の costs / prompt-caching / commands / skills / sub-agents / model-config / plugins の各ページ）で確認した。外部リポジトリのコードは取得・実行していない（curl での閲覧のみ）。</p>
+<h3 id="21">2.1 事実確認（○＝裏が取れた、△＝一部のみ、×＝取れない／食い違い）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>検証項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>codesight の実在とコマンド</td>
+<td>○</td>
+<td>npm <code>codesight</code> 1.19.0（MIT、repository は Houseofmvps/codesight）。README に <code>--profile</code> <code>--mcp</code> <code>--wiki</code> <code>--init</code> <code>--hook</code> <code>--benchmark</code> の記載あり。記事に挙がる <code>--profile claude-code</code> も該当</td>
+</tr>
+<tr>
+<td>codesight「9x〜13x」</td>
+<td>△</td>
+<td>README の「スキャンのみ」の倍率は 7.2x〜15.9x の幅。TypeScript/Next.js の大規模例が約 9x。ただし分母の「探索トークン」は実測ではなく、<code>routes×400 + models×300 + components×250 …</code> に 1.3 倍の再訪係数を掛けた推定式（README 自身が明記）</td>
+</tr>
+<tr>
+<td>codesight「25k〜60k の探索を回避」</td>
+<td>△</td>
+<td>README の小規模 SaaS 3 例の「手動探索」は 26,130〜47,450 トークンだが、いずれも推定値</td>
+</tr>
+<tr>
+<td>superpowers の実在・インストール</td>
+<td>○</td>
+<td>obra/superpowers、star 300,891、最終 push 2026-10-10、MIT。README に <code>/plugin install superpowers@claude-plugins-official</code> と <code>/plugin marketplace add obra/superpowers-marketplace</code> → <code>/plugin install superpowers@superpowers-marketplace</code> の双方が記載。obra/superpowers-marketplace も実在（star 1,301）</td>
+</tr>
+<tr>
+<td>superpowers の「自動発動」</td>
+<td>○</td>
+<td>README に「skills trigger automatically」の記述あり</td>
+</tr>
+<tr>
+<td>cost-mode の実在とコマンド</td>
+<td>○</td>
+<td>Sagargupta16/claude-cost-optimizer 実在（star 38、最終 push 2026-10-14、MIT）。<code>skills/cost-mode/SKILL.md</code> あり。README に記事と同じ <code>/plugin marketplace add</code> / <code>/plugin install cost-mode@claude-cost-optimizer</code> / <code>npx skills add</code> と <code>/cost-mode</code> <code>lite</code> <code>strict</code> <code>off</code> の記載</td>
+</tr>
+<tr>
+<td>rtk の実在・インストール</td>
+<td>○</td>
+<td>rtk-ai/rtk、star 83,669、最終 push 2026-10-17、Apache-2.0（＋一部 BUSL-1.1）。<code>install.sh</code> は raw で HTTP 200。README に <code>brew install rtk</code>、<code>rtk init -g</code>、<code>rtk gain</code>（「ダッシュボードが出ること」）の記載あり</td>
+</tr>
+<tr>
+<td>rtk の「60〜90%」</td>
+<td>△</td>
+<td>リポジトリ説明文は「60-90% on common dev commands」。ただし README 本文が「bash 出力の削減であり、請求額の削減と同じ割合ではない」と明記（後述 2.2 ③）</td>
+</tr>
+<tr>
+<td>Headroom の実在・インストール</td>
+<td>○</td>
+<td>headroomlabs-ai/headroom、star 75,550、最終 push 2026-10-17、Apache-2.0。PyPI <code>headroom-ai</code> 0.41.0。README に <code>pip install "headroom-ai[all]"</code>、<code>headroom wrap claude</code>、<code>headroom mcp install</code> の記載。可逆圧縮（CCR）と <code>headroom_retrieve</code> も README に記載</td>
+</tr>
+<tr>
+<td>Headroom「40〜50%」</td>
+<td>△</td>
+<td>README 見出しは「coding agents で 20% 減、JSON で 60〜95% 減」。シナリオ別の自社ベンチは 21% / 30% / 42% / 57%。「40〜50%」はこの幅の内側だが、README の前面に出る数字（20%）より高い側</td>
+</tr>
+<tr>
+<td>段階的スキル（CLAUDE.md を軽くする）</td>
+<td>○</td>
+<td>公式 costs ページ「Move instructions from CLAUDE.md to skills」。「CLAUDE.md を 200 行未満に」とも明記（記事の 150〜200 行は近似）</td>
+</tr>
+<tr>
+<td>「スキルは説明文だけが起動時に載り、本文は必要時に読む」</td>
+<td>○</td>
+<td>公式 skills ページ。説明文は 1,536 文字で切り詰められる。なお「1件あたり数十トークン」は公式に数値の記載を確認できず</td>
+</tr>
+<tr>
+<td>/clear の用途</td>
+<td>○</td>
+<td>公式 costs ページ「無関係な作業の切替時に /clear」。/clear 自体はコストゼロとも記載</td>
+</tr>
+<tr>
+<td>/context の用途</td>
+<td>○</td>
+<td>公式 commands ページ「現在のコンテキスト使用量を可視化」。costs ページも MCP の消費確認に /context を案内</td>
+</tr>
+<tr>
+<td>/compact の用途</td>
+<td>△</td>
+<td>コマンド自体は実在。「キャッシュが温かいうちが安い」は公式 prompt-caching ページと整合（温かい間は prefix をキャッシュから読む）。ただし後述 2.2 ⑤ の注意あり</td>
+</tr>
+<tr>
+<td>サブエージェントの別コンテキスト</td>
+<td>○</td>
+<td>公式 sub-agents ページ「own context window… returns only the summary」。costs ページにも「verbose operations は subagent へ」とある</td>
+</tr>
+<tr>
+<td>記事の「Task tool」表記</td>
+<td>△</td>
+<td>公式は v2.1.63 で Task ツールを Agent に改名（旧名は別名として有効）。記事の表記は古いが実害は小さい</td>
+</tr>
+<tr>
+<td>コードインテリジェンス・プラグイン</td>
+<td>○</td>
+<td>公式 code-intelligence ページ。<code>typescript-lsp</code> ほか言語別プラグインが <code>claude-plugins-official</code> にあり、言語サーバのバイナリは別途導入が必要（記事の記述どおり）。costs ページに「不要なファイル読みを減らす」旨の記載</td>
+</tr>
+<tr>
+<td>モデル／effort の途中切替でキャッシュが壊れる</td>
+<td>○（ただし例外あり）</td>
+<td>公式 prompt-caching ページ「Switching models」で全体の再計算を明記。effort は大半のモデルで同様だが、Opus 5.5 / Sonnet 5.5 / Haiku 5.5 / Fable 5.1（API キーまたはサブスクリプション時）では変更してもキャッシュが保たれる</td>
+</tr>
+<tr>
+<td>Haiku を単純作業に</td>
+<td>○</td>
+<td>公式 costs / sub-agents ページ（サブエージェントに <code>model: haiku</code> を指定する例）。公式 costs ページの一般的な推奨は「大半は Sonnet、複雑な設計のみ Opus」</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点（要修正）</h3>
+<p><strong>① 「1日 $13」は Anthropic の平均値であり、これらのツールで達成できる目標値の根拠にはなっていない（最も重要）</strong></p>
+<ul>
+<li>公式 costs ページの記載は「企業導入全体で平均 約 $13 / 開発者 / 稼働日、月 $150〜250、90% のユーザーは稼働日あたり $30 未満」。つまり $13 は<strong>ツールを入れない通常利用の平均</strong>。</li>
+<li>記事はこの平均値を「目標」として借用し、10項目を積むと「$13 に収まる」と結ぶが、記事内に積み上げ（スタック）後の実測は一つもない。claude-cost-optimizer の README 自身が「混在ワークロードの典型的な削減率を公表した者はいない」「複数施策を重ねた合計値には出典がない」と書いている。</li>
+<li>「重い日に 200k〜400k トークン」「300k トークン級」も出典を特定できなかった（取れなかった）。</li>
+</ul>
+<p><strong>② 各ツールの削減率は、それぞれ「自分の対象部分」にしか効かないのに、全体の削減率のように並べられている</strong></p>
+<ul>
+<li>cost-optimizer の README の整理では、キャッシュ読み出しはキャッシュ済み入力のみ、ルーティングは Haiku が完遂できるタスクのみ、cost-mode は出力のみに作用する。同 README は、Anthropic の <code>/usage</code> 例の配分（出力は請求の約 19%）で出力 40% 削減しても請求は約 8% 減と試算している。</li>
+<li>記事の「30〜60%」を cost-mode の効能として読むのは誤り。<strong>cost-mode 自身の README が「ベンチマーク未実施」と明記</strong>している。「30-60%」はリポジトリ説明文の宣伝句で、スキル単体の測定値ではない。</li>
+<li>同 README は Anthropic の測定として「短く答えさせると出力トークン 39% 減、コスト 14% 減」とも引用しており、出力削減がそのままコスト削減にならないことを示している。</li>
+</ul>
+<p><strong>③ rtk と Headroom は「請求額の削減」ではなく「特定の入力の削減」</strong></p>
+<ul>
+<li>rtk の README は「RTK が減らすのは bash 出力であり、請求を同じ割合で減らすわけではない。入力の一部であり、さらに入力は請求の一部にすぎない」と明記する。トークン数は <code>bytes / 4</code> の概算で、割合は信頼できるが絶対数は近似、とも書く。「60〜90%」は実在の宣伝文だが、記事はこれを「コマンド結果に対する削減」とは書いたものの、セッション全体への効き方は示していない。</li>
+<li>Headroom の README も「削減は繰り返しの多いペイロードほど大きく、散文や既に密な出力はほとんど圧縮されない。自分のトラフィックで <code>headroom savings</code> を見よ」と書く。記事の「40〜50%」は README の 4 シナリオ（21%〜57%）の中間帯を、セッション全体の削減として一般化したもの。</li>
+</ul>
+<p><strong>④ superpowers の「約 9〜14% のトークン減」は裏が取れなかった</strong></p>
+<ul>
+<li>README にトークン削減の主張・ベンチはなく、記事が言う「統制比較」の出典も不明。</li>
+<li>逆に、README の「How it works」は、計画承認後に subagent-driven-development で複数のエージェントが何時間も自律作業するとする。公式 costs ページは「サブエージェントは自分のリクエストを上乗せで送る」と明記しており、<strong>総トークンは増える方向</strong>に働きうる。節約ツールとして紹介するのは筋が悪い（品質・手戻り削減のためのワークフローと位置づけるのが妥当）。</li>
+<li>記事の <code>/brainstorm</code> <code>/write-plan</code> <code>/execute-plan</code> は、現在の README にも、リポジトリのファイルツリー（<code>commands/</code> 相当のパス）にも見当たらない。現行はスキルの自動発動が主で、これらのスラッシュコマンドが今も使えるかは取れなかった。</li>
+<li>フック <code>hooks/hooks.json</code> に SessionStart（<code>startup|clear|compact</code> で発火、<code>session-start</code> スクリプトを同期実行）がある。セッション開始・/clear・/compact のたびに案内文が文脈へ入る構成で、<strong>毎回の固定コストが発生</strong>する（量は未計測）。</li>
+</ul>
+<p><strong>⑤ /compact・/clear・/context の説明は概ね正しいが、「ほぼコストゼロ」は言い過ぎ</strong></p>
+<ul>
+<li>記事は「これら3つはほとんどコストがかからない」と書く。公式では /clear と /context は軽いが、<code>/compact</code> は「要約対象の会話を読む別リクエスト」で、キャッシュが冷えていると全履歴を未キャッシュ入力として再処理するため、<strong>大きなリクエスト</strong>になる。とくに古いセッションの再開直後が最も高い。</li>
+<li>記事の「離席前に /compact」は、離席が長いほどキャッシュが切れて逆効果になりうる（キャッシュ寿命はサブスクリプションで 1 時間、API キー利用では既定 5 分）。公式の推奨は「タスクの区切りで /compact」。</li>
+</ul>
+<p><strong>⑥ 「high→medium effort で出力トークン約 45% 減」は出典不明</strong></p>
+<ul>
+<li>「公開されたテスト系列」とのみ書かれ、特定できなかった（取れなかった）。公式 costs ページは effort を下げると節約になる点までは認めるが、数値は示さない。</li>
+<li>切替のタイミングは記事の注意（最初に決める）が正しい。ただしモデルの組み合わせによっては effort 変更でキャッシュが保たれる（2.1 参照）。一方 <code>/model</code> の切替は常に全キャッシュ再計算。</li>
+</ul>
+<p><strong>⑦ codesight の数値は推定式ベース、かつ鮮度に注意</strong></p>
+<ul>
+<li>「9x〜13x」は README の推定式による見積もりで、実際に Claude Code が節約した量の測定ではない。コストとして、生成した文脈パック自体（README の例で 約 3.6k〜5k トークン）を毎セッションの入力に載せる分は差し引きが必要。</li>
+<li>npm の最終公開は 2026-07-27（1.19.0）、GitHub star は 1,417（2026-10-17 時点）で、他の紹介ツールに比べ小規模。コードは未確認。<code>--hook</code> は git の pre-commit フックを仕込む動作（README 記載）なので、導入前に内容の確認が要る。</li>
+</ul>
+<p><strong>⑧ 記事全体に欠けている観点: 来歴・セキュリティ・個別のコスト</strong></p>
+<ul>
+<li>外部導入物（スキル、プラグイン、フック、<code>curl | sh</code>、ローカルプロキシ）を6件勧めるが、リスクへの言及がない。詳細は 2.3。</li>
+<li>記事自身が「名前の紛らわしさ」にも触れていない。npm の <code>rtk</code> は無関係の別パッケージ（cliffano のリリース管理ツール、4.3.0）。記事は npm 経由を勧めていないが、<code>npm i rtk</code> と取り違える危険はある（<code>rtk gain</code> の確認を勧める点だけは適切）。</li>
+<li>Headroom は匿名ビーコンが<strong>既定で有効</strong>（<code>HEADROOM_TELEMETRY=off</code> 等で無効化）。superpowers も brainstorming の可視化機能でバージョン情報を送る任意のテレメトリがある（<code>SUPERPOWERS_DISABLE_TELEMETRY</code>）。</li>
+<li>rtk の配布物は 3 種類あり、Apache-2.0 版（OSS）とエンジン同梱版（BUSL-1.1 を含む）がある。商用提供でなければ無償だが、同名バイナリで併存できない。社内ルールで確認が要る。</li>
+</ul>
+<h3 id="23">2.3 コスト側（追加費用・手間・失敗モード）とセキュリティ</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>追加で発生するもの</th>
+<th>失敗モード／リスク</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>codesight</td>
+<td>文脈パック（数千トークン）を毎セッションに載せる。再生成の手間</td>
+<td>古い文脈パックが誤誘導する。<code>--hook</code> はコミット時に動く</td>
+</tr>
+<tr>
+<td>superpowers</td>
+<td>SessionStart フックの案内文を毎回注入、サブエージェント増による総量増</td>
+<td>短い作業に過剰な手順が走る。テレメトリ（任意）</td>
+</tr>
+<tr>
+<td>cost-mode</td>
+<td>説明文が常時一覧に載る。有効時は出力を削る指示</td>
+<td>簡潔化で必要な説明が欠ける。効果は未計測（README 自認）。説明文に「budget, cost, tokens に言及すると自動発動」とあり、意図せず有効になる</td>
+</tr>
+<tr>
+<td>rtk</td>
+<td>フックが <code>settings.json</code> に追記される。出力が要約されるため元の出力を見ない</td>
+<td>要約で重要行が落ちる。<code>curl \| sh</code> で実行ファイルを取得する。ライセンス版の選択</td>
+</tr>
+<tr>
+<td>Headroom</td>
+<td>ローカルプロキシ（Python 依存が重い）の常駐、通信経路の変更</td>
+<td>API 呼び出しがプロキシ経由になる（鍵・通信の信頼境界が増える）。圧縮が可逆でも、取り出し（<code>headroom_retrieve</code>）のぶんの往復が増える。ビーコンが既定で有効</td>
+</tr>
+<tr>
+<td>段階的スキル</td>
+<td>スキルの設計・保守の手間</td>
+<td>スキルが発動しない（説明文が弱い）と指示が効かない</td>
+</tr>
+<tr>
+<td>/compact ほか</td>
+<td>/compact は大きな要約リクエスト</td>
+<td>要約で細部が落ちる（コンテキストの喪失）</td>
+</tr>
+<tr>
+<td>サブエージェント</td>
+<td>各エージェントが自分のリクエストを上乗せ</td>
+<td>総トークンは増えうる。主会話の肥大だけが減る</td>
+</tr>
+<tr>
+<td>コードインテリジェンス</td>
+<td>言語サーバの別途導入</td>
+<td>クラウドセッションでは動かない（公式記載）</td>
+</tr>
+<tr>
+<td>モデル／effort 切替</td>
+<td>切替直後に全キャッシュ再計算の1ターン</td>
+<td>品質低下（Haiku は難度の高い課題で正答率が下がる）</td>
+</tr>
+</tbody>
+</table></div>
+<p>セキュリティの観点（記事に記載なし）:</p>
+<ul>
+<li><code>SKILL.md</code> やフックは Claude への命令そのものになる。導入前に全文を読むこと。特に rtk（<code>settings.json</code> へのフック書き込み）、superpowers（SessionStart フック）、codesight（<code>--hook</code>）は<strong>任意コマンドが自動実行される経路</strong>を作る。</li>
+<li>「<code>curl -fsSL ... | sh</code>」「<code>pip install "...[all]"</code>」は、取得したコードをそのまま実行する。バージョン固定・ハッシュ確認・隔離環境での試用が望ましい。</li>
+<li>業務データを扱う環境では、Headroom のようにプロンプトを通過させるプロキシを入れる前に、通信経路・ログ・テレメトリの扱いを社内のセキュリティ担当と確認する。</li>
+<li>本検証ではどのリポジトリのコードも実行していない。上記は README・設定ファイルの記述に基づくもので、<strong>実装の安全性そのものは未検証</strong>。</li>
+</ul>
+<h3 id="24-2026-10-17-github-api">2.4 リポジトリの規模（2026-10-17 時点、GitHub API / レジストリ）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>対象</th>
+<th>star</th>
+<th>最終 push</th>
+<th>備考</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>obra/superpowers</td>
+<td>300,891</td>
+<td>2026-10-10</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>rtk-ai/rtk</td>
+<td>83,669</td>
+<td>2026-10-17</td>
+<td>Apache-2.0 ＋ BUSL-1.1（エンジン）</td>
+</tr>
+<tr>
+<td>headroomlabs-ai/headroom</td>
+<td>75,550</td>
+<td>2026-10-17</td>
+<td>Apache-2.0。PyPI <code>headroom-ai</code> 0.41.0</td>
+</tr>
+<tr>
+<td>Sagargupta16/claude-cost-optimizer</td>
+<td>38</td>
+<td>2026-10-14</td>
+<td>MIT。cost-mode は未ベンチと自認</td>
+</tr>
+<tr>
+<td>Houseofmvps/codesight</td>
+<td>1,417</td>
+<td>2026-07-27</td>
+<td>MIT。npm 1.19.0</td>
+</tr>
+<tr>
+<td>obra/superpowers-marketplace</td>
+<td>1,301</td>
+<td>2026-10-10</td>
+<td>MIT</td>
+</tr>
+</tbody>
+</table></div>
+<p>cost-mode の元リポジトリは star 38 と小規模で、記事の「30〜60%」を支える実績は見当たらない。</p>
+<hr />
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>ツールの実在とコマンド: ほぼ正しい。</strong> 6件すべてのリポジトリ／パッケージが実在し、記事のインストール手順は各 README と一致した（npx・pip・curl は実行せず、レジストリ側と README の確認のみ）。</li>
+<li><strong>組み込み機能（項目6〜10）の記述: 概ね正確。</strong> /clear、/context、/compact、サブエージェント、コードインテリジェンス、モデル切替は公式の costs / prompt-caching ページと整合する。実際に費用への影響が大きいのはこの組み込み側。</li>
+<li><strong>数値の主張: 弱い。</strong> 「$13」は Anthropic の平均値の借用で、積み上げの実測がない。各ツールの削減率は宣伝文句・自社ベンチ・推定式で、しかも「自分の対象部分」にしか効かない。superpowers の 9〜14% と effort の 45% は出典が取れなかった。</li>
+<li><strong>欠落: 追加コスト、セキュリティ、来歴。</strong> 記事はコスト削減側だけを述べ、固定費（フック注入・文脈パック）、サブエージェントによる増加、テレメトリ、フック自動実行のリスクに触れていない。</li>
+</ul>
+<h3 id="_2">採用するなら</h3>
+<ol>
+<li>まず<strong>組み込み機能と運用</strong>から。<code>/usage</code> で自分の消費を測り、/clear をタスク区切りで、CLAUDE.md を 200 行未満にして手順をスキル化、定型作業はモデル・effort を下げる。追加導入なしで公式に裏が取れている。</li>
+<li>次に<strong>コードインテリジェンス・プラグイン</strong>（公式マーケットプレース、型付き言語のみ、言語サーバ別途導入）。</li>
+<li><strong>rtk</strong> は効果が大きい可能性があるが、導入前に <code>rtk init -g --dry-run</code> 相当の確認と <code>settings.json</code> の差分確認を行い、<code>rtk gain</code> と <code>/usage</code> で前後比較する。要約で重要行が落ちる失敗に注意。</li>
+<li><strong>Headroom</strong> は通信経路が変わるため、機密を扱わない検証環境で <code>headroom savings</code> を取ってから判断する。</li>
+<li><strong>codesight・cost-mode・superpowers</strong> は節約目的では優先度を下げる。superpowers は品質・手戻り削減のワークフローとして評価し、トークン節約の根拠にはしない。cost-mode は効果未測定（提供元自認）。</li>
+<li>どの導入物も、導入前に SKILL.md・フック・インストーラを全文読み、前後の <code>/usage</code> で自分のワークロードを A/B 測定すること。<strong>「$13/日」を達成目標にする場合は、まず自分の現状の1日平均を測ること。</strong></li>
+</ol>
+<h3 id="_3">取れなかったもの</h3>
+<ul>
+<li>記事の「200k〜400k トークン／日」「300k 級」の出典</li>
+<li>superpowers の「9〜14% 減」の統制比較</li>
+<li>cost-mode の「30〜60%」の測定根拠（README がベンチ未実施と自認）</li>
+<li>「high→medium effort で出力 45% 減」の出典</li>
+<li><code>/brainstorm</code> <code>/write-plan</code> <code>/execute-plan</code> が現行版で使えるか</li>
+<li>記事が言及する Anthropic の「maximizing value」記事そのもの（公式 costs ページの内容とは整合するが、記事の原典は特定できず）</li>
+<li>各ツールの実コードの安全性（取得・実行していない）</li>
+</ul>
+<hr />
+<h2 id="_4">参考リンク</h2>
+<ul>
+<li>記事本体: Medium / Nitin Gavhane（URL は原本PDF側を参照）</li>
+<li><a href="https://code.claude.com/docs/en/costs">Manage costs effectively（Claude Code 公式）</a></li>
+<li><a href="https://code.claude.com/docs/en/prompt-caching">Prompt caching（Claude Code 公式）</a></li>
+<li><a href="https://code.claude.com/docs/en/commands">Commands（Claude Code 公式）</a></li>
+<li><a href="https://code.claude.com/docs/en/sub-agents">Subagents（Claude Code 公式）</a></li>
+<li><a href="https://code.claude.com/docs/en/skills">Skills（Claude Code 公式）</a></li>
+<li><a href="https://code.claude.com/docs/en/model-config">Model configuration（Claude Code 公式）</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/code-intelligence">Code intelligence plugins（Claude Code 公式）</a></li>
+<li><a href="https://github.com/Houseofmvps/codesight">Houseofmvps/codesight</a> / <a href="https://www.npmjs.com/package/codesight">npm: codesight</a></li>
+<li><a href="https://github.com/obra/superpowers">obra/superpowers</a> / <a href="https://github.com/obra/superpowers-marketplace">obra/superpowers-marketplace</a></li>
+<li><a href="https://github.com/Sagargupta16/claude-cost-optimizer">Sagargupta16/claude-cost-optimizer</a></li>
+<li><a href="https://github.com/rtk-ai/rtk">rtk-ai/rtk</a></li>
+<li><a href="https://github.com/headroomlabs-ai/headroom">headroomlabs-ai/headroom</a> / <a href="https://pypi.org/project/headroom-ai/">PyPI: headroom-ai</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

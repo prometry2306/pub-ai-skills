@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>要件整理の習熟度・定着度アセスメント</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#0">0. なぜ分けて測るか</a></li><li><a href="#1-7">1. 参照モデル：要件整理の7ステップ</a></li><li><a href="#2">2. 尺度</a><ul><li><a href="#p">習熟度 P（能力）— ステップごとに判定</a></li><li><a href="#e">定着度 E（仕組み）— ステップごとに判定</a></li></ul></li><li><a href="#3-4">3. 4象限による診断（打ち手の分岐）</a></li><li><a href="#4-4">4. 手法（4種）</a><ul><li><a href="#1">手法1｜実績の遡及分析（定着度の核）</a></li><li><a href="#2_1">手法2｜実技課題（習熟度の核）</a></li><li><a href="#3">手法3｜手戻り事例の逆引き（証拠の補強）</a></li><li><a href="#4">手法4｜尋問耐性テスト</a></li></ul></li><li><a href="#5">5. ステップ（実行順）</a></li><li><a href="#6">6. 出力（レポート構成）</a></li><li><a href="#7">7. 判定閾値（仮）</a><ul><li><a href="#e5">定着度 E（ステップごと・案件5件に対する実施率）</a></li><li><a href="#p_1">習熟度 P（ステップごと・実技課題の観察結果）</a></li><li><a href="#_2">補助指標の目安</a></li><li><a href="#_3">総合判定</a></li></ul></li><li><a href="#8">8. 注意点</a></li><li><a href="#9">9. 未確定・要検討</a></li></ul></details>
+<main>
+<h1 id="_1">要件整理の習熟度・定着度アセスメント</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>位置づけ：<a href="02_support-plan.html">02_support-plan.md</a> フェーズ1（診断）。<a href="03_adoption-blockers.html">03_adoption-blockers.md</a> の <strong>A2「要件定義を書く習慣がない」</strong> を測定可能にしたもの</li>
+<li>対象：<a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a> が「<strong>成果物</strong>の状態」を測るのに対し、本書は「<strong>要件を整理する行為そのもの</strong>の能力と定着」を測る</li>
+<li>状態：<strong>ドラフト（未検証）</strong></li>
+</ul>
+<hr />
+<h2 id="0">0. なぜ分けて測るか</h2>
+<p>要件が整理できない組織は、AIの手綱を握れない。AIは指示の曖昧さを検出せず、欠けた前提を<strong>捏造して埋めてしまう</strong>ため、要件の曖昧さがそのまま実装に流れ込む。従来の開発では人間のレビュアーが暗黙に補っていた工程が、AI駆動開発では機能しなくなる。</p>
+<p>ただし「要件整理ができない」には<strong>性質の異なる2つの状態</strong>がある。打ち手が正反対になるため、必ず2軸で測る。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>軸</th>
+<th>測るもの</th>
+<th>主な手法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>習熟度（P）</strong></td>
+<td>要件整理のステップを理解し、実行できるか（＝能力）</td>
+<td>実技課題</td>
+</tr>
+<tr>
+<td><strong>定着度（E）</strong></td>
+<td>実際の案件で毎回実行されているか（＝仕組み）</td>
+<td>実績の遡及分析</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>自己申告は使わない。</strong> 「要件定義はやっています」の中身は、目的の定義から入る組織と、いきなり画面一覧を書き始める組織とで全く異なる。</p>
+<hr />
+<h2 id="1-7">1. 参照モデル：要件整理の7ステップ</h2>
+<p>測る前に、何をもって「要件整理のステップ」とするかを定義する。以下を物差しとする。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ステップ</th>
+<th>中心的な問い</th>
+<th>欠落するとAI駆動開発で何が起きるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S1</strong></td>
+<td>目的・成功条件の定義</td>
+<td>なぜ作るのか。何が達成できたら成功か</td>
+<td>AIが「作ること」を目的に最適化し、不要な機能を作り込む</td>
+</tr>
+<tr>
+<td><strong>S2</strong></td>
+<td>利用者と利用文脈の特定</td>
+<td>誰が、いつ、どういう状況で使うか</td>
+<td>想定利用者を捏造し、実運用と噛み合わないUIが出る</td>
+</tr>
+<tr>
+<td><strong>S3</strong></td>
+<td>業務フロー・ユースケースの記述</td>
+<td>現状（as-is）と、あるべき姿（to-be）は何か</td>
+<td>前後工程を知らずに単機能を作り、業務がつながらない</td>
+</tr>
+<tr>
+<td><strong>S4</strong></td>
+<td>スコープの線引き</td>
+<td><strong>やらないこと</strong>は何か</td>
+<td>スコープが際限なく膨張する。AIは「ついでに」実装を足す</td>
+</tr>
+<tr>
+<td><strong>S5</strong></td>
+<td>制約・前提の洗い出し</td>
+<td>法令・既存システム・性能・権限・データの制約は何か</td>
+<td>制約違反の設計が出る。実装後に手戻りが確定する</td>
+</tr>
+<tr>
+<td><strong>S6</strong></td>
+<td>受け入れ条件への変換</td>
+<td>完成をどう判定するか</td>
+<td>「できたか」を誰も判定できず、レビューが感想になる</td>
+</tr>
+<tr>
+<td><strong>S7</strong></td>
+<td>決定と未決事項の記録</td>
+<td>何を、なぜ決めたか。未決は何か</td>
+<td>決定理由が失われ、同じ議論を繰り返す。AIが過去の決定を覆す</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>S4とS6が特に重要。</strong> AI駆動開発では、この2つの欠落が最も直接的に事故につながる（際限のない実装と、判定不能な成果物）。</p>
+<p><strong>運用上の注意：</strong> クライアントが別の呼び方（要求分析、基本設計、業務要件定義など）をしている場合は、<strong>相手の用語に翻訳して</strong>マッピング表を作る。こちらの用語を押し付けると「うちにはそんな工程はない」で会話が止まる。</p>
+<hr />
+<h2 id="2">2. 尺度</h2>
+<h3 id="p">習熟度 P（能力）— ステップごとに判定</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>状態</th>
+<th>見分け方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>P0</strong></td>
+<td>そのステップの存在を認識していない</td>
+<td>実技で一切着手しない</td>
+</tr>
+<tr>
+<td><strong>P1</strong></td>
+<td>知識としては知っているが、実行できない</td>
+<td>用語は説明できるが、成果物が作れない</td>
+</tr>
+<tr>
+<td><strong>P2</strong></td>
+<td>型があれば実行できる</td>
+<td>テンプレートと指示があれば埋められる。空白からは書けない</td>
+</tr>
+<tr>
+<td><strong>P3</strong></td>
+<td>自力で実行できる</td>
+<td>新規のお題でも、自分で必要な問いを立てられる</td>
+</tr>
+<tr>
+<td><strong>P4</strong></td>
+<td>他者を指導・レビューできる</td>
+<td>判断基準を言語化して人に伝えられる（＝スキル化できる）</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>P4が1名以上いるかは別枠で必ず確認する。</strong> フェーズ3（暗黙知のスキル化）とフェーズ4（内製化）の成立条件であり、不在ならプラン全体の前提が崩れる。</p>
+<h3 id="e">定着度 E（仕組み）— ステップごとに判定</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>状態</th>
+<th>見分け方</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>E0</strong></td>
+<td>実施痕跡がない</td>
+<td>直近案件に成果物が存在しない</td>
+</tr>
+<tr>
+<td><strong>E1</strong></td>
+<td>個人の裁量で実施</td>
+<td>案件・担当者によって有無がばらつく</td>
+</tr>
+<tr>
+<td><strong>E2</strong></td>
+<td>標準はあるが形骸化</td>
+<td>成果物は存在するが、<strong>下流で参照されていない</strong>／実装後に作られている</td>
+</tr>
+<tr>
+<td><strong>E3</strong></td>
+<td>全案件で実施され、使われている</td>
+<td>実装者が実際に参照している。変更時に更新されている</td>
+</tr>
+<tr>
+<td><strong>E4</strong></td>
+<td>未実施だと次工程に進めない</td>
+<td>承認ゲート・レビュー必須・CI等、仕組みとして強制されている</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>E2とE3の分け目は「作られているか」ではなく「使われているか」。</strong> ここを取り違えると、形骸化した組織をE3と誤判定する。</p>
+<hr />
+<h2 id="3-4">3. 4象限による診断（打ち手の分岐）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>定着度 低</strong>（E0〜E2）</th>
+<th><strong>定着度 高</strong>（E3〜E4）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>習熟度 高</strong>（P3〜P4）</td>
+<td><strong>① 属人型</strong><br>できる人はいるが、その人がいる案件でしか回らない。<br>→ <strong>型化・テンプレート化・ゲート設置</strong>が効く。<strong>最も投資対効果が高い</strong></td>
+<td><strong>④ 適用可能</strong><br>AI駆動開発の前提が整っている。<br>→ フェーズ2以降に直行してよい</td>
+</tr>
+<tr>
+<td><strong>習熟度 低</strong>（P0〜P2）</td>
+<td><strong>② 未着手型</strong><br>能力も仕組みもない。<br>→ 教育から。伴走期間を長めに見積もる。全ステップ同時は不可、S1・S4・S6に絞る</td>
+<td><strong>③ 形骸化型</strong><br>様式は回っているが中身がない。<strong>最も危険</strong><br>→ テンプレート改善は無効。<strong>判断力の育成</strong>が要る。「やっている」という認識があるため、証拠提示なしでは合意形成ができない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>③形骸化型の見落としに注意。</strong> 提出物が揃っているため書類上の診断ではE3・良好と見え、実技を課さない限り検出できない。習熟度を実技で測る最大の理由がこれ。</p>
+<hr />
+<h2 id="4-4">4. 手法（4種）</h2>
+<h3 id="1">手法1｜実績の遡及分析（<strong>定着度の核</strong>）</h3>
+<p>直近6か月の案件から <strong>5件</strong> を支援側が選ぶ（規模・担当者が偏らないよう分散させる）。</p>
+<p>各案件 × S1〜S7 で、以下を記録する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>記録項目</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>成果物が存在するか</td>
+<td>○ / △（部分的） / ×</td>
+</tr>
+<tr>
+<td><strong>実装着手より前に作られたか</strong>（ファイル・コミットの日付で検証）</td>
+<td>前 / 後 / 不明</td>
+</tr>
+<tr>
+<td>実装着手後に更新されているか</td>
+<td>有 / 無</td>
+</tr>
+<tr>
+<td>下流（実装・テスト）から参照された形跡があるか</td>
+<td>有 / 無</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>日付検証は必須。</strong> 実装後に辻褄合わせで作られた成果物を検出する唯一の手段であり、E2とE3を分ける決定的な証拠になる</li>
+<li><strong>「参照された形跡」の確認方法：</strong> 実装者に「この機能を作るとき何を見ましたか」と直接聞く。要件書の名前が出てこなければ参照されていない</li>
+</ul>
+<p><strong>出力：</strong> 案件×ステップの実施率マトリクス（E判定の根拠）</p>
+<h3 id="2_1">手法2｜実技課題（<strong>習熟度の核</strong>）</h3>
+<ul>
+<li><strong>形式：</strong> 60〜90分、実務担当者3〜5名、グループまたは個人</li>
+<li><strong>お題：</strong> 意図的に曖昧な要求を1枚だけ渡す（例：「社内の備品貸出を管理したい」）。正解は用意せず、<strong>問いの立て方</strong>を見る</li>
+<li><strong>禁止事項：</strong> テンプレートの事前配布（P2とP3が区別できなくなる）</li>
+</ul>
+<p><strong>観察項目</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>観察点</th>
+<th>何が分かるか</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>最初の15分で発した質問のうち、目的・成功条件（S1）に関するものの割合</strong></td>
+<td>熟練者は目的から入る。未熟な組織はいきなり画面・機能・DB項目から入る。<strong>最も安価で判別力の高い指標</strong></td>
+</tr>
+<tr>
+<td>着手したステップと、その順序</td>
+<td>抜けているステップの特定（S4・S6は特に飛ばされやすい）</td>
+</tr>
+<tr>
+<td>「やらないこと」を明示したか（S4）</td>
+<td>スコープ意識の有無</td>
+</tr>
+<tr>
+<td>完成の判定方法を定義したか（S6）</td>
+<td>受け入れ条件の概念があるか</td>
+</tr>
+<tr>
+<td>前提を確認せず断定した箇所</td>
+<td>曖昧さへの感度。<strong>AIの捏造と同じ失敗をしているかを見る</strong></td>
+</tr>
+<tr>
+<td>未決事項を記録したか（S7）</td>
+<td>決定と未決を分けて扱えるか</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>評価の伝え方：</strong> 個人の人事評価には使わないことを冒頭で明言する。これがないと安全側の振る舞いに寄り、実力が出ない。</p>
+<h3 id="3">手法3｜手戻り事例の逆引き（<strong>証拠の補強</strong>）</h3>
+<p>過去1年の手戻り・仕様変更事例を <strong>5〜10件</strong> 挙げてもらい、それぞれを「S1〜S7のどのステップの欠落に起因するか」に帰着させる。</p>
+<ul>
+<li>出力：<strong>ステップ別の手戻り寄与度</strong></li>
+<li>効果：改善の優先順位が、支援側の主張ではなく<strong>クライアント自身の被害実績</strong>で決まる。③形骸化型の合意形成に特に効く</li>
+</ul>
+<h3 id="4">手法4｜尋問耐性テスト</h3>
+<p>実技課題の成果物、または実案件の要件記述に対して尋問（grilling）を当て、<strong>何問で答えに詰まるか</strong>を測る。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>崩れるまでの深さ（何段目の問いで詰まるか）</td>
+<td>浅いほど、記述が表層的</td>
+</tr>
+<tr>
+<td>詰まった問いが属するステップ</td>
+<td>弱いステップの特定（手法2の裏取りになる）</td>
+</tr>
+<tr>
+<td>「決めていない」と「決めたが書いていない」の比率</td>
+<td>前者は意思決定の問題、後者は記録の問題。<strong>打ち手が異なる</strong></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5">5. ステップ（実行順）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ステップ</th>
+<th>期間目安</th>
+<th>成果物</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>参照モデルのすり合わせ（相手の用語へ翻訳）</td>
+<td>0.5日</td>
+<td>工程マッピング表</td>
+</tr>
+<tr>
+<td>1</td>
+<td>対象案件5件の選定・資料入手</td>
+<td>0.5日</td>
+<td>対象リスト</td>
+</tr>
+<tr>
+<td>2</td>
+<td>実績の遡及分析（手法1）</td>
+<td>2日</td>
+<td>実施率マトリクス、日付検証結果</td>
+</tr>
+<tr>
+<td>3</td>
+<td>手戻り事例の逆引き（手法3）</td>
+<td>0.5日</td>
+<td>ステップ別手戻り寄与度</td>
+</tr>
+<tr>
+<td>4</td>
+<td>実技課題の実施（手法2）</td>
+<td>0.5日</td>
+<td>観察記録</td>
+</tr>
+<tr>
+<td>5</td>
+<td>尋問耐性テスト（手法4）</td>
+<td>0.5日</td>
+<td>崩れた箇所の一覧</td>
+</tr>
+<tr>
+<td>6</td>
+<td>P・E判定と4象限への配置</td>
+<td>1日</td>
+<td>判定表、根拠一覧</td>
+</tr>
+<tr>
+<td>7</td>
+<td>報告・打ち手の合意</td>
+<td>0.5日</td>
+<td>着手順の合意</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>順序の理由：</strong> 遡及分析（2）を先に行うことで、実技課題（4）の観察点を「実際に弱いステップ」に絞れる。また、③形骸化型の疑いがある組織に対しては、実技（4）の前に手戻り事例（3）を取っておくと、結果を突きつけたときの反発が小さい。</p>
+<hr />
+<h2 id="6">6. 出力（レポート構成）</h2>
+<ol>
+<li><strong>P×E ヒートマップ</strong>（7ステップ × 2軸）— 一目でボトルネックのステップが分かる形にする</li>
+<li><strong>4象限のどこにいるか</strong> と、その象限に対応する打ち手</li>
+<li><strong>判定根拠</strong> — 日付検証の結果、実技での質問内訳、手戻り寄与度、尋問で崩れた箇所</li>
+<li><strong>P4人材の有無</strong> — 氏名または役割。不在の場合はフェーズ3・4の前提が崩れることを明記</li>
+<li><strong>ベースライン記録</strong> — 実施率、目的質問比率、手戻り件数。フェーズ4での効果測定に使うため、この時点で必ず取得</li>
+<li><strong>最優先で着手する2ステップ</strong> — 全ステップ同時改善は必ず失敗する</li>
+</ol>
+<hr />
+<h2 id="7">7. 判定閾値（<strong>仮</strong>）</h2>
+<p><strong>すべて仮置き。</strong> 実案件2〜3件に当てて校正するまで対外的な断定には使わない。</p>
+<h3 id="e5">定着度 E（ステップごと・案件5件に対する実施率）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>実施率</th>
+<th>追加条件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>E0</td>
+<td>20%未満</td>
+<td>—</td>
+</tr>
+<tr>
+<td>E1</td>
+<td>20〜59%</td>
+<td>実施の有無が担当者に依存する</td>
+</tr>
+<tr>
+<td>E2</td>
+<td>60%以上</td>
+<td>ただし「実装着手前」が半数未満、<strong>または</strong>下流で参照された形跡がない</td>
+</tr>
+<tr>
+<td>E3</td>
+<td>80%以上</td>
+<td>全件が実装着手前に作成。実装者が参照していると証言する。変更時に更新されている</td>
+</tr>
+<tr>
+<td>E4</td>
+<td>100%</td>
+<td>未実施だと次工程に進めない仕組みが存在する</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>足切り：</strong> 実施率が高くても、「実装後に作成」が<strong>1件でも</strong>あればE3以上とは判定しない（辻褄合わせが常態化している疑いを示す）。</p>
+<h3 id="p_1">習熟度 P（ステップごと・実技課題の観察結果）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>Lv</th>
+<th>判定基準</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P0</td>
+<td>実技で一切着手しない</td>
+</tr>
+<tr>
+<td>P1</td>
+<td>言及はするが、成果物として形にならない</td>
+</tr>
+<tr>
+<td>P2</td>
+<td>テンプレートを与えると埋められる（与えないと書けない）</td>
+</tr>
+<tr>
+<td>P3</td>
+<td>テンプレートなしで着手し、必要な問いを自力で立てられる</td>
+</tr>
+<tr>
+<td>P4</td>
+<td>他者の成果物の不足を指摘し、その理由を言語化できる</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>組織としてのP判定：</strong> 参加者個人の最大値ではなく <strong>中央値</strong> を採る。1人の突出は属人（①象限）であり、組織の能力ではない。</p>
+<h3 id="_2">補助指標の目安</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>目安</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>最初の15分の質問における目的・成功条件（S1）の割合</td>
+<td>30%以上＝良好／10%未満＝S1がP1以下の疑い</td>
+</tr>
+<tr>
+<td>尋問で崩れるまでの深さ</td>
+<td>3段目以降＝良好／1段目で崩れる＝記述が表層的</td>
+</tr>
+<tr>
+<td>「決めていない」対「決めたが書いていない」の比率</td>
+<td>前者優位＝意思決定の問題（体制の課題）／後者優位＝記録の問題（フェーズ2で解決可能）</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_3">総合判定</h3>
+<ul>
+<li><strong>P・Eとも7ステップの最小値で束ねる</strong>（<a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a> 付録Aと同じ方針。AIは最も欠けた箇所で詰まる）</li>
+<li><strong>出口基準の目安：</strong> S1・S4・S6が <strong>P3 かつ E3</strong>。残るステップはE2以上</li>
+<li>全ステップE3以上を出口基準に置くと、伴走が終わらなくなる</li>
+</ul>
+<hr />
+<h2 id="8">8. 注意点</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>注意点</th>
+<th>対応</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>実技課題が「テスト」と受け取られ、非協力を招く</td>
+<td>人事評価に使わないことを明言し、結果は個人名を伏せて集計する</td>
+</tr>
+<tr>
+<td>「うちには要件定義工程がある」と反発される</td>
+<td>ステップ0の用語マッピングを丁寧に行い、工程の有無ではなく<strong>中身</strong>を測っていることを説明する</td>
+</tr>
+<tr>
+<td>案件5件では代表性に欠ける</td>
+<td>断定的な数値化を避け、日付検証などの<strong>質的な証拠</strong>を主張の根拠に据える</td>
+</tr>
+<tr>
+<td>③形骸化型に低評価を出すと関係が壊れる</td>
+<td>手法3（本人たちの手戻り実績）を先に取り、支援側の判断ではなく事実で語る</td>
+</tr>
+<tr>
+<td>全ステップを一斉に改善しようとする</td>
+<td>出力で最優先2ステップに絞る。S1・S4・S6が候補になりやすい</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="9">9. 未確定・要検討</h2>
+<ul>
+<li>7ステップの参照モデルが、受託開発・自社サービス・情シスの3類型すべてに当てはまるかの検証</li>
+<li>実技課題のお題の標準化（業種非依存のお題を2〜3本用意するか、案件ごとに設計するか）</li>
+<li>手法4（尋問耐性テスト）を診断段階で使うか、フェーズ3まで温存するか。診断で見せると強い体験になるが、手の内を早期に開示することになる</li>
+<li>本アセスメントと <a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a> を<strong>同時に実施するか、分離して売るか</strong>（合わせると診断が2週間を超える可能性がある）</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

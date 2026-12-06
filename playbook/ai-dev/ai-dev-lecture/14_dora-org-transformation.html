@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DORA 2025 を「組織変革」として使う</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1-dora">1. なぜDORAを使うのか</a></li><li><a href="#2-ai">2. 中心命題：AIは解決策ではなく「増幅器」</a></li><li><a href="#3">3. 主要な数値</a><ul><li><a href="#_1">パフォーマンスの二面性</a></li></ul></li><li><a href="#4-7">4. 7つのチーム類型</a></li><li><a href="#5-ai-capabilities-model7">5. AI Capabilities Model：7つの能力</a></li><li><a href="#6">6. 見落とせない警告：人材パイプラインの侵食</a></li><li><a href="#7-76">7. 7能力と本系列6柱の対応</a><ul><li><a href="#_2">発見したギャップ</a></li></ul></li><li><a href="#8-3">8. 使い方（3案）</a><ul><li><a href="#8-1">8-1. 共通言語として使う（推奨）</a></li><li><a href="#8-2">8-2. 診断レポートの出力形式として類型を借りる</a></li><li><a href="#8-3_1">8-3. 提案書の構成に使う</a></li></ul></li><li><a href="#9">9. 注意</a></li><li><a href="#10">10. 次にやること</a></li></ul></details>
+<main>
+<h1 id="dora-2025">DORA 2025 を「組織変革」として使う</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>出典：DORA『State of AI-assisted Software Development』（Google Cloud, 2025）。詳細は <a href="13_research-notes.html">13_research-notes.md</a> 1-1</li>
+<li>目的：DORAが言う「AI導入はツール導入ではなく<strong>組織変革</strong>として扱え」の中身を分解し、本系列にどう取り込むかを決める</li>
+<li>状態：<strong>一次確認済み</strong>（能力名の訳語・呼称は要約元によって揺れがあるため、対外利用時は原典で確認すること）</li>
+</ul>
+<hr />
+<h2 id="1-dora">1. なぜDORAを使うのか</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>利点</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>共通言語になる</strong></td>
+<td>Google発の年次調査で、経営層・情シス部門に説明する際の<strong>権威づけが効く</strong>。我々の独自フレームだけで話すより通りやすい</td>
+</tr>
+<tr>
+<td>網羅性がある</td>
+<td>技術・プロセス・文化を横断しており、抜けの検証に使える</td>
+</tr>
+<tr>
+<td><strong>限界が明確</strong></td>
+<td><strong>自己申告のアンケート調査</strong>であり、相関の提示にとどまる。因果は主張していない</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>結論：DORAの枠組みで語り、我々の診断で実測する。</strong> これが最も筋の良い組み合わせになる（8章）。</p>
+<hr />
+<h2 id="2-ai">2. 中心命題：AIは解決策ではなく「増幅器」</h2>
+<blockquote>
+<p>AIは既存の組織の強みと弱みの<strong>両方を拡大する</strong>（mirror and multiplier）。</p>
+</blockquote>
+<p>ここから導かれる実務上の含意は3つ。</p>
+<ol>
+<li><strong>ツール導入では成果が出ない。</strong> 増幅される土台が弱ければ、弱さが増幅される</li>
+<li><strong>弱い組織ほど、導入後に状況が悪化しうる。</strong> 「まず入れてみる」が正当化されない</li>
+<li><strong>したがって、導入前に土台を測る必要がある</strong> ← 本系列の診断（<a href="04_assessment-pillars.html">04</a>）の存在理由そのもの</li>
+</ol>
+<p><strong>この命題は、Cohen &amp; Levinthal の吸収能力（既存知識が新知識の吸収量を決める）の実証版と読める</strong>（<a href="13_research-notes.html">13</a> 1-5）。</p>
+<hr />
+<h2 id="3">3. 主要な数値</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>指標</th>
+<th>値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>AI利用率</td>
+<td><strong>90%</strong>（前年比+14ポイント）</td>
+</tr>
+<tr>
+<td>1日あたりのAI協働時間</td>
+<td>中央値<strong>約2時間</strong></td>
+</tr>
+<tr>
+<td>生産性の向上を報告</td>
+<td><strong>80%以上</strong></td>
+</tr>
+<tr>
+<td>コード品質への好影響を報告</td>
+<td>59%</td>
+</tr>
+<tr>
+<td>AI生成コードを<strong>強く信頼</strong>している</td>
+<td><strong>24%のみ</strong></td>
+</tr>
+<tr>
+<td>AI生成コードを<strong>ほとんど／全く信頼していない</strong></td>
+<td><strong>30%</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>「信頼していないが使っている」が常態。</strong> 開発者は "trust but verify"（信頼するが検証する）の姿勢を取っている。これは<a href="11_reviewer-development.html">11</a>のレビュー負荷が構造的に発生することを意味する。</p>
+<h3 id="_1">パフォーマンスの二面性</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>側面</th>
+<th>方向</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ソフトウェアデリバリの<strong>スループット</strong></td>
+<td><strong>改善</strong>（2024年版より好転）</td>
+</tr>
+<tr>
+<td>製品成果</td>
+<td>改善</td>
+</tr>
+<tr>
+<td><strong>デリバリの安定性</strong></td>
+<td><strong>悪化</strong>（変更失敗率、手戻り、復旧時間が伸びる）</td>
+</tr>
+</tbody>
+</table></div>
+<p>原因として、AIが変更量を加速させ、<strong>自動テスト・バージョン管理・高速なフィードバックループが不足しているシステムの弱点を露呈させる</strong>ことが挙げられている。</p>
+<hr />
+<h2 id="4-7">4. 7つのチーム類型</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>類型</th>
+<th>比率</th>
+<th>特徴</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Foundational Challenges（基礎的課題）</td>
+<td>10%</td>
+<td>低パフォーマンス、高バーンアウト、低信頼、システム不安定</td>
+</tr>
+<tr>
+<td>The Legacy Bottleneck（レガシーのボトルネック）</td>
+<td>11%</td>
+<td>消火活動が続く。レガシー技術、反応型</td>
+</tr>
+<tr>
+<td>Constrained by Process（プロセスに縛られる）</td>
+<td>17%</td>
+<td>システムは安定だが官僚的プロセスで生産性が落ちる</td>
+</tr>
+<tr>
+<td>High Impact, Low Cadence（高影響・低頻度）</td>
+<td>7%</td>
+<td>品質は高いが持続不可能。<strong>個人の英雄的努力に依存</strong></td>
+</tr>
+<tr>
+<td>Stable and Methodical（安定・堅実）</td>
+<td>15%</td>
+<td>品質と安定を重視。ペースは遅い</td>
+</tr>
+<tr>
+<td>Pragmatic Performers（実務的達成者）</td>
+<td>20%</td>
+<td>速度と安定を両立。チーム健全性は平均的</td>
+</tr>
+<tr>
+<td>Harmonious High-Achievers（調和した高達成者）</td>
+<td>20%</td>
+<td>全次元で卓越。高信頼・高い心理的安全性</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>上位2類型で業界の40%を占める。「速さか安定か」の二者択一が誤りであることを示す。</strong></p>
+<p><strong>本系列との接続：</strong></p>
+<ul>
+<li>「Constrained by Process」（17%）は <a href="10_industry-banking.html">10_industry-banking.md</a> の銀行像とよく一致する</li>
+<li>「High Impact, Low Cadence」（7%）は <a href="11_reviewer-development.html">11</a> の「ベテラン1人に集中」型と重なる</li>
+<li>類型は<strong>行動可能な出力形式</strong>になっている。これは我々の診断レポートに転用できる（8-2）</li>
+</ul>
+<hr />
+<h2 id="5-ai-capabilities-model7">5. AI Capabilities Model：7つの能力</h2>
+<p>AIの効果を増幅する能力として、以下が挙げられている。<strong>技術・プロセス・文化を横断している点が要点。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>能力</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><strong>AI方針の明確化と周知</strong></td>
+<td>文書化された明確な方針。曖昧さを排し、<strong>心理的安全性</strong>を確保する</td>
+</tr>
+<tr>
+<td>2</td>
+<td><strong>健全なデータエコシステム</strong></td>
+<td>高品質で利用可能、統一された社内データ</td>
+</tr>
+<tr>
+<td>3</td>
+<td><strong>AIがアクセスできる社内データ</strong></td>
+<td>コード・ドキュメント・アーキテクチャ図にAIを安全に接続する</td>
+</tr>
+<tr>
+<td>4</td>
+<td><strong>強固なバージョン管理</strong></td>
+<td>頻繁なコミットとロールバック能力が、安全な実験を可能にする</td>
+</tr>
+<tr>
+<td>5</td>
+<td><strong>小さいバッチで進める</strong></td>
+<td>複雑な問題を扱える単位に分割する。フローの改善とコード評価の効率化</td>
+</tr>
+<tr>
+<td>6</td>
+<td><strong>エンドユーザー中心</strong></td>
+<td>「ユーザー価値への執拗な焦点がなければ、<strong>AI採用は純粋に負の影響</strong>をもたらしうる」</td>
+</tr>
+<tr>
+<td>7</td>
+<td><strong>質の高い社内プラットフォーム</strong></td>
+<td>技術的ガードレール、再利用可能な部品、自動テストが安全なスケールを実現する</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>能力6の警告は特に重い。</strong> 「AIを入れれば何かは良くなる」ではなく、<strong>目的が定まっていない導入はマイナスになりうる</strong>と明言している。これは <a href="06_pillar2-requirements.html">06_pillar2-requirements.md</a> のS1（目的・成功条件の定義）が欠けた状態と同じ話である。</p>
+<hr />
+<h2 id="6">6. 見落とせない警告：人材パイプラインの侵食</h2>
+<p>DORAは、AIによる自動化が<strong>従来の徒弟的な学習経路を侵食する</strong>リスクを指摘している。</p>
+<p>シニアが初級エンジニアに委譲していた仕事——<strong>易しく、定型的で、学習機会になっていたタスク</strong>——が、AIに置き換わる。結果として、次世代の判断力が育つ場が失われる。</p>
+<p><strong>これは本系列で最も重い指摘。</strong> 理由は3つ。</p>
+<ol>
+<li>Bainbridge『Ironies of Automation』（1983）の予告と完全に一致する（<a href="13_research-notes.html">13</a> 1-5）。<strong>自動化は易しい部分から奪い、人間には難しい部分だけが残る</strong></li>
+<li><a href="11_reviewer-development.html">11_reviewer-development.md</a> の育成経路（Stage 0→1→2）の<strong>入口が塞がる</strong>ことを意味する。レビューアを育てる材料が減る</li>
+<li><a href="13_research-notes.html">13</a> 4章のエージェントPR研究が「エージェントは文書化・依存関係管理・テストに集中している」と報告した内容と符合する。<strong>それらは若手が最初に任される仕事そのもの</strong>である</li>
+</ol>
+<p>→ <strong>育成の設計に、「AIに渡さず、あえて人に残すタスク」の選定を組み込む必要がある。</strong> <a href="11_reviewer-development.html">11</a> に追記済み。</p>
+<hr />
+<h2 id="7-76">7. 7能力と本系列6柱の対応</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>DORAの能力</th>
+<th>本系列の柱</th>
+<th>状態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. AI方針の明確化と周知</td>
+<td><a href="09_pillar5-privacy-constraints.html">柱5 実行環境・統制</a>／柱6</td>
+<td>カバー済み</td>
+</tr>
+<tr>
+<td>2. 健全なデータエコシステム</td>
+<td>—</td>
+<td><strong>未カバー</strong>（下記）</td>
+</tr>
+<tr>
+<td>3. AIがアクセスできる社内データ</td>
+<td><a href="05_pillar1-doc-spec.html">柱1 成果物</a></td>
+<td>カバー済み。<strong>A-4「一次情報の所在」がまさにこれ</strong></td>
+</tr>
+<tr>
+<td>4. 強固なバージョン管理</td>
+<td><a href="08_pillar4-verification-base.html">柱4 検証基盤</a></td>
+<td>カバー予定。<strong>柱4の測定項目に明示的に加える</strong></td>
+</tr>
+<tr>
+<td>5. 小さいバッチで進める</td>
+<td><a href="07_pillar3-code-judgment.html">柱3 コード判断</a> R4／柱4</td>
+<td>部分的。<strong>プロセス面としては手薄</strong></td>
+</tr>
+<tr>
+<td>6. エンドユーザー中心</td>
+<td><a href="06_pillar2-requirements.html">柱2 要件整理</a> S1</td>
+<td>カバー済み</td>
+</tr>
+<tr>
+<td>7. 質の高い社内プラットフォーム</td>
+<td><a href="08_pillar4-verification-base.html">柱4</a>／<a href="02_support-plan.html">02</a> フェーズ2</td>
+<td>部分的</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="_2">発見したギャップ</h3>
+<p><strong>能力2（健全なデータエコシステム）が6柱で拾えていない。</strong></p>
+<p>ただし、これは<a href="04_assessment-pillars.html">04</a> 5章で「データ整備・MLOpsは対象外」とした判断と衝突する。整理すると次のようになる。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>内容</th>
+<th>扱い</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>モデル学習用のデータ整備・MLOps</td>
+<td><strong>対象外を維持</strong>（AI機能の開発の話）</td>
+</tr>
+<tr>
+<td><strong>開発の文脈でAIが参照する社内データの品質・所在</strong>（コード、設計書、課題管理、ログ）</td>
+<td><strong>柱1に含まれる</strong>。ただし現状の柱1は「ドキュメント」に寄っており、<strong>課題管理・ログ・運用データまでは見ていない</strong></td>
+</tr>
+</tbody>
+</table></div>
+<p>→ <strong>柱1の対象範囲を、ドキュメント以外の社内データにも広げるかを検討する</strong>（9章）。</p>
+<hr />
+<h2 id="8-3">8. 使い方（3案）</h2>
+<h3 id="8-1">8-1. 共通言語として使う（<strong>推奨</strong>）</h3>
+<p>提案・報告の骨格をDORAの用語で組み、<strong>中身は我々の実測で埋める</strong>。</p>
+<ul>
+<li>クライアントの経営層・情シスにとって、Google発の年次調査は説明コストが低い</li>
+<li>「AIは増幅器である。したがって増幅される土台を測る必要がある」という導入の論理が、外部権威で支えられる</li>
+<li>我々の差別化は<strong>測り方</strong>にある。DORAは自己申告、我々は実物・実技・履歴での実測（<a href="12_data-literacy.html">12</a>）</li>
+</ul>
+<h3 id="8-2">8-2. 診断レポートの出力形式として類型を借りる</h3>
+<p><a href="04_assessment-pillars.html">04</a> 8章で「6柱の判定結果を1枚に統合する様式」を未確定としていた。<strong>7類型はその候補になる。</strong></p>
+<ul>
+<li>レベル値の羅列より、<strong>類型名の方が組織に伝わる</strong>（「あなたのチームは Constrained by Process に近い」）</li>
+<li>ただし<strong>DORAの類型は自己申告データのクラスタリングであり、我々の実測データとは母集団も測定方法も異なる</strong>。そのまま当てはめると誤用になる</li>
+<li><strong>現実的な案：類型は「たとえ」として提示し、判定は我々の6柱で行う</strong>。類型名を判定結果として断定しない</li>
+</ul>
+<h3 id="8-3_1">8-3. 提案書の構成に使う</h3>
+<p>能力1〜7を、<a href="02_support-plan.html">02_support-plan.md</a> のフェーズと対応づけて提示する。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>フェーズ</th>
+<th>対応する能力</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>フェーズ1 診断</td>
+<td>（全能力の現状測定）</td>
+</tr>
+<tr>
+<td>フェーズ2 土台構築</td>
+<td>1, 3, 4, 7</td>
+</tr>
+<tr>
+<td>フェーズ3 暗黙知のスキル化</td>
+<td>3, 5, 6</td>
+</tr>
+<tr>
+<td>フェーズ4 定着・内製化</td>
+<td>1, 6, 7 ＋ 人材パイプライン（6章）</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="9">9. 注意</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>注意</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>自己申告調査である</strong></td>
+<td>「80%が生産性向上を報告」は主観。<a href="13_research-notes.html">13</a> のMETR（主観と実測が逆を向いた）と併せて扱う</td>
+</tr>
+<tr>
+<td><strong>因果ではない</strong></td>
+<td>「7能力があると成果が上がる」は相関の提示。DORA自身も因果を主張していない</td>
+</tr>
+<tr>
+<td>Google発である</td>
+<td>商業的文脈を持つ。批判的に扱う姿勢を保つ</td>
+</tr>
+<tr>
+<td>訳語・呼称が揺れる</td>
+<td>能力名は要約元によって表現が異なる。<strong>対外資料に使う前に原典で確認する</strong></td>
+</tr>
+<tr>
+<td>年次で改訂される</td>
+<td>次年度版で枠組みが変わりうる。特定版に依存した提案書を作らない</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="10">10. 次にやること</h2>
+<ol>
+<li><a href="08_pillar4-verification-base.html">08_pillar4-verification-base.md</a> の測定項目に、<strong>バージョン管理の実践（能力4）と小さいバッチ（能力5）を明示的に追加</strong>する</li>
+<li><a href="05_pillar1-doc-spec.html">05_pillar1-doc-spec.md</a> の対象範囲を、課題管理・ログ・運用データまで広げるかを決める（7章のギャップ）</li>
+<li><a href="04_assessment-pillars.html">04_assessment-pillars.md</a> 8章の「1枚に統合する様式」を、8-2の方針で確定させる</li>
+<li>DORA原典（フルレポート）を入手し、本書の記述を原文で検証する。<strong>現状は二次情報に基づく整理</strong></li>
+</ol>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code で自律型 AI チームを作る</title>
+<style>
+  :root {
+    --bg: #f4f1ea;
+    --paper: #fffdf8;
+    --ink: #231f1b;
+    --sub: #6b635a;
+    --line: #ded8cc;
+    --accent: #c4552d;
+    --accent-soft: #f6e3da;
+    --blue: #2f5d8a;
+    --blue-soft: #e1ebf4;
+    --green: #3b7a57;
+    --green-soft: #e0efe6;
+    --warn: #9b6a12;
+    --warn-soft: #f7ebcf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f;
+      --paper: #1d1a16;
+      --ink: #f1ece3;
+      --sub: #a39a8d;
+      --line: #342f28;
+      --accent: #e8805a;
+      --accent-soft: #3a241b;
+      --blue: #7fb0dd;
+      --blue-soft: #1c2a38;
+      --green: #7fc59b;
+      --green-soft: #1b2e23;
+      --warn: #e2b657;
+      --warn-soft: #382d14;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif;
+    overflow: hidden;
+  }
+
+  /* 1280×720 の舞台を、画面に合わせて拡縮する */
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide {
+    position: absolute; inset: 0; background: var(--paper);
+    padding: 64px 80px 72px; display: none; flex-direction: column;
+    border: 1px solid var(--line); border-radius: 6px;
+  }
+  .slide.on { display: flex; }
+
+  h1, h2, h3, p, ul, ol { margin: 0; }
+  .eyebrow { font-size: 16px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 14px; }
+  h2 { font-size: 38px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 30px; }
+  h3 { font-size: 23px; font-weight: 700; margin-bottom: 8px; }
+  p, li { font-size: 23px; line-height: 1.6; }
+  .sub { color: var(--sub); }
+  .small { font-size: 18px; }
+  ul { padding-left: 1.2em; }
+  li + li { margin-top: 10px; }
+  b, strong { font-weight: 800; }
+  .hl { color: var(--accent); font-weight: 800; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+
+  /* タイトル */
+  .title { justify-content: center; }
+  .title h1 { font-size: 84px; line-height: 1.1; font-weight: 800; letter-spacing: -.02em; margin: 10px 0 22px; }
+  .title .lead { font-size: 28px; color: var(--sub); line-height: 1.5; max-width: 900px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 6px 0 26px; }
+  .title .meta { position: absolute; left: 80px; bottom: 56px; font-size: 18px; color: var(--sub); }
+
+  /* カード・列 */
+  .cols { display: grid; gap: 24px; flex: 1; min-height: 0; }
+  .c2 { grid-template-columns: 1fr 1fr; }
+  .c3 { grid-template-columns: repeat(3, 1fr); }
+  .c4 { grid-template-columns: repeat(4, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 22px 24px; background: var(--paper); }
+  .card.accent { background: var(--accent-soft); border-color: transparent; }
+  .card.blue { background: var(--blue-soft); border-color: transparent; }
+  .card.green { background: var(--green-soft); border-color: transparent; }
+  .card.warn { background: var(--warn-soft); border-color: transparent; }
+  .card p, .card li { font-size: 20px; line-height: 1.55; }
+  .card h3 { font-size: 22px; }
+  .num { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 20px; margin-right: 12px; vertical-align: middle; }
+  .tag { display: inline-block; font-size: 15px; font-weight: 700; padding: 3px 12px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 10px; }
+  .tag.blue { background: var(--blue-soft); color: var(--blue); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+
+  /* 流れ図 */
+  .flow { display: flex; align-items: stretch; gap: 14px; }
+  .flow .step { flex: 1; border: 1px solid var(--line); border-radius: 14px; padding: 18px 18px; background: var(--paper); }
+  .flow .step h3 { font-size: 20px; margin-bottom: 6px; }
+  .flow .step p { font-size: 17px; line-height: 1.5; color: var(--sub); }
+  .flow .arrow { align-self: center; font-size: 34px; color: var(--accent); flex: none; }
+  .flow .step.on { background: var(--accent-soft); border-color: transparent; }
+  .flow .step.on p { color: var(--ink); }
+
+  /* 表 */
+  table { border-collapse: collapse; width: 100%; font-size: 19px; }
+  th, td { text-align: left; padding: 12px 16px; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.5; }
+  th { font-size: 15px; color: var(--sub); font-weight: 700; letter-spacing: .04em; }
+  table.tight { font-size: 18px; }
+  table.tight th, table.tight td { padding: 8px 14px; }
+  td:first-child { font-weight: 800; white-space: nowrap; }
+
+  .quote { border-left: 6px solid var(--accent); padding: 6px 0 6px 22px; font-size: 27px; line-height: 1.5; font-weight: 700; }
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 28px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+
+
+  .node { display: inline-block; border: 2px solid var(--line); border-radius: 12px; padding: 8px 14px; font-weight: 700; font-size: 18px; background: var(--paper); text-align: center; line-height: 1.35; }
+  .node small { font-weight: 500; font-size: 14px; color: var(--sub); }
+  .node.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); } .node.dark small { color: var(--paper); opacity: .8; }
+  .node.g { border-color: var(--green); color: var(--green); } .node.b { border-color: var(--blue); color: var(--blue); } .node.r { border-color: var(--accent); color: var(--accent); } .node.w { border-color: var(--warn); color: var(--warn); }
+  .row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 10px; }
+  .row.wf .node { padding: 7px 8px; font-size: 16px; } .row.wf .node small { font-size: 12.5px; } .row.wf .sub { font-size: 16px; }
+  .grid3 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .sec { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--paper); }
+  .sec b { display: block; font-size: 19px; } .sec span { font-size: 15px; color: var(--sub); line-height: 1.45; display: block; margin-top: 3px; }
+  .sec.hi { background: var(--accent-soft); border-color: transparent; }
+  .rule { display: grid; grid-template-columns: 44px 1fr; gap: 14px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .rule:last-child { border-bottom: 0; } .rule p { font-size: 21px; line-height: 1.5; }
+  pre.k { margin: 0; font-family: ui-monospace, Menlo, monospace; font-size: 16.5px; line-height: 1.6; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; white-space: pre; }
+
+  /* 操作 */
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; background: transparent; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+</style>
+</head>
+<body>
+<style>@media print{.back-top{display:none!important}}</style>
+<a class="back-top" href="../README.md" style="position:fixed;top:8px;left:12px;z-index:100;font:13px/1.4 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#231f1b;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)">← 調査結果&amp;Tips</a>
+<div id="viewport">
+<div id="stage">
+
+<section class="slide title">
+  <div class="eyebrow">セットアップ用プロンプトの整理</div>
+  <h1 style="font-size:68px">Claude Code で<br>自律型 AI チームを作る</h1>
+  <div class="bar"></div>
+  <p class="lead">貼り付けるだけで、3〜4 名の専門エージェントからなる<br>開発チームの設計図を、組み立てさせるプロンプト。</p>
+  <div class="meta">one_shot_setup.xml ／ 作者：@marfinxx ／ 承認制</div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">OVERVIEW</div>
+  <h2>これは、何のプロンプトか</h2>
+  <div class="cols c3">
+    <div class="card"><h3>目的</h3><p>Claude Code の中に、<b>自律型の開発チーム</b>を作る、実践的で完全な設計図を出させる</p></div>
+    <div class="card blue"><h3>特徴</h3><p>分離した <b>git worktree</b>、厳格な<b>承認</b>、共有メモリ、エージェント間通信。<b>速度より、正確さと安全性</b></p></div>
+    <div class="card accent"><h3>使い方</h3><p>プロンプトをコピーして、Claude Code に貼る。Claude が、<b>4 つの質問</b>から始める</p></div>
+  </div>
+  <p style="margin-top:24px" class="sub">出力は「設計図」。ASCII の構成図、役割ごとのシステムプロンプト、ブランチ戦略、フック設定、導入手順まで。</p>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">STRUCTURE</div>
+  <h2>プロンプトは、12 の節でできている</h2>
+  <div class="grid3">
+    <div class="sec"><b>role</b><span>役割。設計責任者兼統括</span></div>
+    <div class="sec"><b>goal</b><span>目標。5 日間の導入計画つき</span></div>
+    <div class="sec"><b>use_case</b><span>最初の用途を 1 つ推奨</span></div>
+    <div class="sec"><b>team_architecture</b><span>3〜4 名のチーム構成</span></div>
+    <div class="sec"><b>agent_design</b><span>各エージェントの定義</span></div>
+    <div class="sec"><b>prompt_design</b><span>役割別のシステムプロンプト</span></div>
+    <div class="sec"><b>workflow</b><span>タスク受信からマージまで</span></div>
+    <div class="sec"><b>tool_stack</b><span>最小限のツール構成</span></div>
+    <div class="sec"><b>qa_plan</b><span>品質保証と切り戻し</span></div>
+    <div class="sec hi"><b>rules</b><span>安全のルール</span></div>
+    <div class="sec"><b>output</b><span>出力物の指定</span></div>
+    <div class="sec hi"><b>start</b><span>最初の 4 つの質問</span></div>
+  </div>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">ROLE ／ GOAL</div>
+  <h2>役割と目標</h2>
+  <div class="cols c2">
+    <div class="card"><span class="tag">role</span><h3>Claude が、なりきる立場</h3><p>Claude Code 内の Claude Opus 5.5 が、<b>AI システム設計責任者兼エンジニアリング統括</b>。熟練エンジニア・システム設計者・セキュリティ責任者の視点で考える。</p></div>
+    <div class="card blue"><span class="tag blue">goal</span><h3>作らせるもの</h3><p>各エージェントの責務、独立した作業ブランチ、相互通信、自動テストによる検証、<b>5 日間の導入計画</b>。モジュール化し、本番に導入できる内容。</p></div>
+  </div>
+  <p style="margin-top:22px"><b>狙い：</b>見過ごされる<span class="hl">機能退行を防ぎ</span>、速度と明快なコード実行を最適化する。</p>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">USE CASE</div>
+  <h2>最初の用途は、1 つに絞る</h2>
+  <p class="sub small" style="margin-bottom:14px">比較する候補</p>
+  <div class="row" style="margin-bottom:22px">
+    <span class="node">フルスタックの機能開発</span><span class="node">回帰バグの自動修正</span><span class="node">既存コードの改修</span><span class="node">セキュリティ監査（徹底レビュー）</span><span class="node">API 連携</span></div>
+  <p class="sub small" style="margin-bottom:10px">判断の材料（3 つ）</p>
+  <div class="cols c3" style="flex:none">
+    <div class="card green"><p><b>コードの複雑さ</b></p></div>
+    <div class="card warn"><p><b>許容できるリスク</b></p></div>
+    <div class="card blue"><p><b>レビューに使える時間</b></p></div>
+  </div>
+  <p style="margin-top:20px">→ 最も費用対効果の高い、<b>最適な開始点を 1 つ</b>推奨させる。</p>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">TEAM</div>
+  <h2>チームは、3〜4 名の少数精鋭</h2>
+  <div class="cols c4" style="flex:none">
+    <div class="card accent"><span class="tag">例 1</span><h3>統括役</h3><p>タスクを分け、作業担当を起動し、人の判断に回す</p></div>
+    <div class="card blue"><span class="tag blue">例 2</span><h3>機能開発役</h3><p>実装する。差分のみの編集、コミット規約に従う</p></div>
+    <div class="card warn"><span class="tag" style="background:transparent;color:var(--warn);padding-left:0">例 3</span><h3>監査・徹底レビュー役</h3><p>例外ケースを検証し、問題を見つける</p></div>
+    <div class="card green"><span class="tag green">例 4</span><h3>検証責任者</h3><p>型検査・テスト・静的解析・回帰差分を確認する</p></div>
+  </div>
+  <ul style="margin-top:24px">
+    <li>担当範囲・入力形式・出力仕様・<b>引き継ぎ手順</b>を、明確にする。</li>
+    <li>連携は、Claude Code の<b>サブエージェント呼び出し</b>と、<b>セッション間通信</b>。</li>
+  </ul>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">AGENT ／ PROMPT DESIGN</div>
+  <h2>各エージェントの定義と、システムプロンプト</h2>
+  <div class="cols c2">
+    <div class="card"><h3>エージェントごとに定義する</h3>
+      <ul><li>システムプロンプト、作業範囲</li><li>許可する<b>シェル・編集ツール</b></li><li>独立した <b>git worktree</b> の設定</li><li><b>上位判断に回す条件</b></li></ul>
+      <p class="sub small" style="margin-top:8px">他者のブランチの上書きと、テスト確認の回避を、防ぐ。</p></div>
+    <div class="card blue"><h3>プロンプトは、モジュール式で</h3>
+      <ul><li>簡潔で、制約が明確</li><li><b>存在しない依存関係を、捏造させない</b></li><li>禁止事項、<b>差分のみの編集</b></li><li>git コミットの規約、自動テストのコマンド</li></ul></div>
+  </div>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">WORKFLOW</div>
+  <h2>タスクの受信から、マージまで</h2>
+  <div class="row wf" style="margin-bottom:20px; flex-wrap:nowrap; gap:5px">
+    <span class="node">タスク受信<br><small>Jira／GitHub</small></span><span class="sub">›</span>
+    <span class="node b">統括役<br><small>worktree で起動</small></span><span class="sub">›</span>
+    <span class="node g">機能開発役<br><small>実装</small></span><span class="sub">›</span>
+    <span class="node w">相互レビュー<br><small>調整</small></span><span class="sub">›</span>
+    <span class="node r">徹底レビュー<br><small>例外ケース</small></span><span class="sub">›</span>
+    <span class="node g">検証<br><small>テスト・静的解析</small></span><span class="sub">›</span>
+    <span class="node dark">人の承認<br><small>main の前</small></span><span class="sub">›</span>
+    <span class="node">マージ</span></div>
+  <ul>
+    <li>作業ごとに、<b>独立した git worktree</b>。互いのブランチに触れない。</li>
+    <li><b>main へ統合する前に、必ず、人が承認する。</b></li>
+  </ul>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">TOOL STACK</div>
+  <h2>ツール構成は、最小限</h2>
+  <div class="cols c2" style="grid-auto-rows:1fr">
+    <div class="card"><h3>bash の実行ルール</h3><p>危険なコマンドを制限する</p></div>
+    <div class="card"><h3>ファイル検索・編集</h3><p>範囲を限る</p></div>
+    <div class="card"><h3>永続メモリ</h3><p>チームで、共有する記憶</p></div>
+    <div class="card"><h3>MCP サーバー</h3><p>データベース、ブラウザ、課題管理</p></div>
+  </div>
+  <p style="margin-top:18px"><b>＋ 定期のバックグラウンドジョブ。</b>各ツールの、<span class="hl">目的と権限範囲</span>を、説明させる。</p>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">QA</div>
+  <h2>品質保証と、自動復旧</h2>
+  <div class="flow" style="flex:none">
+    <div class="step"><h3>型検査</h3><p>実行前</p></div><div class="arrow">›</div>
+    <div class="step"><h3>自動テスト</h3><p>検証</p></div><div class="arrow">›</div>
+    <div class="step"><h3>静的解析</h3><p>検証</p></div><div class="arrow">›</div>
+    <div class="step"><h3>回帰差分</h3><p>分析</p></div><div class="arrow">›</div>
+    <div class="step on"><h3>例外ケース</h3><p>厳しいレビュー</p></div>
+  </div>
+  <div class="card warn" style="margin-top:24px"><h3>失敗したときは</h3><p>テスト失敗や、<b>同じ再試行の繰り返し</b>のときは、<b>自動復旧・切り戻し</b>の手順に入る。無限に再試行しない。</p></div>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">RULES</div>
+  <h2>安全のルール（5 つ）</h2>
+  <div class="rule"><span class="num">1</span><p><b>速度より、正確さと安全性</b>を優先する。</p></div>
+  <div class="rule"><span class="num">2</span><p><b>破壊的な bash コマンド</b>（rm -rf、テーブル削除、強制 push など）は、<b>人の確認なしに実行しない</b>。</p></div>
+  <div class="rule"><span class="num">3</span><p>各作業環境は、<b>git worktree で分離</b>する。</p></div>
+  <div class="rule"><span class="num">4</span><p><b>人の承認が必須：</b>外部 API の支出、スキーマ移行、PR のマージ。</p></div>
+  <div class="rule"><span class="num">5</span><p><b>秘密情報、API キー、環境変数を、ログに漏らさない</b>。</p></div>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">OUTPUT ／ START</div>
+  <h2>出力物と、最初の 4 つの質問</h2>
+  <div class="cols c2">
+    <div class="card"><span class="tag">出力物</span><ul>
+      <li>ASCII のチーム構成図</li><li>各役割のシステムプロンプト</li><li>worktree とブランチの戦略</li><li>フック設定、品質確認リスト</li><li>段階的な導入手順、<b>「ここから始める」</b></li></ul></div>
+    <div class="card blue"><span class="tag blue">最初に聞かれること</span><ol style="padding-left:1.3em; margin:0">
+      <li>リポジトリの技術構成</li><li>チーム規模</li><li>開発上の主なボトルネック</li><li>安全面の希望</li></ol>
+      <p class="sub small" style="margin-top:10px">回答 → 最適な構成を推奨 → 設計図を、段階的に提示。</p></div>
+  </div>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">TIPS ／ 私の所見</div>
+  <h2>使う前に、決めておくこと</h2>
+  <p class="sub small" style="margin-bottom:12px">元のプロンプトにはない、整理した側のコメントです。</p>
+  <ul>
+    <li><b>前提：</b>git のリポジトリ、テストのコマンド、課題管理がある、開発の現場向け。</li>
+    <li><b>4 つの質問に、具体的に答える。</b>特に、ボトルネックと、安全面の希望。</li>
+    <li><b>承認する人と頻度を、先に決める。</b>決まっていないと、承認待ちで止まる。</li>
+    <li><b>出力は、設計図。</b>フック設定などは、動かして確かめてから使う。</li>
+    <li><b>危険なコマンドの制限は、Claude Code の権限設定でも、実際に制限する。</b></li>
+    <li>並行で動くので、<b>費用が増える</b>。最初は、小さな用途から。</li>
+  </ul>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+<section class="slide">
+  <div class="eyebrow">NOTES</div>
+  <h2>注記</h2>
+  <ul>
+    <li>元データ：<code>01_claude_setup.json</code>（作者：@marfinxx、承認制）。詳細：<code>memo2.md</code></li>
+    <li>プロンプトの有効性は、実際には、確かめていません。</li>
+    <li>「Claude Opus 5.5」などのモデル名は、プロンプトの記述のままで、使えるモデルは、環境によって異なります。</li>
+  </ul>
+  <div class="foot"><span>自律型 AI チーム</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → / スペース: 移動　F: 全画面　P: 印刷（PDF）</div>
+
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+// クリックで進む（右 2/3）／戻る（左 1/3）
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+// タッチ操作（スワイプ）
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

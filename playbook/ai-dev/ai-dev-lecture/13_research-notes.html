@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>研究・調査ノート：AI駆動開発と組織</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#0">0. 読み方：証拠の質を分けて扱う</a></li><li><a href="#1-5">1. 特に示唆に富む5件</a><ul><li><a href="#1-1-dora2025-state-of-ai-assisted-software-developmentgoogle-cloud-2025">1-1. DORA『2025 State of AI-assisted Software Development』（Google Cloud, 2025）</a></li><li><a href="#1-2-metrmeasuring-the-impact-of-early-2025-ai-on-experienced-open-source-developer-productivity20257">1-2. METR『Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity』（2025年7月）</a></li><li><a href="#1-3-gitclearthe-maintainability-gap2026">1-3. GitClear『The Maintainability Gap』（2026）</a></li><li><a href="#1-4-mazloomzadeh-morovati-khomhhow-do-ai-coding-agents-contribute-to-software-developmentarxiv260721832-20267-polytechnique-montreal">1-4. Mazloomzadeh, Morovati, Khomh『How Do AI Coding Agents Contribute to Software Development?』（arXiv:2607.21832, 2026年7月, Polytechnique Montréal）</a></li><li><a href="#1-5_1">1-5. 古典理論（枠組みを与えるもの）</a></li></ul></li><li><a href="#2">2. 本系列の主張との対応</a></li><li><a href="#3">3. 使い方の注意</a></li><li><a href="#4">4. 反証・都合の悪い証拠</a></li><li><a href="#5">5. 今後追うべきもの</a></li><li><a href="#_1">参照</a></li></ul></details>
+<main>
+<h1 id="ai">研究・調査ノート：AI駆動開発と組織</h1>
+<ul>
+<li>作成日：2026/09/04</li>
+<li>目的：本系列の主張が、外部の研究・調査でどこまで裏付けられるか／反証されるかを確認する</li>
+<li>状態：<strong>一次確認済み（下記の範囲）</strong>。ただし網羅的なサーベイではない</li>
+</ul>
+<hr />
+<h2 id="0">0. 読み方：証拠の質を分けて扱う</h2>
+<p><a href="12_data-literacy.html">12_data-literacy.md</a> で自らに課した原則をここにも適用する。<strong>出典の種類によって主張できる強さが違う。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>種類</th>
+<th>例</th>
+<th>主張できる強さ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>無作為化比較試験（RCT）</strong></td>
+<td>METR 2025</td>
+<td>因果を主張できる。ただし対象の範囲が狭い</td>
+</tr>
+<tr>
+<td><strong>大規模リポジトリ分析</strong></td>
+<td>GitClear、agentic PR研究</td>
+<td>相関。因果は主張できない</td>
+</tr>
+<tr>
+<td><strong>業界調査（自己申告）</strong></td>
+<td>DORA</td>
+<td>傾向の把握。自己申告バイアスあり</td>
+</tr>
+<tr>
+<td><strong>ベンダー発の調査</strong></td>
+<td>GitClear</td>
+<td>商業的動機がある。数値は参考、方向性は有用</td>
+</tr>
+<tr>
+<td><strong>古典理論</strong></td>
+<td>Ironies of Automation 等</td>
+<td>個別の数値は与えないが、<strong>説明の枠組み</strong>を与える</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="1-5">1. 特に示唆に富む5件</h2>
+<h3 id="1-1-dora2025-state-of-ai-assisted-software-developmentgoogle-cloud-2025">1-1. DORA『2025 State of AI-assisted Software Development』（Google Cloud, 2025）</h3>
+<p><strong>中心的な発見：AIは既存のチーム能力を増幅する（amplify）。</strong> 強いチームはより効率的になり、問題を抱えるチームは問題が増幅される。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>数値</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>90%</td>
+<td>業務でAIを利用</td>
+</tr>
+<tr>
+<td>80%以上</td>
+<td>生産性の向上を報告</td>
+</tr>
+<tr>
+<td>30%</td>
+<td>AI生成コードを「ほとんど／全く信頼していない」</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>最も重要な発見（パラドックス）：</strong> AI採用は<strong>スループット・製品成果とは正の関係</strong>にあるが、<strong>デリバリの安定性とは負の関係</strong>にある。理由として、AIが変更量を加速させ、<strong>自動テスト・バージョン管理・高速なフィードバックループが不足しているシステムの弱点を露呈させる</strong>ことが挙げられている。</p>
+<p>7つのチーム類型（「基礎的課題を抱える群」〜「調和した高達成群」）と、AIの効果を増幅する7つの能力（AI方針の明確化、社内コンテキストへの接続、基礎的プラクティスの優先、<strong>安全網の強化</strong>、社内プラットフォームへの投資、エンドユーザー志向 ほか）を提示している。</p>
+<p><strong>結論として「AI導入はツール導入ではなく組織変革として扱え」と明言している。</strong></p>
+<p>→ この内容の分解と、本系列への取り込みは <a href="14_dora-org-transformation.html">14_dora-org-transformation.md</a> に分離した。</p>
+<h3 id="1-2-metrmeasuring-the-impact-of-early-2025-ai-on-experienced-open-source-developer-productivity20257">1-2. METR『Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity』（2025年7月）</h3>
+<p><strong>設計：</strong> 経験豊富なOSS開発者16名、実課題246件をAI使用可否に無作為割付。対象は本人が長年貢献している大規模リポジトリ（平均22,000スター超、100万行超）。</p>
+<p><strong>結果：AI使用時、作業時間は19%長くなった。</strong></p>
+<p><strong>さらに重要な点：</strong> 開発者は事前に24%速くなると予想し、<strong>実験後も20%速くなったと信じていた</strong>。実測と主観が正反対を向いた。</p>
+<p><strong>限界（著者自身が明示）：</strong> 他の開発者層、経験レベル、<strong>不慣れなコードベース</strong>でも同じ結果になるかは慎重な立場を取っている。なおMETRは2026年2月に実験設計の変更を公表しており、この数値を最終結論として扱うべきではない。</p>
+<h3 id="1-3-gitclearthe-maintainability-gap2026">1-3. GitClear『The Maintainability Gap』（2026）</h3>
+<p>2023〜2026年の <strong>6億2,300万件</strong>のコード変更を分析。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>低下</th>
+<th>上昇</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>リファクタリング（コード移動）：<strong>70%減</strong></td>
+<td>コードの重複ブロック：<strong>81%増</strong></td>
+</tr>
+<tr>
+<td>クロスファイル関数呼び出し：35%減</td>
+<td>コピー＆ペースト：41%増</td>
+</tr>
+<tr>
+<td>長期レガシー保守：74%減（2022比）</td>
+<td>エラーを覆い隠す構造：47%増</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>含意：短期の速度が、長期の保守コストを隠している。</strong> ただしベンダー発の調査であり、相関の提示にとどまる点に留意。</p>
+<h3 id="1-4-mazloomzadeh-morovati-khomhhow-do-ai-coding-agents-contribute-to-software-developmentarxiv260721832-20267-polytechnique-montreal">1-4. Mazloomzadeh, Morovati, Khomh『How Do AI Coding Agents Contribute to Software Development?』（arXiv:2607.21832, 2026年7月, Polytechnique Montréal）</h3>
+<p>Python 489リポジトリ、クローズ済みPR 220,612件（うち5種のAIエージェント生成 9,428件）の分析。</p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>発見</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>マージ率はエージェントで大きく異なる</td>
+<td>43.0%〜84.3%の幅</td>
+</tr>
+<tr>
+<td>タスクの偏り</td>
+<td><strong>文書化・依存関係管理・テスト</strong>といった反復的で構造の明確なタスクに集中</td>
+</tr>
+<tr>
+<td><strong>品質</strong></td>
+<td>エージェント生成PRと人間のPRで、<strong>欠陥傾向は同等かむしろ低い</strong></td>
+</tr>
+<tr>
+<td>時間経過</td>
+<td>開発者が慣れるにつれ、レビューサイクルが短縮</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>本系列にとっては反証寄りの証拠であり、そのまま記録する（4章）。</strong></p>
+<h3 id="1-5_1">1-5. 古典理論（枠組みを与えるもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>文献</th>
+<th>主張</th>
+<th>本系列との関係</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Bainbridge (1983) "Ironies of Automation"</strong></td>
+<td>自動化は<strong>易しい部分を先に奪い</strong>、人間には最も難しい「監視と例外処理」が残る。しかも普段使わないため<strong>その技能が劣化する</strong></td>
+<td><a href="11_reviewer-development.html">11</a> のレビューア問題を40年前に予告している。<strong>本系列で最も引用価値が高い</strong></td>
+</tr>
+<tr>
+<td><strong>Parasuraman &amp; Riley (1997) "Humans and Automation: Use, Misuse, Disuse, Abuse"</strong></td>
+<td>自動化への過信（automation bias）と、一度の失敗による全面拒否（disuse）は同じ根を持つ</td>
+<td><a href="07_pillar3-code-judgment.html">07</a> の③AI追従型と、<a href="03_adoption-blockers.html">03</a> E4「一度試して失敗した」の両方を説明する</td>
+</tr>
+<tr>
+<td><strong>Cohen &amp; Levinthal (1990) "Absorptive Capacity"</strong></td>
+<td>組織が外部の新知識を吸収する能力は、<strong>既に持っている関連知識の量に依存する</strong></td>
+<td>DORAの「AIは既存能力を増幅する」の理論的裏付け。<strong>知識がない組織ほど新技術から利益を得られない</strong>という非情な含意</td>
+</tr>
+<tr>
+<td><strong>Forsgren et al. (2021) "The SPACE of Developer Productivity"</strong></td>
+<td>開発生産性は単一指標で測れない。1つの指標を目標化すると壊れる</td>
+<td><a href="12_data-literacy.html">12</a> 4-4の裏付け</td>
+</tr>
+<tr>
+<td><strong>Westrum (2004) 組織文化の類型</strong></td>
+<td>病理的／官僚的／創造的の3類型。情報の流れ方が組織の成果を決める</td>
+<td><a href="04_assessment-pillars.html">柱6</a>（組織・意思決定）の理論的基盤になりうる</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="2">2. 本系列の主張との対応</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>本系列の主張</th>
+<th>外部の証拠</th>
+<th>判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>座学ではなく伴走型（<a href="02_support-plan.html">02</a>）</td>
+<td>DORA「AIは既存能力を増幅する」「組織変革として扱え」</td>
+<td><strong>支持</strong></td>
+</tr>
+<tr>
+<td><a href="08_pillar4-verification-base.html">柱4 検証基盤</a>が最優先</td>
+<td>DORA「安定性の悪化は、自動テスト・フィードバックループの不足で起きる」</td>
+<td><strong>強く支持</strong>。柱4を最優先にした判断は外部証拠と一致</td>
+</tr>
+<tr>
+<td>リファクタリング判断力が要る（<a href="07_pillar3-code-judgment.html">07</a>）</td>
+<td>GitClear「リファクタリング70%減、重複81%増」</td>
+<td><strong>支持</strong>。まさにこの能力が使われなくなっている</td>
+</tr>
+<tr>
+<td>レビュー容量が適用範囲を決める（<a href="11_reviewer-development.html">11</a>）</td>
+<td>DORA「変更量の加速が弱点を露呈させる」／Bainbridge</td>
+<td><strong>支持</strong>（ただしレビュー容量という定式化そのものを検証した研究は未発見）</td>
+</tr>
+<tr>
+<td>定量的な意思決定の作法が要る（<a href="12_data-literacy.html">12</a>）</td>
+<td>METR「19%遅いのに20%速いと信じた」</td>
+<td><strong>強く支持</strong>。自己申告で効果を測ってはいけない決定的な事例</td>
+</tr>
+<tr>
+<td>一度の失敗で全面禁止に倒れる（<a href="03_adoption-blockers.html">03</a> E4）</td>
+<td>Parasuraman &amp; Riley（disuse）</td>
+<td><strong>支持</strong></td>
+</tr>
+<tr>
+<td>知識のない組織ほど導入が難しい</td>
+<td>Cohen &amp; Levinthal（吸収能力）</td>
+<td><strong>支持</strong>。ただし提案時の伝え方には配慮が要る</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3">3. 使い方の注意</h2>
+<p><strong>METRの19%を「AIは遅い」の根拠に使わない。</strong> 対象は経験豊富な開発者が自分の熟知した大規模OSSで作業した場合であり、条件が限定的。著者自身が一般化に慎重で、2026年2月に実験設計の変更も公表している。<strong>引用するなら「主観と実測が乖離する」という点であって、数値そのものではない。</strong></p>
+<p><strong>GitClearをそのまま「AIはコードを劣化させる」に使わない。</strong> ベンダー発、相関の提示にとどまる。使うなら「保守性の指標が観測可能に悪化しており、放置すれば負債が積む」という<strong>測定の必要性</strong>の根拠として使う。</p>
+<hr />
+<h2 id="4">4. 反証・都合の悪い証拠</h2>
+<p>意図的に記録しておく。<strong>都合の良い証拠だけを集めた提案は、まともな相手には見抜かれる。</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>証拠</th>
+<th>本系列への含意</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>agentic PR研究：エージェント生成PRの<strong>欠陥傾向は人間と同等かむしろ低い</strong></td>
+<td>「AI出力は危険だから厳格なレビューが要る」という単純な立論は成立しない。<strong>リスクは欠陥率ではなく、設計の劣化と保守性（GitClear）にある</strong>と論点を移す必要がある</td>
+</tr>
+<tr>
+<td>agentic PR研究：エージェントは<strong>文書化・依存関係・テスト</strong>に集中している</td>
+<td>現実の適用範囲は、我々が想定するより狭く定型的。<strong>「AIが設計を担う」前提で診断を組むと過剰設計になる</strong>可能性</td>
+</tr>
+<tr>
+<td>agentic PR研究：時間経過でレビューサイクルが短縮</td>
+<td>レビュー容量は固定ではなく、慣れによって増える。<a href="11_reviewer-development.html">11</a> 7章の容量計算は静的すぎるかもしれない</td>
+</tr>
+<tr>
+<td>DORA：80%以上が生産性向上を報告</td>
+<td>現場の主観は肯定的。METRとの矛盾は「主観は当てにならない」で説明できるが、<strong>顧客の主観を否定する形の提案は通らない</strong>点に注意</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5">5. 今後追うべきもの</h2>
+<ul>
+<li>DORAの次年度版（AI能力モデルの改訂）</li>
+<li>METRの再設計後の結果（2026年2月に設計変更を公表済み）</li>
+<li>agentic PR研究の追随研究（Python以外、エンタープライズのプライベートリポジトリ）</li>
+<li>日本語圏の実証研究（現状ほぼ未確認。国内事例の一次データは希少で、<strong>自前で作れば差別化資産になりうる</strong>）</li>
+<li>組織学習・吸収能力の理論を、診断の<a href="04_assessment-pillars.html">柱6</a>にどう落とすか</li>
+</ul>
+<hr />
+<h2 id="_1">参照</h2>
+<ul>
+<li><a href="https://cloud.google.com/blog/products/ai-machine-learning/announcing-the-2025-dora-report">Announcing the 2025 DORA Report｜Google Cloud</a></li>
+<li><a href="https://metr.org/blog/2025-07-10-early-2025-ai-experienced-os-dev-study/">Measuring the Impact of Early-2025 AI on Experienced Open-Source Developer Productivity｜METR</a></li>
+<li><a href="https://metr.org/blog/2026-02-24-uplift-update/">We are Changing our Developer Productivity Experiment Design｜METR (2026-02)</a></li>
+<li><a href="https://www.gitclear.com/the_ai_code_quality_maintainability_gap">The Maintainability Gap: 2026 AI Code Quality Research｜GitClear</a></li>
+<li><a href="https://arxiv.org/html/2607.21832v1">How Do AI Coding Agents Contribute to Software Development?｜arXiv:2607.21832</a></li>
+<li><a href="https://www.splunk.com/en_us/blog/learn/state-of-devops.html">State of DevOps 2025 レビュー｜Splunk</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

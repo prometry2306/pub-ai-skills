@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code Has Four Agent Modes. Most Developers Only Use One.</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 主張</a></li><li><a href="#12-4">1.2 4つのパターン</a></li><li><a href="#13">1.3 記事の要点（短く）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li><li><a href="#23">2.3 確認できなかったもの</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="claude-code-has-four-agent-modes-most-developers-only-use-one">Claude Code Has Four Agent Modes. Most Developers Only Use One.</h1>
+<ul>
+<li>出典: Medium、Kristopher Dunham。会員限定（Member-only story）</li>
+<li>公開日: 2026-05-21（アプリ上の表示 "May 21"。年は文中の「2026年2月」「2026年4月」などから2026年と判断）。取得日（2026-10-19）の約5か月前</li>
+<li>分量: 10 min read</li>
+<li>反応（取得時点）: 拍手481、コメント（Responses）7、リポスト8</li>
+<li>URL: 未取得（スマホの Medium アプリで開いていた記事。アプリの画面から URL は取っていない）</li>
+<li>原文の取得方法: Medium アプリで開いていた記事を、画面の表示文字（アクセシビリティ情報）を最後まで読み取った。<strong>サブエージェント定義の例と、環境変数の設定例（コードブロック）、冒頭の画像は、画像として表示されており読めていない</strong>。</li>
+<li>検証日: 2026-10-19（一次情報を確認した日。公式ドキュメントの状態はこの時点のもの）</li>
+<li>一次情報: Claude Code の公式ドキュメント「Orchestrate teams of Claude Code sessions」（<a href="https://code.claude.com/docs/en/agent-teams">https://code.claude.com/docs/en/agent-teams</a>）、「Automate work with routines」（<a href="https://code.claude.com/docs/en/routines">https://code.claude.com/docs/en/routines</a>）、「Create custom subagents」（<a href="https://code.claude.com/docs/en/sub-agents">https://code.claude.com/docs/en/sub-agents</a>）、「Configure permissions」（<a href="https://code.claude.com/docs/en/permissions">https://code.claude.com/docs/en/permissions</a>）、Anthropic「How AI is transforming work at Anthropic」（2025年12月）</li>
+<li>関連ノート: <a href="1019_02_claude-md-12rules.html">1019_02_claude-md-12rules.md</a>、<a href="1019_01_claude-mods_medium-article.html">1019_01_claude-mods_medium-article.md</a>、1018_03_ai_agent_risk.md、1018_05_aws_strands_harness.md</li>
+<li>注意: 本文は転記せず、要点を自分の言葉で整理している</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 主張</h3>
+<p>エンジニアの端末では、対話型のチャット欄が主役の座を降りつつある。本当の作業は、寝ている間に動くエージェント、共有のメールボックスで連携するエージェント、会話ではなく設定ファイルを渡されるエージェントに移っている。Claude Code には、<strong>少なくとも4つの委任のパターン</strong>があるが、多くの人は最初の1つで止まっている。解決の方向は、1つの窓にすべての作業を詰め込まないことだと述べる。この記事は、4つのパターン、それぞれの得意な作業、リポジトリを壊さずに段階を上がる方法を説明する。</p>
+<h3 id="12-4">1.2 4つのパターン</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>パターン</th>
+<th>向く作業</th>
+<th>避ける場合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>対話型セッション</td>
+<td>監督しながらのコーディング、探索、ペアプログラミング</td>
+<td>長くて散らかるリファクタリング（文脈が溢れる）</td>
+</tr>
+<tr>
+<td>サブエージェント</td>
+<td>テスト、ログの解析、依存関係の調査など、ノイズの多い作業</td>
+<td>複数のワーカーが互いに連携する必要がある場合</td>
+</tr>
+<tr>
+<td>エージェントチーム</td>
+<td>独立した境界をまたぐ並列の作業</td>
+<td>同じファイルの編集、強く絡み合う依存</td>
+</tr>
+<tr>
+<td>ルーティン（Routine）</td>
+<td>スケジュールやきっかけで動く、繰り返しの自律的な作業</td>
+<td>実行中に、常に人の判断が要る作業</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="13">1.3 記事の要点（短く）</h3>
+<ul>
+<li>記事は、4つのパターンの仕組みの違い（文脈が1つか独立か、連携の方法、トークンの費用）を説明し、小さく始めて段階を上がることを勧める（サブエージェント → エージェントチーム → ルーティン）。説明の詳細は転載しない。</li>
+<li>記事が挙げる制約: エージェントチームは実験的、ルーティンの「成功」の表示は成果の確認ではない、トークンの費用が増える、幻覚と過剰設計は残る、読んだ文章に従うこと（プロンプトインジェクション）、権限の階層。</li>
+<li>背景として、Anthropic の社内調査（委任した作業の一部は、そうしなければ行われなかった作業だった）を引いている。</li>
+</ul>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>サブエージェントは、独自の文脈を持つ。結果の要約だけが戻る</td>
+<td>確認</td>
+<td>公式ドキュメント（サブエージェント）</td>
+</tr>
+<tr>
+<td>定義は、前書き付きの Markdown。<code>.claude/agents/</code>（プロジェクト）と <code>~/.claude/agents/</code>（全体）</td>
+<td>確認</td>
+<td>同上（プラグインの <code>agents/</code>、組織の管理設定、<code>--agents</code> フラグもある）</td>
+</tr>
+<tr>
+<td><code>description</code> は、委任を決める手がかり。<code>tools</code> は許可リスト。<code>model</code> で振り分けられる</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>エージェントチームは、各メンバーが独立した文脈を持ち、共有のタスクリストとメールボックスで連携する</td>
+<td>確認</td>
+<td>公式ドキュメント（エージェントチーム）</td>
+</tr>
+<tr>
+<td>依存するタスクは、完了で自動的に解除される</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>エージェントチームは、通常のセッションよりかなり多くのトークンを使う</td>
+<td>確認</td>
+<td>同上（メンバー数に比例して増える）</td>
+</tr>
+<tr>
+<td>制約: セッションの再開不可、1セッション1チーム、入れ子なし、分割ペインは VS Code の統合ターミナルで不可</td>
+<td>確認</td>
+<td>同上（Windows Terminal と Ghostty でも分割ペインは非対応）</td>
+</tr>
+<tr>
+<td>ルーティンは、Anthropic のクラウドで動き、ノート PC を閉じても動く</td>
+<td>確認</td>
+<td>公式ドキュメント（ルーティン。研究プレビュー）</td>
+</tr>
+<tr>
+<td>対象プラン: Pro、Max、Team、Enterprise</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>スケジュールは最短1時間間隔。API のトリガーは、ベアラートークンつきの HTTP の POST</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>既定の環境は「Trusted」で、許可リスト外は 403 と <code>x-deny-reason: host_not_allowed</code></td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>実行の緑の状態は、セッションが起動してインフラのエラーなく終了したことだけを意味する</td>
+<td>確認</td>
+<td>同上（「タスクの成功を意味しない。記録を開いて確認する」と明記）</td>
+</tr>
+<tr>
+<td>作成は <code>claude.ai/code/routines</code> か <code>/schedule</code></td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>権限の評価は deny → ask → allow の順で、deny が優先</td>
+<td>確認</td>
+<td>公式ドキュメント（権限）。具体的な許可が、広い拒否の例外にはならない</td>
+</tr>
+<tr>
+<td><code>allowManagedPermissionRulesOnly</code> が実在する</td>
+<td>確認</td>
+<td>公式ドキュメント（権限と設定の参照）。管理設定を、権限ルールの唯一の出所にする設定</td>
+</tr>
+<tr>
+<td>社内調査: 132人、約27%の作業が、そうしなければ行われなかった</td>
+<td>確認（調査の結果として）</td>
+<td>Anthropic「How AI is transforming work at Anthropic」（2025年12月）。2025年8月の132人の調査、53件の詳細なインタビュー、社内の利用データの分析</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<ol>
+<li><strong>「サブエージェント同士は話せない」は、現在の公式ドキュメントと合わない。</strong> 記事は、厳密なハブ＆スポークで、スポーク同士は話せないと書く（5月の時点の説明）。現在の公式ドキュメントでは、
+   - サブエージェントは、完了時に結果を親に返す。さらに、<strong>名前付きのエージェントは、<code>SendMessage</code> で、名前か ID を指定して他のエージェントにメッセージを送れる</strong>（エージェントチームの有効化は不要）。起動時に、他のエージェントの一覧も受け取る
+   - <strong>サブエージェントが、別のサブエージェントを呼べる</strong>。既定で親の会話の下に最大3層まで（<code>CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH</code> で変更）。同時実行は既定で20（<code>CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS</code>）</li>
+</ol>
+<p>記事の説明は、取得時点（10月）では古い。</p>
+<ol start="2">
+<li>
+<p><strong>「GitHub トリガーは、PR、プッシュ、リリース」は、プッシュが現在の公式ドキュメントにない。</strong> 公式が挙げる対応イベントは、<strong>プルリクエストとリリースの2種類</strong>（PR は、作成、クローズ、割り当て、ラベル、同期など）。プッシュは確認できなかった。記事の時点（5月）と、現在で違う可能性もある。PR には、作成者、題名、本文、ベースのブランチ、ヘッドのブランチ、ラベル、ドラフトか、マージ済みかのフィルタが使える。</p>
+</li>
+<li>
+<p><strong>「main に直接プッシュできない」は、強すぎる。</strong> 記事は、ウェブフックで動くルーティンの PR は <code>claude/</code> のブランチに限られ、エージェントは main にプッシュできないと書く。公式ドキュメントによると、
+   - Claude は、<strong>既定で</strong> <code>claude/</code> で始まるブランチにプッシュする。<strong>プロンプトで別のブランチへのプッシュを指示すれば、そうなる</strong>
+   - プッシュできるブランチを制御するのは、<strong>GitHub のブランチ保護ルールやルールセット</strong>（接続した GitHub のアクセスに適用される。そのアクセスが迂回できるルールは、プッシュを止めない）</p>
+</li>
+</ol>
+<p>つまり、<code>claude/</code> の接頭辞は既定の動作で、保護ではない。<strong>main を守りたいなら、ブランチ保護ルールを設定する。</strong></p>
+<ol start="4">
+<li><strong>ルーティンのセキュリティは、記事が触れていない点が重要。</strong> 公式ドキュメントによると、
+   - ルーティンは、<strong>完全なクラウドのセッションとして自律的に動き、権限のモードの選択がなく、承認を求めずにシェルのコマンドを実行する</strong>。コネクタ（MCP）のツールを、<strong>書き込みを含めて承認なしで</strong>使う
+   - <strong>作成時に、接続済みのコネクタがすべて既定で含まれる</strong>。不要なものを外すことが勧められている
+   - ルーティンは<strong>個人のアカウントのもの</strong>で、チームと共有されない。GitHub の ID やコネクタを通した操作は、<strong>自分の名前で</strong>行われる（コミット、PR、Slack のメッセージなど）
+   - ルーティンが到達できる範囲は、選択したリポジトリ、環境のネットワークと変数、コネクタで決まる。それぞれ、必要な範囲に絞る
+   - 環境変数は、その環境を使う人に見える。Anthropic が運営する環境では、API の鍵は「ネットワークのシークレット」に入れる</li>
+</ol>
+<p>記事の「プロンプトインジェクションの面」という警告は妥当で、<strong>公式のドキュメントも、一部の緩和を入れている</strong>: API トリガーで送る <code>text</code> は、「信頼できないデータ」として囲まれ、ルーティンの保存したプロンプトが明示的に参照しない限り、指示として扱われない。ただし、<strong>トークンを持つ人は誰でも <code>text</code> を送れる</strong>ので、トークンの管理（再生成、削除）が要る。</p>
+<ol start="5">
+<li>
+<p><strong>記事の「<code>allowManagedPermissionRulesOnly</code> が、<code>bypassPermissions</code> を防ぐ」は、設定の役割が少し違う。</strong> <code>allowManagedPermissionRulesOnly</code> は、管理設定を、権限の<strong>ルール</strong>の唯一の出所にするもの。<code>bypassPermissions</code> や <code>auto</code> のモードの使用そのものを防ぐのは、<strong><code>permissions.disableBypassPermissionsMode</code>（と <code>disableAutoMode</code>）を <code>"disable"</code> にする設定</strong>（管理設定に置くと上書きできない）。両方を組み合わせるのが、組織の統制として自然。</p>
+</li>
+<li>
+<p><strong>「エージェントチームは研究プレビュー」の表現が、公式と少し違う。</strong> 記事は「2026年2月に研究プレビューとして出した」と書く。公式ドキュメントは、<strong>「実験的で、既定で無効」</strong>と書く（<code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1</code> で有効にする）。「2026年2月」の日付は、確認できなかった。また、現在の公式の説明で、記事にない重要な点が3つある。
+   - 有効にすると、<strong>Claude が名前を付けたサブエージェントが、頼んでいなくてもチームのメンバーとして起動する</strong>ことがある。意図せずトークンが増える。止めるには、環境変数を <code>0</code> にする
+   - <strong>チームメンバーは、リードの権限のモードを引き継ぐ</strong>（<code>dontAsk</code> を除く）。リードが <code>--dangerously-skip-permissions</code> なら、全員が同じ。<strong>権限の確認は、リードに集まる</strong>
+   - 計画の承認（メンバーが計画してから実装する機能）は、リードのセッションが、<strong>リードの確認なしで自動的に承認する</strong>。実装の編集やコマンドには、通常の権限の確認が掛かる</p>
+</li>
+<li>
+<p><strong>「10分の1の費用」「数倍のコスト」は、記事の経験則。</strong> 公式は、「大幅に多い」「メンバー数に比例して増える」と書き、具体的な倍率を示さない。公式の推奨は、<strong>3〜5人のメンバーから始める</strong>、最初は、コードを書かない調査やレビューなど、境界の明確な作業から始める、同じファイルを複数のメンバーが編集しない（上書きされる）。</p>
+</li>
+<li>
+<p><strong>ルーティンの「2026年4月14日」は、確認できなかった。</strong> 公式ドキュメントに日付はなく、API の呼び出しに <code>experimental-cc-routine-2026-04-01</code> のベータの見出しが要る、とだけ書かれている。研究プレビューであること、仕様と上限が変わりうることは、公式も明記。</p>
+</li>
+<li>
+<p><strong>ルーティンの使用量と上限は、記事に書かれていない。</strong> 公式によると、ルーティンは、対話型のセッションと同じようにサブスクリプションの使用量を消費する。実行の開始方法ごとの1時間あたりの上限もある（スケジュール: アカウントあたり100回、「今すぐ実行」と API の呼び出し: ルーティンごとに30回など）。コメント欄の「Pro プランで上限に達しやすい」という指摘は、この文脈で重要。</p>
+</li>
+<li>
+<p><strong>記事は5か月前のもので、その後の機能が入っていない。</strong> 公式ドキュメントには、記事の時点にない（あるいは記事が触れていない）次の仕組みがある。セッション間のメッセージ（cross-session messaging）、<code>/batch</code>（5〜30のサブエージェントに分けて、それぞれ worktree で処理）、<code>claude agents</code>（エージェントビュー。研究プレビュー）、<code>/goal</code>（条件が満たされるまで続ける）、worktree、デスクトップアプリのスケジュールされたタスク（ローカル実行）、<code>/loop</code>。<strong>4つのパターンという整理自体が、現在は不完全。</strong></p>
+</li>
+<li>
+<p><strong>「27%」は、Anthropic の調査の結果だが、自己申告に基づく。</strong> 調査は、2025年8月の132人（エンジニアと研究者）の調査と、53件のインタビュー、社内の利用データ。27%は、「Claude の支援を受けた作業のうち、そうしなければ行われなかった作業の割合」で、<strong>全体の27%ではない</strong>（二次情報の整理）。記事の「委任した作業の27%」は、この範囲で読む。選択バイアスや自己申告の生産性という限界もある（二次情報）。「0〜20%の作業は完全に委任できる」という数字を伝える報道もあるが、Anthropic の投稿では確認できなかった。</p>
+</li>
+<li>
+<p><strong>サブエージェントの「Haiku は、テストを走らせる程度で十分」は、経験則。</strong> 公式は、コストを抑えたい探索系のタスクに <code>model: haiku</code> を指定する例を示す（記事と整合）。品質への影響は、タスク次第。</p>
+</li>
+<li>
+<p><strong>記事のコードブロック（サブエージェント定義、環境変数）は読めていない。</strong> 内容は、公式ドキュメントの定義（<code>name</code>、<code>description</code> が必須、<code>tools</code>、<code>model</code> など）と、環境変数 <code>CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS</code> から推定できるが、記事の例そのものは確認していない。</p>
+</li>
+</ol>
+<h3 id="23">2.3 確認できなかったもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>記事のコードブロックと画像</td>
+<td>読めず</td>
+</tr>
+<tr>
+<td>ルーティンの公開日（2026年4月14日）、エージェントチームの公開日（2026年2月）</td>
+<td>公式ドキュメントに日付なし</td>
+</tr>
+<tr>
+<td>GitHub トリガーの「プッシュ」</td>
+<td>現在の公式の一覧にない</td>
+</tr>
+<tr>
+<td>「サブエージェントを順に使うほうが10分の1の費用」</td>
+<td>根拠なし</td>
+</tr>
+<tr>
+<td>全文の公式ドキュメント</td>
+<td>サブエージェントのページは、末尾の約1万文字を取得していない</td>
+</tr>
+<tr>
+<td>記事の URL</td>
+<td>アプリの画面から取得していない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>段階的に使うという提案（サブエージェント → チーム → ルーティン）は、公式の推奨とも整合し、妥当。</strong> 文脈を最も汚す作業から、サブエージェントにする。トークンの費用に気を付ける。ルーティンの「緑は成功ではない」と、プロンプトインジェクションの警告は、特に価値が高い。</li>
+<li><strong>ただし、記事は5か月前のもので、古くなった記述と、強すぎる記述がある。</strong> ①サブエージェント同士は話せない（現在は話せる、入れ子もできる）、②GitHub トリガーにプッシュ（確認できない）、③main にプッシュできない（既定の動作で、保護ではない）、④<code>allowManagedPermissionRulesOnly</code> と <code>bypassPermissions</code> の関係（役割が別）。<strong>公式ドキュメントで、現在の仕様を確認してから使う。</strong></li>
+<li><strong>採用する場合の順序と条件</strong>
+  1. 記事の順序どおり、サブエージェント1つから始める（<code>description</code>、<code>tools</code>、<code>model</code> を決める）
+  2. エージェントチームは、<strong>調査やレビューなど、コードを書かない作業から</strong>。3〜5人まで。有効にすると、頼まなくてもチームが立つことがある点に注意（意図しない費用）
+  3. <strong>ルーティンは、権限を設計してから。</strong> 作業を狭いプロンプトにする。コネクタは必要なものだけにする。<strong>main を守るブランチ保護ルールを GitHub に設定する</strong>（<code>claude/</code> の接頭辞に頼らない）。API のトークンは、シークレットの管理に置く。外部から入る文章（Issue、PR、アラートのペイロード）を扱う場合は、プロンプトインジェクションを前提にする
+  4. 実行の記録（トランスクリプト）か、下流の結果を確認する仕組みを作る（緑の状態を信じない）
+  5. 組織で使う場合は、管理設定で、<code>permissions.disableBypassPermissionsMode</code> と <code>allowManagedPermissionRulesOnly</code> を組み合わせる。ルーティンそのものの無効化も、管理者が設定できる
+  6. 使用量の上限を確認する。エージェントチームとルーティンは、プランの枠を速く消費する</li>
+<li><strong>当リポジトリとの関連</strong>: 1018_03_ai_agent_risk.md の統制（最小権限、環境の分離、取り消せない操作の承認、ログと監視）を、これら4つのパターンの設計にそのまま当てはめられる。特に<strong>ルーティン（承認なしで、コネクタの書き込みを含めて動く）</strong>は、「最高・高」の区分の統制（二重承認、ログの常時監視）に近い扱いが要る。Strands harness（1018_05_aws_strands_harness.md）のサブエージェントの仕組みとの比較も、今後の題材になる。</li>
+</ul>
+<h2 id="agents">関連するエージェント（このリポジトリ）</h2>
+<p>このノートの「4 つのパターン（対話型、サブエージェント、エージェントチーム、ルーティン）」に近い、<code>agents/</code> のエージェントです。対応づけは、このリポジトリの作者の解釈で、ノートの出典が挙げているものではありません。一覧と共通の規則は、<a href="../../../agents/README.md">agents/README.md</a>。</p>
+<table>
+<thead><tr><th>エージェント</th><th>パス</th><th>このノートとの対応</th></tr></thead>
+<tbody>
+<tr><td>researcher</td><td><a href="../../../agents/researcher.md">agents/researcher.md</a></td><td>サブエージェント：ノイズの多い検索の作業を別の文脈で行い、本体には結果だけを返す</td></tr>
+<tr><td>verifier</td><td><a href="../../../agents/verifier.md">agents/verifier.md</a></td><td>サブエージェント：検証の作業を別の文脈で行う</td></tr>
+<tr><td>mock-builder</td><td><a href="../../../agents/mock-builder.md">agents/mock-builder.md</a></td><td>エージェントチーム向きの分担：画面ごとに範囲を分ければ並列にできる（同じファイルを編集しない条件）。このリポジトリでは、並列の実行は確認していない</td></tr>
+<tr><td>react-builder</td><td><a href="../../../agents/react-builder.md">agents/react-builder.md</a></td><td>同上</td></tr>
+</tbody>
+</table>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事（Medium、Kristopher Dunham）: 画面から URL は取得していない</li>
+<li>公式ドキュメント「Orchestrate teams of Claude Code sessions」: <a href="https://code.claude.com/docs/en/agent-teams">https://code.claude.com/docs/en/agent-teams</a></li>
+<li>公式ドキュメント「Automate work with routines」: <a href="https://code.claude.com/docs/en/routines">https://code.claude.com/docs/en/routines</a></li>
+<li>公式ドキュメント「Create custom subagents」: <a href="https://code.claude.com/docs/en/sub-agents">https://code.claude.com/docs/en/sub-agents</a></li>
+<li>公式ドキュメント「Configure permissions」: <a href="https://code.claude.com/docs/en/permissions">https://code.claude.com/docs/en/permissions</a></li>
+<li>Anthropic「How AI is transforming work at Anthropic」（2025年12月）: <a href="https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic">https://www.anthropic.com/research/how-ai-is-transforming-work-at-anthropic</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

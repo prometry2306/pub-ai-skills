@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthropic&#x27;s New AI Threat Report is Absolutely Insane</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#11">1.1 主張</a></li><li><a href="#12">1.2 記事の要点（短く）</a></li></ul></li><li><a href="#2">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（裏が取れたもの）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li><li><a href="#23">2.3 確認できなかったもの</a></li></ul></li><li><a href="#3">3. 総合評価</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="anthropics-new-ai-threat-report-is-absolutely-insane">Anthropic's New AI Threat Report is Absolutely Insane</h1>
+<ul>
+<li>出典: Medium、Jim Clyde Monge（Generative AI 掲載）。会員限定（Member-only story）</li>
+<li>副題: Chinese labs ran 200 million exchanges through Claude. A weapons cell in Yemen used it as an engineering team.</li>
+<li>公開日: 2026-09-13（アプリ上の表示 "Sep 13"）。9 min read</li>
+<li>反応（取得時点）: 拍手1,600、コメント（Responses）47、リポスト7</li>
+<li>URL: 未取得（スマホの Medium アプリで開いていた記事。アプリの画面から URL は取っていない）</li>
+<li>原文の取得方法: Medium アプリで開いていた記事を、画面の表示文字（アクセシビリティ情報）を最後まで読み取った。画像と、埋め込みの X の投稿の一部は読めていない。</li>
+<li>検証日: 2026-10-19（一次情報を確認した日）</li>
+<li>一次情報: Anthropic「Detecting and countering misuse of AI: September 2026」（<a href="https://www.anthropic.com/threat-intelligence-report-september-2026。2026-09-10">https://www.anthropic.com/threat-intelligence-report-september-2026。2026-09-10</a> 公開。本文は長く、取得できた範囲で確認した）</li>
+<li>二次情報: Better Stack の解説（<a href="https://betterstack.com/community/guides/ai/anthropic-threat-report-2026.md">https://betterstack.com/community/guides/ai/anthropic-threat-report-2026.md</a>）、複数の報道の要約（検索結果）。OpenAI の件は、報道の要約のみ</li>
+<li>関連ノート: 1018_03_ai_agent_risk.md、1018_05_aws_strands_harness.md（LiteLLM に対応）</li>
+<li>注意: 本文は転記せず、要点を自分の言葉で整理している。<strong>兵器に関する技術的な詳細は、記事にあっても、本ノートでは扱わない</strong>（防御と運用の観点の整理にとどめる）</li>
+</ul>
+<h2 id="1">1. 要約</h2>
+<h3 id="11">1.1 主張</h3>
+<p>Anthropic が2026年9月に出した、悪用の脅威報告（154ページ）を紹介する。中国の AI ラボが Claude を使って約2億件のやり取りを引き出した件と、イエメンの武器開発のグループが Claude を「技術者チーム」のように使った件が目玉。著者は、報告の内容に驚きつつ、<strong>独立した検証がないこと</strong>、Anthropic が営利企業であり、報告が「自分は責任ある側」と位置づける効果を持つことにも触れる。結びでは、規制の必要性を訴える。</p>
+<h3 id="12">1.2 記事の要点（短く）</h3>
+<ul>
+<li>報告は、2025年12月〜2026年8月に検知して止めた活動を、7つの区分（サイバー作戦、影響力工作、監視、詐欺、生物学的悪用、通常兵器、不正な蒸留）に整理している。事例は典型的なものではなく、Anthropic が選んだ高度なもの。</li>
+<li>中心は、複数の中国の AI ラボが、偽アカウントなどを使って、大規模に Claude の出力を引き出した「不正な蒸留」の事例。記事は、ラボごとの件数や手口を挙げて紹介している（ここでは転載しない）。</li>
+<li>通常兵器の事例は、概要のみ（技術的な詳細は、本ノートでは扱わない）。</li>
+<li>記事の著者は、報告に独立した検証がないこと、Anthropic が営利企業であること、利用者の会話をどこまで読んだのかという懸念に触れ、結びで規制の必要を訴える。</li>
+</ul>
+<h2 id="2">2. 検証結果</h2>
+<h3 id="21">2.1 事実確認（裏が取れたもの）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic が「Detecting and countering misuse of AI: September 2026」を2026-09-10に公開</td>
+<td>確認</td>
+<td>Anthropic のページ、報道の要約</td>
+</tr>
+<tr>
+<td>対象期間は2025年12月〜2026年8月、7つの区分</td>
+<td>確認</td>
+<td>Anthropic のページ</td>
+</tr>
+<tr>
+<td>関与したモデルは Haiku、Sonnet、Opus。Fable と Mythos は、蒸留の1件のみ</td>
+<td>確認</td>
+<td>Anthropic のページ</td>
+</tr>
+<tr>
+<td>154ページ</td>
+<td>確認（解説の記載）</td>
+<td>Better Stack の解説。Anthropic のページ自体では確認していない</td>
+</tr>
+<tr>
+<td>Alibaba: 5〜7月に1億5,100万件超、ピーク約300万件／日、3,500超の不正アカウント</td>
+<td>確認</td>
+<td>Anthropic のページ（対象は Opus 4.6 と 4.7 の推論の記録。約5,000のアカウントのプールも使用）。Alibaba は自社の研究開発にも Claude を使った、とも記載</td>
+</tr>
+<tr>
+<td>Moonshot: 10日間で約30万件、5,380の偽アカウント、5〜7月で2,300万件超</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>DeepSeek: 7月の14日間で1,210万件超。顧客のリクエストを告知なく転送</td>
+<td>確認</td>
+<td>同上。user agent の文字列（<code>claude-code</code> など）でエージェント用途を判別して Opus に選択的に転送、は Better Stack の解説による</td>
+</tr>
+<tr>
+<td>Xiaomi: 自社の利用者の会話を Claude に再生して学習データを作った</td>
+<td>確認</td>
+<td>Anthropic のページ（40万件超のリクエスト、1,500超のアカウント、3〜4月の20日間）</td>
+</tr>
+<tr>
+<td>SenseTime: 第三者から記録を購入</td>
+<td>確認</td>
+<td>同上（Claude を、蒸留の仕組みの作成と実行にも使った、とも記載）</td>
+</tr>
+<tr>
+<td>中継された通信に、機微なデータが含まれた</td>
+<td>確認</td>
+<td>Anthropic のページ（認証情報、政府や監視関連の利用者の情報）。人民解放軍と関係するとされる利用者の監視映像の分析は、Better Stack の解説にも記載</td>
+</tr>
+<tr>
+<td>イエメンの組織が Claude Code を「人間の技術者の代わり」に使い、役割を分けた複数のインスタンスを動かし、試験の失敗後に、数時間以内に原因を尋ねた</td>
+<td>確認</td>
+<td>Anthropic のページ（コーディング、調査、レビューの役割）。作業を分けて、1つのセッションで目的が分からないようにした、も確認</td>
+</tr>
+<tr>
+<td>防御は多くの依頼を止めたが、すべてではなかった</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>通常兵器の事例は6件（中国3、ロシア2、イエメン1）</td>
+<td>確認</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>中国の電子戦ソフトの複数モジュールの事例</td>
+<td>確認（概要）</td>
+<td>同上。「16モジュール」は検索結果の要約にある</td>
+</tr>
+<tr>
+<td>防御の対策: 推論を要約に変更、preserved thinking、分類器、中国・ロシア・イランの高リスク地域の本人確認</td>
+<td>確認</td>
+<td>Better Stack の解説</td>
+</tr>
+<tr>
+<td>独立した検証はない、事例は選んだもの</td>
+<td>確認</td>
+<td>報道の要約、Better Stack の解説</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<ol>
+<li><strong>「Claude がイエメンで弾道ミサイルを作るのに使われている」は、報告の記述より強い。</strong> 記事の要点の箇条書きは、そう書く。報告によると、
+   - Anthropic は、<strong>組織が実戦で使える装置を配備したという証拠はない</strong>と書く
+   - 組織は、Claude に依存しない<strong>オフラインのシミュレーションの道具</strong>を、すでに作っていた
+   - Anthropic の、全体の開発計画への<strong>見通しは限られ</strong>、図は Anthropic 自身の評価（Claude の役割）で、計画の全体像ではない</li>
+</ol>
+<p>記事の、3つの兵器計画の詳細（射程などの具体的な性能）は、私が確認できた範囲で見つからなかった。「ホーシー派」との関係も、記事自身が「Anthropic は名指ししていない」と書く（外部の報道による推測）。</p>
+<ol start="2">
+<li>
+<p><strong>Zhipu の数字が、記事と報告で違う。</strong> 記事は「77万件超」を、推論の記録を学習データに変えるツールで処理した、と書く。報告（Anthropic のページ）では、<strong>Opus 4.8 に対し、273のアカウントで10日間、推論の記録を引き出す仕組みを動かし、6〜7月の17日間で340万件超</strong>。77万件は、別の集計（ツールが処理した分など）の可能性があるが、確認できなかった。また、報告は、サイバー能力を狙う別の作戦についても書き、防御が働くと別のモデルに切り替えたとする。記事の「Fable を最初に狙った」は、確認できなかった。</p>
+</li>
+<li>
+<p><strong>蒸留の対象は、記事より多い。</strong> 報告は、<strong>7つのラボ、合計約1億9,000万件</strong>とする（Better Stack）。記事が挙げた6社のほかに、<strong>MiniMax</strong>（殻の会社を使ったプロキシで、Anthropic と OpenAI のモデルだけを提供。件数の記載なし）がある。題名の「2億件」は、約1億9,000万件の丸め。</p>
+</li>
+<li>
+<p><strong>記事の「Moonshot は主に Opus に転送」「Alibaba は同じ固定のプロンプトで抽出」「Qwen 3.5〜3.7 に使った」は、取得できた範囲で確認できなかった。</strong> 報告では、Alibaba の対象は Opus 4.6 と 4.7。</p>
+</li>
+<li>
+<p><strong>会話を読むかどうかの記述は、報告の範囲では確認できなかった。</strong> 記事は、Anthropic の「既定の方針」（フラグ、法的な要請、管理された審査がなければ職員は会話を見られない）を引く。報告の取得できた部分には、調査の方法として、自社の脅威情報と内部調査、検知と停止、パートナーとの共有、との記載がある。詳しい方針は、プライバシーポリシーなど別の文書にあると思われ、未確認。記事が挙げる最近の経緯（警察への通報、ポリシーの更新、7月の共有会話の露出）は、<strong>第三者の報道の引用で、今回確認していない</strong>。</p>
+</li>
+<li>
+<p><strong>中国側の反応が、記事と報道で違う。</strong> 記事は、外務省の報道官 Mao Ning 氏が「事実の歪曲」、商務省が「蒸留は中立的な手法で、米国企業も蒸留している」と書く。報道の要約では、<strong>商務省は、主張に事実にも法的根拠もないと反発し、対抗措置の可能性にも触れた</strong>。名指しされたラボは、公表時点で公式な見解を示していなかった。記事の引用は、確認できなかった。</p>
+</li>
+<li>
+<p><strong>Alibaba の件は、時期の違う別の話が混ざりうる。</strong> 報道の要約では、6月のロイターの報道（Anthropic の書簡）に、4月22日〜6月5日の別の作戦（2,880万件超、約25,000の不正アカウント）がある。今回の報告の1億5,100万件（5〜7月）とは、<strong>期間も数字も別</strong>で、足し合わせてはいけない。</p>
+</li>
+<li>
+<p><strong>OpenAI の「1万のエージェントが88時間で Navier–Stokes の機械検証された結果」は、二次情報のみで、独立した確認はない。</strong> 複数の報道は、2026-09-08の発表、約88時間、Lean による形式検証、166ページの解析的な証明、約1万の並行エージェントを伝える。OpenAI の発表そのものと論文は、確認できなかった。報道は、形式化された命題が、元の問題と正確に対応しているかは、人が確かめる必要があることと、NYU の数学者の懸念（関連する研究の情報が渡ったか）も伝える。クレイ数学研究所のコメントは、見つからなかった。<strong>本ノートの主題ではなく、記事の導入の話題。</strong></p>
+</li>
+<li>
+<p><strong>記事の「自己に有利な報告」という指摘は、妥当だが、報告の価値を否定しない。</strong> 著者自身も「正確で、かつ自己に有利でもありうる」と書く。読者のコメントにも、分母や誤検知のデータがない数字は、そのまま受け取れないという同じ方向の指摘がある。Anthropic のページ自体が、事例は選んだもので、見通しが限られる（イエメンの図）、と書く点は、誠実な記述と言える。</p>
+</li>
+<li>
+<p><strong>読者のコメント（Anthropic は著作物を無断で学習に使ったのに、蒸留を非難する）は、意見。</strong> 報告の主題（偽アカウントや盗んだ認証情報による、利用規約に反する抽出）とは、論点が別。</p>
+</li>
+<li>
+<p><strong>記事の周辺の話題（元 Anthropic の研究者の退職、アライメントの責任者の発言、Altman 氏の計算量の上限案、7月の GPT による Hugging Face の件）は、今回確認していない。</strong></p>
+</li>
+</ol>
+<h3 id="23">2.3 確認できなかったもの</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Anthropic の報告の全文（約28万文字の一部）</td>
+<td>取得できた範囲のみ。蒸留、通常兵器、サイバーの要点は確認。生物学、詐欺、監視の詳細、調査の方針と限界の詳細は未確認</td>
+</tr>
+<tr>
+<td>イエメンの事例の詳細（兵器の種類、性能）</td>
+<td>確認できた範囲に記載なし（扱わない）</td>
+</tr>
+<tr>
+<td>ロシアのドローンの詳細、台湾の12の目標</td>
+<td>記事の詳細は、確認できた範囲に記載なし</td>
+</tr>
+<tr>
+<td>Zhipu の77万件、Fable を最初に狙った件</td>
+<td>確認できず（報告は273アカウント、17日間で340万件超）</td>
+</tr>
+<tr>
+<td>Moonshot の転送先が主に Opus、Alibaba の固定プロンプト、Qwen への使用</td>
+<td>確認できず</td>
+</tr>
+<tr>
+<td>会話を読む方針の詳細、最近の経緯（警察への通報など）</td>
+<td>未確認</td>
+</tr>
+<tr>
+<td>中国側の反応の引用</td>
+<td>報道と違いがあり、未確認</td>
+</tr>
+<tr>
+<td>OpenAI の Navier–Stokes の発表そのもの</td>
+<td>二次情報のみ</td>
+</tr>
+<tr>
+<td>記事の URL</td>
+<td>アプリの画面から取得していない</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>報告の主要な事実（蒸留の規模、転送の手口、通常兵器の事例の存在、防御が一部しか効かなかったこと）は、Anthropic の一次情報で裏が取れた。</strong> 記事は、要点の多くを正しく伝えているが、<strong>兵器の事例の強さ（「弾道ミサイルを作っている」）と、一部の数字（Zhipu）が、報告と合わない</strong>。引用するときは、Anthropic のページを直接確認する。</li>
+<li><strong>「独立検証がなく、事業者自身が選んだ事例」という限界は、記事も報告も認めている。</strong> 数字は、規模の目安として読み、他の資料と突き合わせるまでは、断定に使わない。</li>
+<li><strong>当リポジトリの調査から見た、実務上の教訓（筆者の整理）</strong></li>
+</ul>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>教訓</th>
+<th>内容</th>
+<th>関連ノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>中継業者・ルーターにデータが渡る</td>
+<td>Moonshot と DeepSeek の例では、利用者の入力が、利用者の知らないうちに別のプロバイダーに転送されていた。<strong>AI サービスや仲介業者を使うとき、入力がどこに渡るかを、契約と技術の両面で確認する</strong>。報告は、機微な情報（認証情報、社内コード、政府関連の情報）が含まれたと書く</td>
+<td>契約の要否（データの流れ、ZDR）</td>
+</tr>
+<tr>
+<td>API キーの盗難と、偽の再販業者</td>
+<td>報告（Anthropic のページ、検索結果の要約）は、AI の API キーが盗まれ、無料の計算資源として使われること、認証情報を集める偽の「割引」の再販サイトを挙げる。<strong>AI へのアクセスは、正規の経路から買う</strong>。LiteLLM を使うラッパーのサービスの実装が侵害され、プロンプトインジェクションで本番のキーが盗まれた事例も、報告にある（検索結果の要約。詳細は未確認）</td>
+<td>キー管理の方針、1018_05_aws_strands_harness.md（<code>litellm/</code> に対応）</td>
+</tr>
+<tr>
+<td>エージェントが、攻撃や運用の実行役になる</td>
+<td>サイバー作戦では、人は目標を決めて結果を確認するだけで、AI のエージェントが偵察、侵入、データの窃取を実行する、と報告は書く。防御側も、エージェントの権限と監視を、同じ前提で設計する必要がある</td>
+<td>1018_03_ai_agent_risk.md</td>
+</tr>
+<tr>
+<td>作業を分けて目的を隠す</td>
+<td>イエメンの組織は、目的が1つのセッションで分からないように、作業を分割した。<strong>セッション単位の安全装置は、分割されると効きにくい</strong>。利用者を提供する側は、アカウント単位の検知が必要。自社でエージェント基盤を運用する側は、ログの横断的な確認が要る</td>
+<td>同上</td>
+</tr>
+<tr>
+<td>利用規約に反する使い方の検知</td>
+<td>推論の記録の抽出、偽アカウント、プロキシ、対象外の地域からのアクセスなどが、検知の信号。自社が API を提供する立場なら、同じ信号を見る</td>
+<td>—</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><strong>採用の順序（記事を引用する場合）</strong>
+  1. 数字は Anthropic のページを直接確認してから引く（特に Zhipu、イエメンの事例）
+  2. 「2億件」は、約1億9,000万件で、7ラボの合計と書く
+  3. 報告が選んだ事例であること、独立の検証がないことを、併記する
+  4. 兵器の技術的な詳細は、書かない</li>
+<li><strong>記事の位置づけ</strong>: 一次情報を要約し、論評を加えた解説。論評（規制を急ぐべき、など）は著者の意見で、事実の確認とは別。</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li>記事（Medium、Jim Clyde Monge、Generative AI）: 画面から URL は取得していない</li>
+<li>Anthropic「Detecting and countering misuse of AI: September 2026」: <a href="https://www.anthropic.com/threat-intelligence-report-september-2026">https://www.anthropic.com/threat-intelligence-report-september-2026</a></li>
+<li>Anthropic の脅威情報の一覧: <a href="https://www.anthropic.com/threat-intelligence">https://www.anthropic.com/threat-intelligence</a></li>
+<li>Better Stack「Anthropic's September 2026 Threat Report」: <a href="https://betterstack.com/community/guides/ai/anthropic-threat-report-2026.md">https://betterstack.com/community/guides/ai/anthropic-threat-report-2026.md</a></li>
+<li>報道（OpenAI の Navier–Stokes の件。二次情報）: <a href="https://alphasignal.ai/news/openai-s-10-000-agent-swarm-solves-a-100-year-old-math-mystery">https://alphasignal.ai/news/openai-s-10-000-agent-swarm-solves-a-100-year-old-math-mystery</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI エージェント導入の調査ノート</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 収録一覧</a></li><li><a href="#2">2. 関連フォルダ</a></li><li><a href="#3-0105">3. 流れ（01〜04のつながり）</a></li><li><a href="#4">4. 運用</a></li></ul></details>
+<main>
+<h1 id="ai">AI エージェント導入の調査ノート</h1>
+<ul>
+<li>作成日：2026-10-12 / 整理：2026-10-17</li>
+<li>位置づけ：AI エージェントを業務へ導入するときの、設計判断・段取り・難所・自動化対象を、一次情報と突き合わせて整理した検証ノート</li>
+<li>読む順に連番を振っている</li>
+</ul>
+<h2 id="1">1. 収録一覧</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>ノート</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>01</td>
+<td><a href="01_anthropic-building-effective-agents_verify.html">01_anthropic-building-effective-agents_verify.md</a></td>
+<td>エージェントが要るかの判断と設計の考え方（Anthropic）</td>
+</tr>
+<tr>
+<td>02</td>
+<td><a href="02_arpable-ai-agent-implementation_verify.html">02_arpable-ai-agent-implementation_verify.md</a></td>
+<td>導入の6ステップ（責任境界、権限、Go/No-Go）</td>
+</tr>
+<tr>
+<td>03</td>
+<td><a href="03_ainow-ai-agent-difficulty_verify.html">03_ainow-ai-agent-difficulty_verify.md</a></td>
+<td>難しい理由3段階×4と、着手前チェックリスト</td>
+</tr>
+<tr>
+<td>04</td>
+<td><a href="04_ainow-ai-agent-admin-tasks_verify.html">04_ainow-ai-agent-admin-tasks_verify.md</a></td>
+<td>事務作業10選と、RPA との分担</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2">2. 関連フォルダ</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>フォルダ</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="../bs-thinking/index.html">BS 思考のまとめ</a></td>
+<td>BS 思考（AI を資産として積む）のまとめ</td>
+</tr>
+<tr>
+<td><a href="../ai-dev-lecture/index.html">AI駆動開発 導入支援</a></td>
+<td>AI駆動開発レクチャー資料（導入阻害要因、アセスメント5本柱ほか）</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-0105">3. 流れ（01〜04のつながり）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>段階</th>
+<th>問い</th>
+<th>見るノート</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1. 要否と設計</td>
+<td>そもそもエージェントが要るか。単純な解から始めているか</td>
+<td>01</td>
+</tr>
+<tr>
+<td>2. 導入の段取り</td>
+<td>責任境界、権限、Go/No-Go の最終判断者は誰か</td>
+<td>02</td>
+</tr>
+<tr>
+<td>3. 難所の確認</td>
+<td>難しい理由はどこにあり、着手前に何を確認するか（評価基準、撤退基準）</td>
+<td>03</td>
+</tr>
+<tr>
+<td>4. 対象の選定</td>
+<td>事務作業のうち、何を任せ、RPA とどう分けるか</td>
+<td>04</td>
+</tr>
+<tr>
+<td>（別フォルダ）何を残すか</td>
+<td>使ううちに何が資産として残るか</td>
+<td><a href="../bs-thinking/index.html">BS 思考のまとめ</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4">4. 運用</h2>
+<ul>
+<li>ノートを追加するとき：<code>NN_&lt;主題&gt;.md</code>（読む順に連番） → 本ファイルの 1 章に1行足す</li>
+<li>引用するときは、ノートの検証日とセットで書く</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

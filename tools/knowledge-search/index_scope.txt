@@ -1,0 +1,21 @@
+# 索引の対象を決める。起点（KNOWLEDGE_ROOT。既定はこのフォルダ）からの相対パスの glob。1行1パターン。
+#   + で始まる行: 含める
+#   - で始まる行: 除外する（後ろの行ほど優先）
+# 生成物 30_index/ と原本 10_sources/ は対象外（索引の元は Markdown）。
+
+# 同梱のサンプル資料（返品・交換の受付を題材にした架空の例）
++ sample/20_markdown/**/*.md
+
+# 自分の資料を 20_markdown/ に置いたときは、次の行を有効にする
+# + 20_markdown/**/*.md
+
+# このリポジトリの playbook も索引に含めるときは、環境変数 KNOWLEDGE_ROOT にリポジトリのルートを指定し、
+# 上のサンプルの行を「+ tools/knowledge-search/sample/20_markdown/**/*.md」に直し、次の行を有効にする
+# + playbook/standards/**/*.md
+# + playbook/ai-dev/**/*.md
+
+- **/_inbox/**
+- **/*_images/**
+- INDEX.md
+- AGENTS.md
+- CLAUDE.md

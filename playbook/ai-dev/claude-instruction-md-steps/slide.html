@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude で「指示用 md」を作る 10 のステップ</title>
+<style>
+  :root {
+    --bg: #f4f1ea; --paper: #fffdf8; --ink: #231f1b; --sub: #6b635a; --line: #ded8cc;
+    --accent: #c4552d; --accent-soft: #f6e3da;
+    --blue: #2f5d8a; --blue-soft: #e1ebf4;
+    --green: #3b7a57; --green-soft: #e0efe6;
+    --warn: #9b6a12; --warn-soft: #f7ebcf;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #14120f; --paper: #1d1a16; --ink: #f1ece3; --sub: #a39a8d; --line: #342f28;
+      --accent: #e8805a; --accent-soft: #3a241b;
+      --blue: #7fb0dd; --blue-soft: #1c2a38;
+      --green: #7fc59b; --green-soft: #1b2e23;
+      --warn: #e2b657; --warn-soft: #382d14;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--ink); overflow: hidden;
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
+  #viewport { position: fixed; inset: 0; overflow: hidden; }
+  #stage { width: 1280px; height: 720px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .slide { position: absolute; inset: 0; background: var(--paper); padding: 48px 80px 64px;
+    display: none; flex-direction: column; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+  .slide.on { display: flex; }
+  h1, h2, h3, p, ul { margin: 0; }
+  .eyebrow { font-size: 16px; letter-spacing: .08em; color: var(--accent); font-weight: 700; margin-bottom: 8px; }
+  h2 { font-size: 36px; line-height: 1.25; font-weight: 800; letter-spacing: -.01em; margin-bottom: 16px; }
+  h3 { font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  p, li { font-size: 20px; line-height: 1.55; }
+  .sub { color: var(--sub); }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: .88em; background: var(--accent-soft); padding: 1px 8px; border-radius: 5px; }
+  svg { width: 100%; height: auto; display: block; overflow: visible; }
+  svg text { font-family: inherit; fill: #231f1b; }
+  b { font-weight: 800; }
+
+  .title { justify-content: center; }
+  .title h1 { font-size: 62px; line-height: 1.18; font-weight: 800; letter-spacing: -.02em; margin: 6px 0 14px; }
+  .title .lead { font-size: 25px; color: var(--sub); line-height: 1.6; margin-bottom: 26px; }
+  .title .bar { width: 120px; height: 8px; background: var(--accent); border-radius: 4px; margin: 4px 0 20px; }
+  .chips { display: flex; gap: 12px; }
+  .chip { font-size: 20px; font-weight: 800; padding: 6px 22px; border-radius: 999px; }
+  .k1 { background: var(--blue-soft); color: var(--blue); } .k2 { background: var(--accent-soft); color: var(--accent); }
+  .k3 { background: var(--warn-soft); color: var(--warn); } .k4 { background: var(--green-soft); color: var(--green); }
+
+  .cols { display: grid; gap: 16px; min-height: 0; }
+  .cols.c2 { grid-template-columns: 1fr 1fr; }
+  .cols.c3 { grid-template-columns: repeat(3, 1fr); }
+  .cols.r3 { grid-template-rows: repeat(3, 1fr); }
+  .card { border: 1px solid var(--line); border-radius: 14px; padding: 16px 20px; background: var(--bg); min-height: 0; }
+  .card.accent { background: var(--accent-soft); border-color: transparent; }
+  .card.blue { background: var(--blue-soft); border-color: transparent; }
+  .card.green { background: var(--green-soft); border-color: transparent; }
+  .card.warn { background: var(--warn-soft); border-color: transparent; }
+  .card p { font-size: 19px; line-height: 1.5; }
+  .ic { font-size: 34px; line-height: 1.1; }
+  .note { border-left: 6px solid var(--warn); background: var(--warn-soft); border-radius: 0 12px 12px 0; padding: 12px 20px; font-size: 20px; line-height: 1.5; }
+
+  .flow1 { display: flex; align-items: center; gap: 10px; margin: 12px 0 14px; font-size: 19px; font-weight: 800; }
+  .flow1 span { background: var(--paper); border: 2px solid var(--line); border-radius: 10px; padding: 8px 14px; }
+  .flow1 span.x { border-color: var(--accent); color: var(--accent); }
+  .flow1 b { color: var(--sub); }
+
+  .phases { display: grid; grid-template-columns: 1.2fr 1fr 1.1fr 1.1fr; gap: 14px; flex: 1; min-height: 0; }
+  .ph { border-radius: 14px; padding: 16px 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+  .ph.k1 { background: var(--blue-soft); } .ph.k2 { background: var(--accent-soft); }
+  .ph.k3 { background: var(--warn-soft); } .ph.k4 { background: var(--green-soft); }
+  .phh { display: flex; flex-direction: column; margin-bottom: 4px; }
+  .phh b { font-size: 26px; } .phh span { font-size: 15px; color: var(--sub); font-weight: 700; }
+  .st { background: var(--paper); border-radius: 10px; padding: 12px 12px; font-size: 19px; font-weight: 700; display: flex; align-items: center; gap: 10px; }
+  .st i { font-style: normal; display: inline-grid; place-items: center; min-width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--paper); font-size: 15px; font-weight: 800; flex: none; }
+
+  .dots { display: flex; gap: 6px; margin-bottom: 14px; position: absolute; top: 52px; right: 80px; }
+  .dots i { font-style: normal; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; font-weight: 800;
+    background: var(--line); color: var(--sub); }
+  .dots i.done { background: var(--green-soft); color: var(--green); }
+  .dots i.on { background: var(--accent); color: #fff; transform: scale(1.18); }
+
+  .steprow { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 16px; flex: 1; min-height: 0; }
+  .card.prompt { background: #2b2622; color: #f6efe6; border-color: transparent; }
+  .card.prompt h3 { color: #f6efe6; font-size: 20px; }
+  .card.prompt pre { margin: 8px 0 0; white-space: pre-wrap; word-break: break-all; font: 21px/1.7 "Hiragino Sans","Yu Gothic UI",system-ui,sans-serif; color: #f6efe6; }
+  .stepslide h2 { font-size: 34px; padding-right: 420px; }
+  .mini { padding-left: 1.2em; margin-top: 10px; } .mini li { font-size: 18px; line-height: 1.5; } .mini.big li { font-size: 22px; line-height: 1.8; }
+
+  .big7 .no { font-size: 38px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; }
+  .big7 p { color: var(--ink); } .big7 .rec { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); font-size: 17px; color: var(--sub); }
+  .jd { display: flex; flex-direction: column; gap: 2px; padding: 10px 18px; } .jd b { font-size: 21px; } .jd span { font-size: 18px; }
+  .cmp { width: 100%; border-collapse: collapse; font-size: 22px; }
+  .cmp th { text-align: left; font-size: 17px; color: var(--sub); padding: 10px 16px; border-bottom: 2px solid var(--line); }
+  .cmp td { padding: 16px; border-bottom: 1px solid var(--line); height: 64px; }
+  .cmp td:not(:first-child) { background: var(--bg); width: 22%; border-left: 8px solid var(--paper); }
+  .stop p { color: var(--ink); }
+  .ck { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; }
+  .ck .box { font-size: 28px; line-height: 1; color: var(--green); } .ck b { font-size: 19px; } .ck p { font-size: 16px; line-height: 1.45; color: var(--sub); margin-top: 2px; }
+  .skgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; flex: 1; min-height: 0; grid-auto-rows: 1fr; }
+  .sk { position: relative; padding-top: 18px; } .sk i { font-style: normal; display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 16px; }
+  .sk b { display: block; font-size: 20px; margin: 6px 0 4px; } .sk p { font-size: 16px; color: var(--sub); line-height: 1.45; }
+  .sum .no { font-size: 44px; font-weight: 800; color: var(--accent); line-height: 1; margin-bottom: 6px; } .sum p { color: var(--ink); }
+
+  .foot { position: absolute; left: 80px; right: 80px; bottom: 22px; display: flex; justify-content: space-between; font-size: 14px; color: var(--sub); }
+  #hud { position: fixed; left: 0; right: 0; bottom: 0; height: 4px; }
+  #prog { height: 100%; width: 0; background: var(--accent); transition: width .25s ease; }
+  #help { position: fixed; right: 14px; bottom: 12px; font-size: 12px; color: var(--sub); opacity: .75; }
+  @media print {
+    @page { size: 1280px 720px; margin: 0; }
+    body { overflow: visible; }
+    #viewport { position: static; display: block; }
+    #stage { position: static; transform: none !important; width: 1280px; height: auto; }
+    .slide { display: flex !important; position: relative; height: 720px; page-break-after: always; border: 0; border-radius: 0; }
+    #hud, #help, .back-top { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) { #prog { transition: none; } }
+
+  .steprow .card p { font-size: 22px; line-height: 1.6; }
+  .steprow .mini li { font-size: 20px; }
+
+  .body { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; padding-bottom: 6px; }
+  .body > .cols[style*="flex:1"], .body > .phases, .body > .skgrid { flex: 1; }
+
+  .body .cols.c3 .card p, .body .cols.c2 .card p { font-size: 21px; }
+  .big7 h3, .body .cols.c3 .card h3 { font-size: 24px; }
+  .body .sub { font-size: 21px; margin-bottom: 14px; }
+
+  .ex { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 18px !important; color: var(--sub); }
+  .ex b { color: var(--ink); }
+
+</style>
+</head>
+<body>
+<a class="back-top" href="../README.md" style="position:fixed;top:8px;left:12px;z-index:100;font:13px/1.4 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#231f1b;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)">← 調査結果&amp;Tips</a>
+<a class="back-top" href="index.html" style="position:fixed;top:8px;left:12px;z-index:100;font:13px/1.4 -apple-system,BlinkMacSystemFont,'Hiragino Sans',sans-serif;padding:4px 10px;border-radius:6px;background:rgba(255,255,255,.88);color:#231f1b;text-decoration:none;box-shadow:0 0 0 1px rgba(0,0,0,.15)">← 一覧へ</a>
+<div id="viewport">
+<div id="stage">
+
+<section class="slide title">
+  <div class="eyebrow">Claude Code ／ 指示用 md の作り方</div>
+  <h1>Claude で「指示用 md」を作る<br>10 のステップ</h1>
+  <div class="bar"></div>
+  <p class="lead"><code>CLAUDE.md</code>、<code>SKILL.md</code>、エージェント用のプロンプト。<br>作らせて終わりにせず、<b>試験とレビューの改善ループ</b>で整える。</p>
+  <div class="chips"><span class="chip k1">決める</span><span class="chip k2">作る</span><span class="chip k3">磨く</span><span class="chip k4">導入・運用</span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">考え方</div>
+  <h2>作らせて終わりにしない</h2>
+  <div class="body">
+  <div class="cols c2" style="flex:none">
+    <div class="card warn">
+      <div class="ic">🙅</div><h3>作らせて終わり</h3>
+      <div class="flow1"><span>依頼</span><b>→</b><span>初稿</span><b>→</b><span class="x">そのまま使う</span></div>
+      <p>長くなりがち。どの行が効いているか、誰にも分からない。</p>
+    </div>
+    <div class="card green">
+      <div class="ic">🔁</div><h3>試験とレビューのループ</h3>
+      <svg viewBox="0 0 520 190" role="img" aria-label="初稿、試験、レビュー、削る、再試験の循環">
+        <defs><marker id="a1" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#3b7a57"/></marker></defs>
+        <g stroke="#3b7a57" stroke-width="2.5" fill="none" marker-end="url(#a1)">
+          <line x1="104" y1="50" x2="132" y2="50"/><line x1="244" y1="50" x2="272" y2="50"/><line x1="384" y1="50" x2="412" y2="50"/>
+          <path d="M470,84 C470,160 60,160 60,86"/>
+        </g>
+        <g text-anchor="middle" font-size="17" font-weight="800">
+          <rect x="6" y="20" width="98" height="60" rx="10" fill="#fffdf8" stroke="#3b7a57" stroke-width="2"/><text x="55" y="56">初稿</text>
+          <rect x="136" y="20" width="106" height="60" rx="10" fill="#fffdf8" stroke="#3b7a57" stroke-width="2"/><text x="189" y="56">試験</text>
+          <rect x="276" y="20" width="106" height="60" rx="10" fill="#fffdf8" stroke="#3b7a57" stroke-width="2"/><text x="329" y="56">レビュー</text>
+          <rect x="416" y="20" width="100" height="60" rx="10" fill="#fffdf8" stroke="#c4552d" stroke-width="2"/><text x="466" y="56">削る</text>
+        </g>
+        <text x="329" y="104" font-size="14" text-anchor="middle" style="fill:#c4552d" font-weight="700">人が表を見る</text>
+        <text x="260" y="176" font-size="15" text-anchor="middle" style="fill:#6b635a">もう一度試験して、前後を比べる</text>
+      </svg>
+      <p>行数を減らすこと自体が目的ではない。<b>前後で測って</b>確かめる。</p>
+    </div>
+  </div>
+  <div class="note" style="margin-top:18px">作らせた md は、<b>別の会話で、実際に使って試す</b>。読んで「良さそう」では、効いているか分からない。</div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">全体像</div>
+  <h2>4 つの段階、11 のステップ</h2>
+  <div class="body">
+  <div class="phases"><div class="ph k1"><div class="phh"><b>決める</b><span>ステップ 0〜5</span></div><div class="st"><i>0</i>材料を集める</div><div class="st"><i>1</i>目的と成功条件</div><div class="st"><i>2</i>役割・入力・出力</div><div class="st"><i>3</i>情報とツール</div><div class="st"><i>4</i>禁止事項と承認</div><div class="st"><i>5</i>手順と失敗時の動き</div></div><div class="ph k2"><div class="phh"><b>作る</b><span>ステップ 6</span></div><div class="st"><i>6</i>初稿を作らせる</div></div><div class="ph k3"><div class="phh"><b>磨く</b><span>ステップ 7〜8</span></div><div class="st"><i>7</i>試験して、削る</div><div class="st"><i>8</i>改善ループを回す</div></div><div class="ph k4"><div class="phh"><b>導入・運用</b><span>ステップ 9〜10</span></div><div class="st"><i>9</i>最終確認して導入</div><div class="st"><i>10</i>運用で見直す</div></div></div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 0 ／ 10</div>
+  <h2>材料を集める</h2>
+  <div class="body">
+  <div class="dots"><i class="on">0</i><i class="">1</i><i class="">2</i><i class="">3</i><i class="">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>指示用 md で解決したい作業を 1 つ決め、材料を集める。</p><ul class="mini"><li>過去にうまくいったやり取り</li><li>手順書</li><li>よく起きるミス</li><li>出力の見本（良い例と悪い例）</li></ul></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>次の材料から、「【作業名】」を人に頼むときに、毎回必要な情報と、よく起きる失敗を抜き出してください。
+推測で補わず、材料に書かれていることだけを使い、書かれていない点は「不明」と書いてください。
+【材料を貼る】</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>「不明」の項目が、ステップ 1 以降で、自分が決める項目になっている。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 1 ／ 10</div>
+  <h2>目的と成功条件を決める</h2>
+  <div class="body">
+  <div class="dots"><i class="done">0</i><i class="on">1</i><i class="">2</i><i class="">3</i><i class="">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>何を、誰のために、どうなれば成功かを、1 画面に収まる量で書く。</p></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>「【作業名】」の指示用 md を作ります。まず、次の 3 点を、私に質問しながら固めてください。
+1. 目的（1 文）  2. 成功条件（確認できる形で 3〜5 個）  3. この指示用 md が扱わないこと
+質問は 1 回に 3 つまでにして、私の答えをもとに、最後に表にまとめてください。</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>成功条件が、「良い出力」のような曖昧な言葉でなく、はい／いいえで判定できる。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 2 ／ 10</div>
+  <h2>役割・入力・出力を決める</h2>
+  <div class="body">
+  <div class="dots"><i class="done">0</i><i class="done">1</i><i class="on">2</i><i class="">3</i><i class="">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>誰として振る舞うか（役割）、何を受け取るか（入力）、何をどの形で返すか（出力形式）を決める。</p></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>ステップ 1 の内容をもとに、次を決めて表にしてください。
+・役割（誰として振る舞うか。1 文）
+・入力（何を受け取るか。足りないときは、どう聞き返すか）
+・出力の形式（見出し・表・文字数など。見本を 1 つ付ける）
+迷う点は、案を 2 つ出して、私に選ばせてください。</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>出力形式の見本が、そのまま使える形になっている。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 3 ／ 10</div>
+  <h2>与える情報とツールを決める</h2>
+  <div class="body">
+  <div class="dots"><i class="done">0</i><i class="done">1</i><i class="done">2</i><i class="on">3</i><i class="">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>毎回読ませる情報、必要なときだけ読む情報、使うツール（MCP、外部サービス）を分ける。</p></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>この作業に必要な情報とツールを、次の 3 つに分けてください。
+A. 毎回読ませる（短く）  B. 必要なときだけ読む（ファイルに分けて参照させる）  C. 使わない
+ツールは、本当に必要なものだけにしてください。理由も 1 行ずつ付けてください。</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>A が長くなりすぎていない。長い情報は B に回し、md には参照先だけを書く。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 4 ／ 10</div>
+  <h2>禁止事項と承認の点を決める</h2>
+  <div class="body">
+  <div class="dots"><i class="done">0</i><i class="done">1</i><i class="done">2</i><i class="done">3</i><i class="on">4</i><i class="">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>やってはいけないこと、人の確認を挟む点を決める。</p></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>この作業で、起きると困ることを、実際に起きた例や、起こりうる例から挙げてください。
+それぞれについて、「禁止する」「人の承認を挟む」「注意書きにとどめる」のどれにするか、案を付けてください。
+取り消せない操作（削除、送信、公開など）は、必ず承認を挟む案にしてください。</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>禁止事項が、「注意する」のような抽象論でなく、してはいけない行動で書かれている。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 5 ／ 10</div>
+  <h2>手順・失敗時の動きを決める</h2>
+  <div class="body">
+  <div class="dots"><i class="done">0</i><i class="done">1</i><i class="done">2</i><i class="done">3</i><i class="done">4</i><i class="on">5</i><i class="">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>作業を段階に分け、途中で失敗したときの動き（やり直し、聞き返し、中止）を決める。</p></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>作業を、3〜7 段階に分けてください。各段階に、完了の目印と、失敗したときの動き（再試行は何回までか、いつ私に聞くか）を付けてください。</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>再試行に上限がある（際限なく繰り返さない）。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide stepslide">
+  <div class="eyebrow">STEP 6 ／ 10</div>
+  <h2>初稿を Claude に作らせる</h2>
+  <div class="body">
+  <div class="dots"><i class="done">0</i><i class="done">1</i><i class="done">2</i><i class="done">3</i><i class="done">4</i><i class="done">5</i><i class="on">6</i><i class="">7</i><i class="">8</i><i class="">9</i><i class="">10</i></div>
+  <div class="steprow">
+    <div class="card blue"><h3>🎯 やること</h3><p>ステップ 1〜5 の結果から、指示用 md の初稿を作らせる。</p></div>
+    <div class="card prompt"><h3>💬 Claude に渡す指示（コピー用）</h3><pre>ステップ 1〜5 の内容をもとに、指示用 md の初稿を作ってください。
+構成は次のとおりにしてください。
+# 名前と一言の説明 / ## 目的と成功条件 / ## 役割 / ## 入力と出力 / ## 手順 / ## 禁止事項と承認 / ## 失敗したとき
+決めていないことを、あなたが補わないでください。足りない点は、末尾に「未決事項」として挙げてください。</pre></div>
+    <div class="card green"><h3>✅ できあがりの確認</h3><p>「未決事項」が出ている。ゼロなら、補って書かれている疑いがあるので、本文を点検する。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 7 ／ 10</div>
+  <h2>試験して、自己レビューで削る</h2>
+  <div class="body">
+  <p class="sub" style="margin-bottom:14px">作らせた md を、<b>別の会話で、実際に使って試し</b>、そのあとレビューさせる。</p>
+  <div class="cols c3" style="flex:none">
+    <div class="card blue big7"><div class="no">7-1</div><h3>試験する</h3><p>入力を 5〜10 個用意して、新しい会話で、指示用 md を読み込ませて、すべて実行する。</p><p class="rec">記録：成功条件を満たしたか／同じ入力 3 回のぶれ／行数</p></div>
+    <div class="card warn big7"><div class="no">7-2</div><h3>自己レビューさせる</h3><p>1 行ずつ点検させ、「行／判定／理由」の表にする。</p><p class="rec"><b>削る前に、表を人が見る</b></p></div>
+    <div class="card green big7"><div class="no">7-3</div><h3>削って、再試験する</h3><p>人が納得した行だけを削り、同じ入力で、もう一度試験して、前後を比べる。</p><p class="rec">減ったら削りすぎ → 戻す</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 7-1</div>
+  <h2>試験の入力は、3 種類を混ぜる</h2>
+  <div class="body">
+  <p class="sub" style="margin-bottom:14px">試験の入力は、5〜10 個。次の 3 種類を混ぜる。</p>
+  <div class="cols c3" style="flex:none">
+    <div class="card green"><div class="ic">🙂</div><h3>ふつうの入力</h3><p>いつもの使い方。まず、これが通らなければ始まらない。</p><p class="ex"><b>例（議事録の要約）</b><br>ふつうの長さの議事録</p></div>
+    <div class="card blue"><div class="ic">🧪</div><h3>境界の入力</h3><p>空、極端に長い、複数の解釈ができる、など。</p><p class="ex"><b>例</b><br>発言が 1 行だけ／文字起こしが極端に長い</p></div>
+    <div class="card accent"><div class="ic">⚠️</div><h3>失敗しやすい入力</h3><p>過去のミスの再現。ステップ 0 の「よく起きるミス」から作る。</p><p class="ex"><b>例</b><br>担当者が複数いる／期限が曖昧</p></div>
+  </div>
+  <div class="note" style="margin-top:18px">同じ入力を <b>3 回</b>流して、ぶれ（結果が変わるか）も見る。</div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 7-2</div>
+  <h2>自己レビューで、削る候補を出す</h2>
+  <div class="body">
+  <div class="cols c2" style="flex:1">
+    <div class="card prompt"><h3>💬 Claude に渡す指示</h3><pre>次の指示用 md を、レビューしてください。目的は、効果を保ったまま、短くすることです。
+次の観点で、1 行ずつ点検して、結果を表（行／判定／理由）にしてください。
+・削除してよい：なくても、出力が変わらない行
+・具体化する：抽象的で、人によって解釈が分かれる行
+・残す：禁止事項、承認の点、出力形式、過去の失敗に対応する行
+判定に迷う行は「残す」にして、迷った理由を書いてください。
+【指示用 md を貼る】</pre></div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div class="card accent jd"><b>✂️ 削除してよい</b><span>一般論、言い換え、重複</span></div>
+      <div class="card warn jd"><b>🔍 具体化する</b><span>人によって解釈が分かれる行</span></div>
+      <div class="card green jd"><b>🔒 残す</b><span>禁止事項・承認・出力形式・過去の失敗</span></div>
+      <div class="note" style="margin:0">迷ったら「残す」。<b>削る前に、判定の表を、人が見る。</b></div>
+    </div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 7-3</div>
+  <h2>削る前と後を、同じ入力で比べる</h2>
+  <div class="body">
+  <p class="sub" style="margin-bottom:12px">人が納得した行だけを削り、7-1 と同じ入力で、もう一度試験する。</p>
+  <table class="cmp"><thead><tr><th>比べるもの</th><th>削る前</th><th>削った後</th></tr></thead><tbody>
+    <tr><td>✅ 成功条件を満たした件数</td><td></td><td></td></tr>
+    <tr><td>🔁 同じ入力のぶれ（3 回中、結果が違った件数）</td><td></td><td></td></tr>
+    <tr><td>📏 行数</td><td></td><td></td></tr></tbody></table>
+  <div class="note" style="margin-top:16px"><b>成功した件数が減った、またはぶれが増えたら、削りすぎ。</b>直前の版に戻し、削った行を 1 つずつ戻して、原因を探す。</div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 8 ／ 10</div>
+  <h2>改善ループは、止める条件つきで回す</h2>
+  <div class="body">
+  <p class="sub" style="margin-bottom:12px">7-1〜7-3 を 1 周として繰り返す。<b>止める条件は、先に決めておく。</b></p>
+  <div class="cols c3" style="flex:none">
+    <div class="card green stop"><div class="ic">🏁</div><h3>すべて成功</h3><p>試験の件数がすべて成功し、ぶれがなくなった。</p></div>
+    <div class="card blue stop"><div class="ic">⏸️</div><h3>2 周、改善なし</h3><p>2 周続けて、改善がなかった。</p></div>
+    <div class="card warn stop"><div class="ic">3️⃣</div><h3>最大 3 周</h3><p>際限なく回さない。</p></div>
+  </div>
+  <div class="note" style="margin-top:16px;border-left-color:var(--accent);background:var(--accent-soft)">各周で、md に手を入れるのは、<b>試験で失敗した原因に対応する行だけ。</b>気になる点を、ついでに直さない。</div>
+  <div class="card prompt" style="margin-top:14px;flex:none"><h3>💬 失敗の原因を探すとき</h3><pre>次の入力で、指示用 md に従っても、期待どおりの出力になりませんでした。
+入力：【入力】  出力：【実際の出力】  期待：【期待した出力】
+md のどの行が、この結果を招いたか、または、どの指示が足りないか、根拠となる行を示して、直し方を 1 つだけ提案してください。</pre></div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 9 ／ 10</div>
+  <h2>導入の前に、9 つを確認する</h2>
+  <div class="body">
+  <div class="cols c3 r3" style="flex:1"><div class="card ck"><span class="box">☐</span><div><b>目的・成功条件</b><p>ステップ 1 の内容が、md に残っているか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>指示の設計と検証</b><p>ステップ 7 の試験の結果を、記録として残したか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>ツール・MCP</b><p>使わないツールを外したか（ステップ 3 の C）</p></div></div><div class="card ck"><span class="box">☐</span><div><b>コンテキスト設計</b><p>毎回読ませる情報が、短いか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>テストケース</b><p>試験の入力を、あとで再実行できる場所に保存したか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>エラー処理・再試行</b><p>再試行に上限があるか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>セキュリティ・権限</b><p>認証情報を md に書いていないか。取り消せない操作に承認があるか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>ドキュメント</b><p>何のための md か、1 行の説明があるか</p></div></div><div class="card ck"><span class="box">☐</span><div><b>本番前の最終確認</b><p>重要な作業に使う前に、人が 1 回、通して確認したか</p></div></div></div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">STEP 10 ／ 10</div>
+  <h2>運用で見直す</h2>
+  <div class="body">
+  <div class="cols c2" style="flex:1">
+    <div class="card blue"><h3>🔄 使いながら、試験を厚くする</h3>
+      <svg viewBox="0 0 460 150" role="img" aria-label="失敗した入力と出力を、試験の入力に追加する循環">
+        <defs><marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0,0 L9,4.5 L0,9 z" fill="#2f5d8a"/></marker></defs>
+        <g stroke="#2f5d8a" stroke-width="2.5" fill="none" marker-end="url(#a2)"><line x1="116" y1="45" x2="160" y2="45"/><line x1="300" y1="45" x2="344" y2="45"/><path d="M400,78 C400,135 70,135 70,80"/></g>
+        <g text-anchor="middle" font-size="16" font-weight="800">
+          <rect x="6" y="15" width="110" height="60" rx="10" fill="#fffdf8" stroke="#2f5d8a" stroke-width="2"/><text x="61" y="50">使う</text>
+          <rect x="164" y="15" width="136" height="60" rx="10" fill="#fffdf8" stroke="#c4552d" stroke-width="2"/><text x="232" y="50">失敗に気づく</text>
+          <rect x="348" y="15" width="106" height="60" rx="10" fill="#fffdf8" stroke="#3b7a57" stroke-width="2"/><text x="401" y="42" font-size="14">試験に</text><text x="401" y="62" font-size="14">追加</text>
+        </g>
+        <text x="235" y="142" font-size="14" text-anchor="middle" style="fill:#6b635a">試験が、だんだん厚くなる</text>
+      </svg></div>
+    <div class="card warn"><h3>🗓️ 見直すとき</h3>
+      <ul class="mini big"><li>失敗が続いたとき</li><li>使うモデルが変わったとき</li><li>外部ツールが変わったとき</li></ul>
+      <p style="margin-top:12px">見直すときも、<b>ステップ 7〜8 をそのまま</b>使う。</p></div>
+  </div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">骨組み</div>
+  <h2>指示用 md は、7 つの見出しで組む</h2>
+  <div class="body">
+  <p class="sub" style="margin-bottom:12px">ステップ 6 の出力は、この 7 つの見出しになる。</p><div class="skgrid"><div class="card sk"><i>1</i><b>名前と一言</b><p>何をする指示かを 1 文で</p></div><div class="card sk"><i>2</i><b>目的と成功条件</b><p>目的／成功条件（3〜5 個）／扱わないこと</p></div><div class="card sk"><i>3</i><b>役割</b><p>誰として振る舞うか</p></div><div class="card sk"><i>4</i><b>入力と出力</b><p>入力（足りないときは聞き返す）／出力の形式／見本</p></div><div class="card sk"><i>5</i><b>手順</b><p>段階ごとに「完了の目印」</p></div><div class="card sk"><i>6</i><b>禁止事項と承認</b><p>禁止／承認が必要（取り消せない操作は必ず）</p></div><div class="card sk"><i>7</i><b>失敗したとき</b><p>再試行は最大 n 回／私に聞く条件</p></div><div class="card accent sk"><i>💡</i><b>決めていないことは</b><p>Claude に補わせず、末尾に「未決事項」として挙げさせる</p></div></div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+<section class="slide ">
+  <div class="eyebrow">まとめ</div>
+  <h2>3 つだけ覚える</h2>
+  <div class="body">
+  <div class="cols c3" style="flex:none">
+    <div class="card accent sum"><div class="no">1</div><h3>先に決める</h3><p>目的、成功条件、禁止事項、承認の点。Claude に、補わせない。</p></div>
+    <div class="card blue sum"><div class="no">2</div><h3>試して、測る</h3><p>別の会話で試験し、成功件数・ぶれ・行数を、前後で比べる。</p></div>
+    <div class="card green sum"><div class="no">3</div><h3>人が決める</h3><p>削るかどうかは、試験の結果と人の目で。止める条件も先に決める。</p></div>
+  </div>
+  <div class="note" style="margin-top:22px">「Claude に自己レビューさせると、必ず良くなる」とは言えません。レビューは、削る候補を出す役目にとどめます。</div>
+  </div>
+  <div class="foot"><span>Claude で「指示用 md」を作る 10 のステップ</span><span class="pn"></span></div>
+</section>
+
+</div>
+</div>
+<div id="hud"><div id="prog"></div></div>
+<div id="help">← → ／ クリック：移動　F：全画面　P：印刷</div>
+<script>
+const slides = [...document.querySelectorAll(".slide")];
+slides.forEach((s, k) => { const pn = s.querySelector(".pn"); if (pn) pn.textContent = k + 1; });
+const stage = document.getElementById("stage");
+const prog = document.getElementById("prog");
+let cur = 0;
+function show(i) {
+  cur = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s, k) => s.classList.toggle("on", k === cur));
+  prog.style.width = ((cur + 1) / slides.length * 100) + "%";
+  try { history.replaceState(null, "", "#" + (cur + 1)); } catch (_) {}
+}
+function fit() {
+  const k = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = `translate(-50%, -50%) scale(${k})`;
+}
+addEventListener("resize", fit);
+addEventListener("keydown", (e) => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(e.key)) { e.preventDefault(); show(cur + 1); }
+  else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(e.key)) { e.preventDefault(); show(cur - 1); }
+  else if (e.key === "Home") show(0);
+  else if (e.key === "End") show(slides.length - 1);
+  else if (e.key === "f" || e.key === "F") {
+    if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen().catch(() => {});
+  } else if (e.key === "p" || e.key === "P") print();
+});
+document.getElementById("viewport").addEventListener("click", (e) => { show(e.clientX < innerWidth / 3 ? cur - 1 : cur + 1); });
+let tx = null;
+addEventListener("touchstart", (e) => { tx = e.touches[0].clientX; }, { passive: true });
+addEventListener("touchend", (e) => {
+  if (tx == null) return;
+  const dx = e.changedTouches[0].clientX - tx; tx = null;
+  if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
+}, { passive: true });
+fit();
+show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GitHub Copilot app とは（2026年10月時点の整理）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 一言で</a></li><li><a href="#2-changelog">2. 経緯（Changelog で確認）</a></li><li><a href="#3">3. できること</a></li><li><a href="#4">4. 他の入口との違い</a></li><li><a href="#5">5. 導入・統制で押さえる点</a></li><li><a href="#6">6. 確認できなかった点</a></li><li><a href="#_1">参考リンク</a></li></ul></details>
+<main>
+<h1 id="github-copilot-app-202610">GitHub Copilot app とは（2026年10月時点の整理）</h1>
+<ul>
+<li>目的：<code>1021_github-copilot_features-latest.md</code> で「デスクトップの並列セッション管理」と一行で触れた Copilot app を掘り下げる</li>
+<li>検証日：2026-10-21（GitHub Blog・Changelog・Docs を確認）</li>
+<li>注意：公式ブログ記事は<strong>テクニカルプレビュー期（2026年5月）の内容</strong>で、現在の状態（GA・全プラン）とは異なる。状態と対象プランは Changelog を優先した</li>
+</ul>
+<h2 id="1">1. 一言で</h2>
+<p>Copilot CLI と Copilot SDK を土台にした<strong>デスクトップアプリ</strong>。複数のエージェントセッションを並列に走らせ、Issue・PR・CI・自動化を一画面で管理する。公式の表現は「エージェント中心の開発のコントロールセンター」。</p>
+<h2 id="2-changelog">2. 経緯（Changelog で確認）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>日付</th>
+<th>状況</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2026-05-14</td>
+<td>テクニカルプレビュー（Pro、Pro+、Business、Enterprise の既存利用者）</td>
+</tr>
+<tr>
+<td>2026-06-02</td>
+<td>プレビューの提供範囲を拡大（canvases、cloud sessions、cloud automations、CLI セッションの表示などが追加と報じられている）</td>
+</tr>
+<tr>
+<td>2026-06-17</td>
+<td><strong>GA</strong>（macOS／Windows／Linux）</td>
+</tr>
+<tr>
+<td>2026-07-07</td>
+<td><strong>全プランに提供</strong>（Free・Education を含む）。BYOK ならサブスクリプション不要</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3">3. できること</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>機能</th>
+<th>内容</th>
+<th>確認元</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>並列セッション</td>
+<td>セッションごとに専用の git worktree を使い、変更が混ざらない。後片付け不要</td>
+<td>ブログ、Changelog</td>
+</tr>
+<tr>
+<td>My Work ビュー</td>
+<td>接続したリポジトリのセッション・Issue・PR・バックグラウンド自動化を一覧</td>
+<td>ブログ</td>
+</tr>
+<tr>
+<td>Canvas</td>
+<td>計画・PR・ブラウザ・ターミナル・ダッシュボードなどを並べる作業面。人もエージェントも編集・承認できる</td>
+<td>ブログ</td>
+</tr>
+<tr>
+<td>実行場所の選択</td>
+<td>ローカルのサンドボックスか、クラウドのサンドボックスかを選ぶ</td>
+<td>ブログ</td>
+</tr>
+<tr>
+<td>Cloud sessions</td>
+<td>別のデバイスからセッションを続けられる（リモート操作）</td>
+<td>ブログ</td>
+</tr>
+<tr>
+<td>Agent Merge</td>
+<td>PR の CI 監視、必須レビュアーの確認、失敗チェックへの対応を行い、条件が満たされればマージまで進める。自動化の範囲は利用者が決める</td>
+<td>ブログ</td>
+</tr>
+<tr>
+<td>Memory++ と <code>/chronicle</code></td>
+<td>app・CLI・VS Code・GitHub 上のセッションの文脈を横断して参照</td>
+<td>ブログ</td>
+</tr>
+<tr>
+<td>クイックチャット、MCP・Skills・自動化の管理</td>
+<td>素早い質問、連携の管理</td>
+<td>Docs</td>
+</tr>
+<tr>
+<td>Computer use（任意）</td>
+<td>ローカルセッションでデスクトップアプリを操作。<strong>既定は無効</strong>、管理者が無効化可。macOS／Windows のみ。macOS はアクセシビリティと画面収録の権限が必要</td>
+<td>Docs</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4">4. 他の入口との違い</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>入口</th>
+<th>位置づけ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IDE（VS Code など）</td>
+<td>コードを書く手元の環境。エージェントモードで複数ファイルを編集</td>
+</tr>
+<tr>
+<td>Copilot CLI</td>
+<td>ターミナルのエージェント。<strong>app の中身（エンジン）でもある</strong></td>
+</tr>
+<tr>
+<td>cloud agent</td>
+<td>GitHub 上のクラウド環境で Issue から PR を作る。app からも cloud sessions として扱える</td>
+</tr>
+<tr>
+<td><strong>Copilot app</strong></td>
+<td>上記のセッションを<strong>並列に束ねて管理する操作盤</strong>。CLI・クラウドの両方を一つの画面で見る</td>
+</tr>
+</tbody>
+</table></div>
+<p>app の独自の価値は「エンジン」ではなく、<strong>並列実行の管理（worktree）・横断の文脈（Memory++）・マージまでの自動化（Agent Merge）</strong>の部分にある。</p>
+<h2 id="5">5. 導入・統制で押さえる点</h2>
+<ul>
+<li><strong>Business／Enterprise は、管理者がポリシーで Copilot CLI を有効にしないと使えない</strong>（Changelog）。導入前に管理者のポリシーを確認する。</li>
+<li>ローカルサンドボックスは管理設定で必須化でき、開発者は緩められない。クラウド側のサンドボックスは組織がポリシーを定義する（ブログ）。</li>
+<li>コードレビューの強さ（effort）は、ブログ（5月時点）ではリポジトリごとに low／medium とあるが、10月の Changelog では Default／Balanced／Lite が確認できる。<strong>表記が一致しない</strong>ため、設定画面で現在の選択肢を確かめる。</li>
+<li>Computer use は誤操作・意図しない操作の可能性が公式に明記されている。「常に許可」は機密を扱うアプリや影響の大きい操作に使わない。</li>
+<li>BYOK（自前のモデル鍵）では、プロンプトとコードが GitHub を経由せず、設定したプロバイダーへ直接送られる。プロバイダー側の規約確認は利用者の責任。BYOK では <code>/delegate</code>、GitHub MCP サーバー、GitHub Code Search が使えない。</li>
+<li>テレメトリはプロンプトやコードを含まない。<code>COPILOT_OFFLINE=true</code> で無効化できる（Docs。CLI の記述が中心）。</li>
+<li>生成物は CLI・SDK と同じ制約（不正確なコード、公開コードとの一致など）を引き継ぐため、レビューとテストが必要。</li>
+</ul>
+<h2 id="6">6. 確認できなかった点</h2>
+<ul>
+<li>Agentic browsing：Changelog 要約の報道にあるが、公式ブログ本文には機能名が出ない。Canvas の例にブラウザセッションがあるのみ。</li>
+<li>管理者向けの個別ポリシー項目（app 専用の設定画面）：ブログの範囲を超える記述は未確認。</li>
+<li>Agent Merge、Memory++ の現在の状態（GA か、プレビューか）：ブログはプレビュー期の記述で、10月時点の状態は未確認。</li>
+<li>認証方式の詳細：「GitHub アカウントでサインイン」まで。</li>
+<li>Business／Enterprise の契約下で app が使えるか：管理者への確認事項。</li>
+</ul>
+<h2 id="_1">参考リンク</h2>
+<ul>
+<li><a href="https://github.blog/news-insights/product-news/github-copilot-app-the-agent-native-desktop-experience/">GitHub Copilot app: The agent-native desktop experience</a>（プレビュー期）</li>
+<li><a href="https://github.blog/changelog/2026-05-14-github-copilot-app-is-now-available-in-technical-preview/">GitHub Copilot app is now available in technical preview（2026-05-14）</a></li>
+<li><a href="https://github.blog/changelog/2026-06-17-github-copilot-app-generally-available/">GitHub Copilot app generally available（2026-06-17）</a></li>
+<li><a href="https://github.blog/changelog/2026-07-07-github-copilot-app-available-to-all/">GitHub Copilot app available to all（2026-07-07）</a></li>
+<li><a href="https://docs.github.com/en/copilot/responsible-use/agents">Application card: GitHub Copilot Agents（Docs）</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>

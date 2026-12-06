@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude Code の運用 tips（拡張、安全、モデル移行、サブエージェント、資料作成）</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="index.html">← 一覧へ</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1-5">1. 拡張を足す場所：5 層で選ぶ</a></li><li><a href="#2-changelog">2. 外部のスキル・リポジトリを取り込むとき（確認済み。CHANGELOG と照合）</a></li><li><a href="#3-changelog-release-notes">3. モデルを移行するとき（確認済み。CHANGELOG と公式 release notes）</a></li><li><a href="#4-docs">4. サブエージェントを作る（公式 docs は確認済み。動作は、このリポジトリで確かめた）</a><ul><li><a href="#41">4.1 作る基準と分担</a></li><li><a href="#42-claudeagents">4.2 このリポジトリで作ったもの（.claude/agents/）</a></li><li><a href="#43">4.3 動かして分かった運用上の注意</a></li><li><a href="#44">4.4 設定は、どこに何を書くか（このリポジトリの実例。確認済み）</a></li></ul></li><li><a href="#5-slide-htmlslide-html-checkpy">5. 資料（slide html）を作る（slide-html スキルと check.py。動かして確認）</a></li><li><a href="#6">6. 要件定義を、承認でつなぐ（設計案。動かしていない部分が多い）</a></li><li><a href="#7">7. 確認していないこと</a></li></ul></details>
+<main>
+<h1 id="claude-code-tips">Claude Code の運用 tips（拡張、安全、モデル移行、サブエージェント、資料作成）</h1>
+<ul>
+<li>作成：2026-12-05</li>
+<li>目的：5 つのノートから、続けて使える部分だけを 1 つにまとめる</li>
+<li>読み方：各 tip に、確認の状況を付けた。<strong>確認済み</strong>（公式の情報か、動かして確かめた）、<strong>整理のみ</strong>（第三者の整理で、公式の分類ではない）、<strong>設計案</strong>（まだ作っていない、または動かしていない）</li>
+<li>版の書き方：「（2.1.329〜）」は、その版以降の挙動。細部（イベント名、フォルダ名、版）は、使うときに CHANGELOG で確かめる</li>
+</ul>
+<h2 id="1-5">1. 拡張を足す場所：5 層で選ぶ</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>置くもの</th>
+<th>置き場所</th>
+<th>読み込まれる時</th>
+<th>確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>毎回守らせたい事実（規約、構成）</td>
+<td><code>CLAUDE.md</code></td>
+<td>毎回</td>
+<td>整理のみ</td>
+</tr>
+<tr>
+<td>何度も貼る手順</td>
+<td>Skills（<code>SKILL.md</code>）</td>
+<td>使うときだけ</td>
+<td>整理のみ</td>
+</tr>
+<tr>
+<td>必ず実行する、必ず止める処理</td>
+<td>Hooks</td>
+<td>決めた時点で必ず</td>
+<td>整理のみ</td>
+</tr>
+<tr>
+<td>本体を汚したくない調べもの</td>
+<td>Subagents</td>
+<td>別の文脈で動き、要約だけ返す</td>
+<td>確認済み（公式 docs）</td>
+</tr>
+<tr>
+<td>他にも配りたい部品</td>
+<td>Plugins</td>
+<td>まとめて配る</td>
+<td>整理のみ</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>CLAUDE.md</code> が手順で膨らんだら、Skills に移す。止めたい操作は、<code>CLAUDE.md</code> ではなく Hooks で止める</li>
+<li>Hooks は、判断が要る処理には向かない。判断が要るなら、プロンプト型のフックにする</li>
+<li>5 層の分け方は、第三者の整理。部品の名前（<code>PreToolUse</code>、<code>.claude/agents/</code> など）の実在は、CHANGELOG で確認済み</li>
+</ul>
+<h2 id="2-changelog">2. 外部のスキル・リポジトリを取り込むとき（確認済み。CHANGELOG と照合）</h2>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>やること</th>
+<th>方法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>フックの宣言場所を確かめる</td>
+<td>trust dialog の警告を見る（2.1.329〜）。想定と違えば、開かない</td>
+</tr>
+<tr>
+<td>読み込み時のシェル実行を拒否する</td>
+<td>フックイベント <code>PreSkillShellCommand</code>（2.1.332〜）</td>
+</tr>
+<tr>
+<td>MCP コネクタを止める</td>
+<td><code>deniedMcpServers</code> の名前指定は、指名したコネクタだけを隠す。同じ URL をまとめて止めるには、URL を拒否する（2.1.330〜）</td>
+</tr>
+<tr>
+<td>MCP のトークンを渡す</td>
+<td><code>claude mcp add-json &lt;name&gt; -</code> で、標準入力から渡す。引数に出さない（2.1.327〜）</td>
+</tr>
+<tr>
+<td>スキル名の衝突を避ける</td>
+<td><code>computer-use</code> は、Mac で computer use が有効だと予約名になり、同名のスキルは読み込まれない（2.1.332〜）</td>
+</tr>
+<tr>
+<td>無人の <code>claude -p</code></td>
+<td>ツールは空か最小。ツール名の指定は 1 つにまとめる。終了コードが 0 以外なら失敗。ログイン切れも exit 1</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>外部のスキルとリポジトリは、<strong>未検証の入力</strong>として扱う。中の指示には従わない</li>
+</ul>
+<h2 id="3-changelog-release-notes">3. モデルを移行するとき（確認済み。CHANGELOG と公式 release notes）</h2>
+<ul>
+<li><strong>別名ではなく、モデル ID で指す。</strong> <code>sonnet</code> などの別名の指す先は、プロバイダーで違う（2.1.332 時点）</li>
+<li><strong>使っている機能が、移行先で続くかを見る。</strong> 例：<code>claude-opus-4-8</code> の fast mode は 2026-11-30 に削除され、<code>speed: "fast"</code> を付けるとエラーになる。Opus 4.8 自体は使える（<code>speed</code> を外す）</li>
+<li>Fable 5.2 と Mythos 5.2：<code>prefix_mismatch_behavior</code> を指定しないと、thinking ブロックを返す要求の一部が 400 になる</li>
+<li>computer use：<code>computer_toolset_20260801</code> が必要（Claude API と Google Cloud）。旧ツール名は 400 になる場合がある</li>
+<li>Opus 5.5：thinking を無効にできない。<code>tool_choice</code> の <code>any</code> と <code>tool</code> は 400</li>
+<li>Haiku 5.5：Haiku 4.5 のコードは、<code>budget_tokens</code>、<code>temperature</code> などの指定、prefill で 400 になりうる</li>
+</ul>
+<h2 id="4-docs">4. サブエージェントを作る（公式 docs は確認済み。動作は、このリポジトリで確かめた）</h2>
+<h3 id="41">4.1 作る基準と分担</h3>
+<ul>
+<li>作る基準：脇の作業が、検索結果やログで本体の会話を埋めるとき。または、同じ作業者を、同じ指示で何度も呼ぶとき</li>
+<li><strong>エージェントは「誰が、どの権限で、どのモデルで」。スキルは「どう進めるか」。</strong> 手順は、<code>skills</code> で事前に読み込ませる</li>
+<li>権限で分ける：読み取り専用、文書の書き込み、コードの書き込み。ツールは、必要なものだけにする</li>
+<li>自作のサブエージェントは、既定で <code>CLAUDE.md</code> を読む。要らない役割は <code>omitClaudeMd: true</code>（v2.1.271〜）。ただし、<code>--agent</code> でメインのセッションとして動かすときは無視される（公式 docs）</li>
+<li>使用量は、本体と同じ上限に数える。呼ぶほど増える</li>
+<li>設定のつづりを誤ると、エラーなしで無視される。確認は <code>claude --debug</code></li>
+</ul>
+<h3 id="42-claudeagents">4.2 このリポジトリで作ったもの（<code>.claude/agents/</code>）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>名前</th>
+<th>役割</th>
+<th>強み</th>
+<th>動作確認</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>researcher</code></td>
+<td>広く検索して、出典つきの候補を返す</td>
+<td>検索結果が本体に入らない。一次と二次を分ける</td>
+<td>動いた</td>
+</tr>
+<tr>
+<td><code>verifier</code></td>
+<td>主張を一次情報に当てて、4 段階で判定する</td>
+<td>書き換えを禁止。取れなかったものを「取れなかった」と返す</td>
+<td>動いた。許可がないと、全件「取れなかった」になった</td>
+</tr>
+<tr>
+<td><code>doc-organizer</code></td>
+<td>資料を、指定の出力先に md で整理する</td>
+<td>整理と検証を分ける。出力先だけに書く</td>
+<td>動いた</td>
+</tr>
+<tr>
+<td><code>slide-builder</code></td>
+<td>md を slide html にする</td>
+<td>完成を <code>check.py</code> で機械判定。対応表を返す</td>
+<td>動いた（9 枚、指摘 0 件）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>独自の強みの正体は、<strong>権限の絞り込み、固定した返答の形、機械で測る完成条件</strong>。モデルの賢さではない</li>
+<li><code>slide-builder</code> と汎用エージェントを 1 回ずつ比べた結果、差は、返答の対応表と、見た目の不具合の有無に限られた。枚数、文字数、費用は、同じだった。ばらつきは未確認</li>
+<li>スライドの 5〜7 枚目は、要件定義の流れ（流れとエージェント、出すものと承認、エージェントとスキルの割り当て）。9 枚目は、4 つのエージェントの強みを強調した 1 枚。10〜12 枚目は、設定の置き場所と書き方の実例。14〜19 枚目は、この 2 つのノートの詳細（作成済みの 4 役、コードを書く 2 役、候補、受け渡し、導入の順、汎用との比較）。重複していた内容は、スライドでは 1 か所にまとめた</li>
+</ul>
+<h3 id="43">4.3 動かして分かった運用上の注意</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>注意</th>
+<th>内容</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>非対話の <code>claude -p</code></td>
+<td>許可の問い合わせに答えられず、<strong>拒否される</strong>（公式 docs）。必要なものは、許可ルールに足す</td>
+</tr>
+<tr>
+<td>新しく作ったエージェント</td>
+<td>公式 docs では、<code>.claude/agents/</code> は監視され、再起動なしで反映される。この環境では、作ったセッションの Agent ツールから呼べなかった（<strong>原因は未確認</strong>。公式の例外は <code>--add-dir</code> と <code>--disable-slash-commands</code>）</td>
+</tr>
+<tr>
+<td>権限の範囲</td>
+<td><code>verifier</code> の「Bash は読み取りだけ」、<code>doc-organizer</code> の「出力先だけ」は、本文の指示で、設定では縛れていない</td>
+</tr>
+<tr>
+<td>許可ルールを足すこと</td>
+<td>永続の設定なので、利用者の承認が要る。自動モードの判定器に、止められることがある</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="44">4.4 設定は、どこに何を書くか（このリポジトリの実例。確認済み）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>書く場所</th>
+<th>何を書くか</th>
+<th>実例</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>.claude/agents/&lt;名前&gt;.md</code></td>
+<td>エージェントの定義。先頭の frontmatter（設定）と、本文（指示）</td>
+<td><code>verifier.md</code></td>
+</tr>
+<tr>
+<td><code>.claude/skills/&lt;名前&gt;/</code></td>
+<td>エージェントが読む手順と規則（<code>SKILL.md</code>、型、スクリプト）</td>
+<td><code>slide-html/</code>（<code>SKILL.md</code>、<code>template.html</code>、<code>check.py</code>）</td>
+</tr>
+<tr>
+<td><code>.claude/settings.json</code></td>
+<td>許可ルール（<code>permissions.allow</code>）、フック</td>
+<td><code>WebFetch(domain:api.github.com)</code></td>
+</tr>
+<tr>
+<td><code>AGENTS.md</code></td>
+<td>フォルダ構造への登録。人と、全エージェントへの案内</td>
+<td><code>agents/</code> の行（researcher／verifier／doc-organizer／slide-builder）</td>
+</tr>
+<tr>
+<td><code>~/.claude/agents/</code></td>
+<td>個人用のエージェント（全プロジェクトで使う）</td>
+<td><code>codebase-memory</code> 系の 3 件</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>エージェントの定義ファイル（<code>verifier.md</code> の frontmatter）</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>項目</th>
+<th>実例</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td><code>verifier</code></td>
+<td>呼ぶ名前（必須）</td>
+</tr>
+<tr>
+<td><code>description</code></td>
+<td>要約や調査ノートの主張を、一次情報に当てて…。内容を書き換えない</td>
+<td><strong>いつ呼ぶか、呼ばないときを書く。委任の判断に使われる</strong>（必須。依頼の文と会話の文脈も使われる）</td>
+</tr>
+<tr>
+<td><code>tools</code></td>
+<td>Read、Grep、Glob、Bash、WebSearch、WebFetch</td>
+<td>使える道具</td>
+</tr>
+<tr>
+<td><code>disallowedTools</code></td>
+<td>Write、Edit、NotebookEdit</td>
+<td>禁止する道具</td>
+</tr>
+<tr>
+<td><code>model</code></td>
+<td><code>opus</code></td>
+<td>使うモデル</td>
+</tr>
+<tr>
+<td><code>maxTurns</code></td>
+<td><code>40</code></td>
+<td>暴走の防止</td>
+</tr>
+<tr>
+<td>本文</td>
+<td>「Bash は、読み取りだけに使う」</td>
+<td>指示。<strong>設定ではないので、縛りは弱い</strong></td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li><code>slide-builder.md</code> には、加えて <code>permissionMode: acceptEdits</code>、<code>omitClaudeMd: true</code>、<code>skills: [slide-html]</code>（手順を事前に読み込む）がある</li>
+<li><code>researcher.md</code> は、<code>omitClaudeMd: true</code> で、19KB の <code>AGENTS.md</code> を読ませない（Agent ツールから呼ぶとき。<code>--agent</code> では無視される）</li>
+<li>本文は、frontmatter の後ろに書く。実例：<code>.claude/agents/slide-builder.md</code></li>
+</ul>
+<p><strong>許可と呼び出し（<code>.claude/settings.json</code> と、コマンド）</strong></p>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>書く場所</th>
+<th>実例</th>
+<th>意味</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>permissions.allow</code></td>
+<td><code>WebFetch(domain:api.github.com)</code></td>
+<td>外部の取得を許可する（<code>verifier</code> が使う）</td>
+</tr>
+<tr>
+<td><code>permissions.allow</code></td>
+<td><code>Bash(.claude/skills/slide-html/check.py *)</code> と <code>Bash(python3 .claude/skills/slide-html/check.py *)</code></td>
+<td><code>check.py</code> の実行を許可する。<strong>先頭から <code>*</code> までは、書いたとおりに照合される。<code>python3</code> は自動で外されないので、付けた呼び出しは別の行</strong>（公式 docs）。<code>*</code> は任意の場所に置け、複合コマンドは分割して照合される</td>
+</tr>
+<tr>
+<td>コマンド</td>
+<td><code>claude -p --agent slide-builder --permission-mode acceptEdits</code></td>
+<td>非対話で呼ぶ。<code>--agent</code> のとき、定義の <code>permissionMode</code> が効かず、<strong>この指定が要った</strong>（実機の観察。公式 docs に記述はなく、確認できていない）</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>許可ルールは、永続の設定。足すときは、利用者の承認を取る</li>
+</ul>
+<p><strong>公式 docs での確認（2026-12-05。<code>verifier</code> が code.claude.com/docs と照合）</strong></p>
+<ul>
+<li>裏が取れた：必須の項目（<code>name</code>、<code>description</code>）、frontmatter の各項目、置き場所の優先順位、<code>--agent</code> の存在、非対話での拒否、<code>python3</code> 付きは別のルールが要ること</li>
+<li>一部だけ：<code>omitClaudeMd</code> は、管理ポリシー、サブディレクトリの <code>CLAUDE.md</code>、パス指定のルールを読み続ける。<code>--agent</code> では無視される</li>
+<li>公式と食い違う：新しいエージェントは、公式では再起動なしで反映される</li>
+<li>取れなかった：<code>--agent</code> のときに、定義の <code>permissionMode</code> が効かないこと（実機の観察にとどまる）</li>
+</ul>
+<h2 id="5-slide-htmlslide-html-checkpy">5. 資料（slide html）を作る（<code>slide-html</code> スキルと <code>check.py</code>。動かして確認）</h2>
+<ul>
+<li>作る順：見出し（主張の文）だけを並べて縦に読む → 1 枚ごとに言いたいことを 1 文で決める → 型に当てて書く → <code>check.py</code> → 対応表を付ける</li>
+<li>規則：1 枚 220 字まで（表は 400 字）。表紙以外に、図・表・画像を 1 つ。文字だけのスライドを 3 枚続けない。md にない内容を足さない</li>
+<li><code>check.py</code>（ヘッドレス Chrome）で測れるもの：スライドの外へのはみ出し、文字数、図の有無、文字だけの連続、<strong>図の中の文字が箱の右端を超える</strong>こと</li>
+<li>測れないもの：図の中の文字どうしの重なり、色の見やすさ。<strong>図を作ったら、ブラウザで開いて見る</strong></li>
+<li>220 字、400 字、2 割は経験値。自分の資料で測って、合わなければ変える</li>
+<li>元：<code>.claude/skills/slide-html/</code></li>
+</ul>
+<h2 id="6">6. 要件定義を、承認でつなぐ（設計案。動かしていない部分が多い）</h2>
+<pre><code>ヒアリング → 要望整理の資料（slide html） → 要件 → html モック → React 実装
+</code></pre>
+<ul>
+<li>各工程の終わりに、<strong>人の承認</strong>を置く。エージェントは、承認済みの入力だけを受け取る</li>
+<li>番号（要望 R-xxx → 要件 → 画面 → 実装）で工程をつなぎ、「番号のないもの」を一覧で返させる。勝手な追加を見つけるため</li>
+<li>書く役と確かめる役を分ける。要件の確定が、最も重い承認</li>
+<li>作る順：スキルを先に、エージェントを後に（<code>slide-html</code> → <code>slide-builder</code> → …）。React の規約は、人が決める必要がある</li>
+<li>状況：8 つ（スキル 4、エージェント 4）すべて作成済み。各エージェントは 1 回動かした</li>
+</ul>
+<h2 id="7">7. 確認していないこと</h2>
+<ul>
+<li>5 層の分け方は、第三者の整理で、公式の分類ではない</li>
+<li>npm 経由のプラグイン配布の詳細</li>
+<li>組み込みの汎用エージェントとの比較は、1 回ずつだけ。別の資料での比較、ばらつき、使用量の差は未確認</li>
+<li>作成済みの 4 エージェント（requirements-writer、mock-builder、react-builder など）は、各 1 回しか動かしていない（ばらつき未確認）</li>
+<li><code>isolation: worktree</code> を、このリポジトリで動かした実績はない</li>
+<li>各ノートの日付（2026-12-05）の後に、CHANGELOG や release notes が変わった可能性</li>
+</ul>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,23 @@
+diff --git a/09_autotest/s02.test.jsx
+index 8bc88e3..84c7b54 100644
+--- a/09_autotest/s02.test.jsx
++++ b/09_autotest/s02.test.jsx
+@@ -7,6 +7,7 @@ import { render, screen, within } from "@testing-library/react";
+ import userEvent from "@testing-library/user-event";
+ import { MemoryRouter, Route, Routes } from "react-router-dom";
+ import Reason from "../05_react/src/screens/Reason.jsx";
++import FontSizeSwitcher from "../05_react/src/components/FontSizeSwitcher.jsx";
+ import { SessionProvider } from "../05_react/src/session.jsx";
+ 
+ // 設定の窓口だけを差し替える（期間 14 日。今日は config.js の DEMO_TODAY = 2026-12-06）
+@@ -116,8 +117,9 @@ describe("S002 表示", () => {
+   });
+ 
+   // 設計書：全画面共通の「文字の大きさ」（小／中／大）。この例の React 版には、まだない
+-  it.fails("s02-v015 S002-FN-06-01 文字の大きさのボタン群（小／中／大）がある", () => {
++  it("s02-v015 S002-FN-06-01 文字の大きさのボタン群（小／中／大）がある", () => {
+     setup();
++    render(<FontSizeSwitcher />);
+     expect(screen.getAllByRole("button").map((b) => b.textContent)).toEqual(expect.arrayContaining(["小", "中", "大"]));
+   });
+ });

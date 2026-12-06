@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>9 Claude Code Plugins Every Developer Should Install in 2026</title>
+<style>
+:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--link:#0969da;--accent:#0969da;--code:#eff1f3;--quote:#d1d9e0}
+@media (prefers-color-scheme:dark){:root{--bg:#0d1117;--fg:#e6edf3;--muted:#9198a1;--line:#3d444d;--soft:#151b23;--link:#4493f8;--accent:#4493f8;--code:#262c36;--quote:#3d444d}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.75 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,"Segoe UI",sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:24px 16px 80px}
+nav.top{font-size:14px;margin-bottom:16px}
+a{color:var(--link);text-decoration:none}a:hover{text-decoration:underline}
+h1,h2,h3,h4{line-height:1.4;margin:1.8em 0 .6em;scroll-margin-top:16px}
+h1{font-size:1.7rem;margin-top:.4em;padding-bottom:.3em;border-bottom:1px solid var(--line)}
+h2{font-size:1.4rem;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+h3{font-size:1.15rem}h4{font-size:1rem}
+p,ul,ol,table,pre,blockquote{margin:0 0 1em}
+ul,ol{padding-left:1.6em}li>ul,li>ol{margin:.2em 0}
+code{background:var(--code);padding:.15em .4em;border-radius:5px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-word}
+pre{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:12px 14px;overflow:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:.85em;word-break:normal}
+blockquote{margin-left:0;padding:.2em 1em;border-left:4px solid var(--quote);color:var(--muted);background:var(--soft);border-radius:0 6px 6px 0}
+blockquote p:last-child{margin-bottom:0}
+.tablewrap{overflow-x:auto;margin:0 0 1em;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:.92em;margin:0}
+th,td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:7px 11px;vertical-align:top;text-align:left}
+th:last-child,td:last-child{border-right:0}tr:last-child td{border-bottom:0}
+th{background:var(--soft);white-space:nowrap}
+td{min-width:6em}
+hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+details.toc{background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px 14px;margin:0 0 1.4em}
+details.toc summary{cursor:pointer;font-weight:600}
+details.toc ul{list-style:none;padding-left:1em;margin:.3em 0}
+details.toc>ul{padding-left:0}details.toc li{margin:.1em 0}
+.meta{color:var(--muted);font-size:.92em}
+footer{margin-top:3em;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding-top:12px}
+/* index */
+.cards{display:grid;gap:12px;padding:0;list-style:none;margin:1.2em 0}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:var(--soft)}
+.card a.t{font-weight:700;font-size:1.05rem}
+.card .m{color:var(--muted);font-size:.88em;margin-top:4px}
+.card .n{color:var(--accent);font-size:.8em;font-weight:600;margin-right:.5em}
+@media (max-width:600px){body{font-size:15px}.wrap{padding:16px 12px 60px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="top"><a href="../README.md">← 調査結果&amp;Tips</a></nav>
+<details class="toc"><summary>目次</summary><ul><li><a href="#1">1. 要約</a><ul><li><a href="#_1">前提となる主張</a></li><li><a href="#9">紹介された9プラグイン</a></li><li><a href="#2">読者コメント（2件）</a></li></ul></li><li><a href="#2_1">2. 検証結果</a><ul><li><a href="#21">2.1 事実確認（○＝裏が取れた／△＝部分的／×＝食い違い）</a></li><li><a href="#22">2.2 誤り・誇張・注意点</a></li><li><a href="#23">2.3 各プラグインのセキュリティ・コスト整理</a></li></ul></li><li><a href="#3">3. 総合評価</a><ul><li><a href="#_2">採用するなら</a></li><li><a href="#_3">本ノートで裏が取れなかった点</a></li></ul></li><li><a href="#_4">参考リンク</a></li></ul></details>
+<main>
+<h1 id="9-claude-code-plugins-every-developer-should-install-in-2026">9 Claude Code Plugins Every Developer Should Install in 2026</h1>
+<ul>
+<li>出典: Medium / Mohit Vaswani, 2026年8月（本文に「6 days ago」「8 min read」の表記あり）</li>
+<li>URL: 不明（ローカルの変換ファイルに URL の記載がない。Medium の記事タイトルと著者名のみ判明）</li>
+<li>原文ファイル: 削除済み（2026-10-17。要約は本ノートの1章）（PDF 15ページの機械変換。体裁崩れあり）</li>
+<li>検証日: 2026-10-17（リポジトリの状態・star 数はこの時点のもの）</li>
+</ul>
+<hr />
+<h2 id="1">1. 要約</h2>
+<h3 id="_1">前提となる主張</h3>
+<ul>
+<li>「Anthropic が <strong>5月に</strong>プラグインマーケットプレイスを出した」ことで Claude Code の形が一変した。</li>
+<li>「公式マーケットプレイスは <strong>200 を超え</strong>、大半はノイズ」。著者が選んだ 9 本だけが価値があるとする。</li>
+<li>導入は約10秒。<code>/plugin</code> を開き Discover タブで探す。<strong>公式マーケットプレイスは初回起動時に既定で読み込まれる</strong>。他所のものは <code>/plugin marketplace add &lt;owner&gt;/&lt;repo&gt;</code> のあと <code>/plugin install &lt;name&gt;</code> を実行する。</li>
+<li>FAQ: プラグインは無料。インストールは「グローバルが既定」で <code>~/.claude/plugins/</code> に置かれ、全プロジェクトで有効。</li>
+<li>全部入れる必要はなく、最初は security-guidance と code-review、次に Context7（進みの速いフレームワーク）と claude-mem（長期プロジェクト）を勧める。</li>
+<li>記事中に著者自作の「AgentsKit」（エージェント／スキル／プラグインのライブラリ）の宣伝が入っている。9 本の選定に利害関係はないが、記事は宣伝を兼ねる。</li>
+</ul>
+<h3 id="9">紹介された9プラグイン</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>プラグイン</th>
+<th>提供元（記事の記載）</th>
+<th>主張されている効能</th>
+<th>記事のインストール表記</th>
+<th>数値</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>security-guidance</td>
+<td>Anthropic</td>
+<td>Claude が<strong>ファイルを編集する直前に</strong>変更を読み、コマンドインジェクション・ハードコードされた秘密・安全でない入力処理を警告する</td>
+<td><code>/plugin install security-guidance</code></td>
+<td>なし</td>
+</tr>
+<tr>
+<td>2</td>
+<td>code-review</td>
+<td>Anthropic</td>
+<td>上級開発者のようにロジック・エッジケース・命名を見る。<strong>オンデマンド実行、または作業中に自動チェック</strong>。重要なものだけ指摘する</td>
+<td><code>/plugin install code-review</code></td>
+<td>なし</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Context7</td>
+<td>記載なし</td>
+<td>最新・バージョン一致のドキュメントを Claude の文脈に流し込み、存在しない API の幻覚を減らす</td>
+<td><code>/plugin install context7</code></td>
+<td>なし</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Superpowers</td>
+<td>記載なし</td>
+<td>TDD・体系的デバッグ・ブレインストーミング・相互レビューするサブエージェント等の規律をスキルとして与える</td>
+<td>マーケットプレイス追加後 <code>/plugin install superpowers</code></td>
+<td>なし</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Chrome DevTools MCP</td>
+<td>記載なし</td>
+<td>ネットワーク・コンソール・DOM を検査。<strong>既存のログイン済み Chrome セッション</strong>で実ページをデバッグ</td>
+<td><code>/plugin install chrome-devtools-mcp</code></td>
+<td>なし</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Anthropic Language Servers（LSP pack）</td>
+<td>Anthropic</td>
+<td>十数言語の LSP（型情報・定義ジャンプ・診断）を Claude に与える</td>
+<td>言語ごとに <code>/plugin install</code>（TypeScript が最初の一歩）</td>
+<td>「十数言語」</td>
+</tr>
+<tr>
+<td>7</td>
+<td>claude-mem</td>
+<td>記載なし</td>
+<td>セッション内容を取り込み・圧縮し、次回に関連部分を戻す</td>
+<td>マーケットプレイス追加後 <code>/plugin install claude-mem</code></td>
+<td>GitHub star「21,000 超」</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Frontend Design</td>
+<td>Anthropic</td>
+<td>「灰色の Bootstrap 風」の既定を避け、レイアウト・階層・デザインの意図を強める</td>
+<td><code>/plugin install frontend-design</code></td>
+<td>なし</td>
+</tr>
+<tr>
+<td>9</td>
+<td>skill-creator</td>
+<td>記載なし</td>
+<td>自分のワークフローをスキル／プラグイン化する支援</td>
+<td><code>/plugin install skill-creator</code></td>
+<td>なし</td>
+</tr>
+</tbody>
+</table></div>
+<p>効能の記述は全て著者の体験談で、ベンチマーク・測定値はない。数値は「200超」「21,000 star」「十数言語」のみ。</p>
+<h3 id="2">読者コメント（2件）</h3>
+<ul>
+<li>称賛の一言。</li>
+<li>「有用なのはコマンドを増やすものではなく、文脈（ライブドキュメント・コード知能・記憶・ブラウザ）を改善するもの」。</li>
+</ul>
+<hr />
+<h2 id="2_1">2. 検証結果</h2>
+<p>GitHub API（<code>api.github.com/repos/...</code>）、<code>raw.githubusercontent.com</code> の README／plugin.json／marketplace.json／hooks.json、公式ドキュメント（code.claude.com）、Claude Code の CHANGELOG、npm レジストリ、Anthropic のお知らせ記事を閲覧して確認した。プラグインのインストールや実行はしていない（取得と閲覧のみ）。</p>
+<h3 id="21">2.1 事実確認（○＝裏が取れた／△＝部分的／×＝食い違い）</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>検証項目</th>
+<th>結果</th>
+<th>根拠</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>公式マーケットプレイスが初回起動時に既定で追加される</td>
+<td>○</td>
+<td>公式ドキュメント「Install a plugin」「Anthropic's marketplaces」。対話的な端末セッションの初回起動時に追加。管理ポリシーや環境変数 <code>CLAUDE_CODE_DISABLE_OFFICIAL_MARKETPLACE_AUTOINSTALL</code> で止められる</td>
+</tr>
+<tr>
+<td>公式マーケットプレイスの規模「200 超」</td>
+<td>○（むしろ控えめ）</td>
+<td><code>anthropics/claude-plugins-official</code> の <code>.claude-plugin/marketplace.json</code> に <strong>315 件</strong>（2026-10-17 時点）。「大半がノイズ」は著者の評価で検証不能</td>
+</tr>
+<tr>
+<td><code>/plugin marketplace add &lt;owner&gt;/&lt;repo&gt;</code> の書式</td>
+<td>○</td>
+<td>公式ドキュメント「Add a marketplace」。GitHub の <code>owner/repo</code>、<code>#ref</code> でタグ固定、git URL、ローカルパス等が使える</td>
+</tr>
+<tr>
+<td>プラグインの無料性</td>
+<td>△</td>
+<td>プラグイン自体の配布は無料。ただし後述のとおり security-guidance は API／サブスク枠を追加消費し、claude-mem は有料の外部サービスとの連携を前面に出す</td>
+</tr>
+<tr>
+<td>全プロジェクトで有効（ユーザースコープ）</td>
+<td>△</td>
+<td>ドキュメントは user／project／local の3スコープ。シェルからの <code>claude plugin install</code> は user が既定。セッション内の <code>/plugin install</code> は詳細画面を開いてスコープを選ばせる。「<code>~/.claude/plugins/</code> に置かれる」はデータ領域 <code>~/.claude/plugins/data/&lt;id&gt;/</code> の記載のみ確認。有効化の記録先は <code>~/.claude/settings.json</code> の <code>enabledPlugins</code></td>
+</tr>
+<tr>
+<td>security-guidance の実在・提供元</td>
+<td>○</td>
+<td>公式マーケットに v2.0.14、作者 Anthropic（<code>plugin.json</code> の author は Anthropic 社員）。ライセンスは <code>LICENSE</code> ファイルあり（API 上は license 判定なし）</td>
+</tr>
+<tr>
+<td>code-review の実在・提供元</td>
+<td>○</td>
+<td>公式マーケットに登録。<code>plugins/code-review/</code>、作者 Anthropic</td>
+</tr>
+<tr>
+<td>Context7 が公式マーケットにある</td>
+<td>○（注記あり）</td>
+<td><code>external_plugins/context7</code>、タグ <code>community-managed</code>。<strong>提供元は Upstash</strong>で Anthropic ではない</td>
+</tr>
+<tr>
+<td>Superpowers が公式マーケットにある</td>
+<td>○</td>
+<td>marketplace.json に <code>obra/superpowers.git</code> を sha 固定で登録。README も <code>/plugin install superpowers@claude-plugins-official</code> を第一に案内</td>
+</tr>
+<tr>
+<td>Chrome DevTools MCP が公式マーケットにある</td>
+<td>○</td>
+<td><code>ChromeDevTools/chrome-devtools-mcp</code> を sha 固定で登録。プラグイン名は <code>chrome-devtools-mcp</code>（記事と一致）</td>
+</tr>
+<tr>
+<td>LSP プラグインが十数言語</td>
+<td>○（ただし形が違う）</td>
+<td>公式ドキュメントと marketplace.json に <strong>13 本</strong>（12 本が Anthropic 製、<code>liquid-lsp</code> のみ Shopify 製）。1つの「パック」ではなく言語ごとの独立プラグイン</td>
+</tr>
+<tr>
+<td>frontend-design の実在・提供元</td>
+<td>○</td>
+<td>公式マーケットに登録。作者 Anthropic。<code>anthropics/claude-code</code> の demo マーケットにも同名で存在</td>
+</tr>
+<tr>
+<td>skill-creator の実在・提供元</td>
+<td>○</td>
+<td>公式マーケットに登録。作者 Anthropic。SKILL.md は約 33KB で、評価・ベンチマーク用スクリプト群を同梱</td>
+</tr>
+<tr>
+<td>claude-mem の実在・ライセンス</td>
+<td>○</td>
+<td><code>thedotmack/claude-mem</code>、Apache-2.0、v13.41.0、最終 push 2026-10-17</td>
+</tr>
+<tr>
+<td>claude-mem のインストール手順（マーケット追加→install）</td>
+<td>○</td>
+<td>README に <code>/plugin marketplace add thedotmack/claude-mem</code> → <code>/plugin install claude-mem</code>。公式マーケットには<strong>無い</strong>（<code>mem</code> を含む名前は無関係の <code>remember</code> のみ）</td>
+</tr>
+<tr>
+<td>Superpowers の機能説明（TDD・デバッグ・サブエージェント）</td>
+<td>○</td>
+<td>README と <code>skills/</code> に test-driven-development、systematic-debugging、subagent-driven-development（仕様適合→コード品質の2段階レビュー）、brainstorming、writing-plans、verification-before-completion 等 15 スキル</td>
+</tr>
+<tr>
+<td>Context7 の機能説明</td>
+<td>○</td>
+<td>README に <code>resolve-library-id</code> と <code>query-docs</code>、バージョン指定可。ホスト型リモート MCP（<code>https://mcp.context7.com/mcp</code>）に接続</td>
+</tr>
+<tr>
+<td>Chrome DevTools MCP の機能説明</td>
+<td>○</td>
+<td>README に performance trace、network、console（ソースマップ付きスタック）、Puppeteer による自動操作</td>
+</tr>
+<tr>
+<td>frontend-design の「AI生成UIの画一化を避ける」</td>
+<td>○（具体像が違う）</td>
+<td>SKILL.md が避けるべき既定として挙げるのは「クリーム背景＋セリフ見出し＋テラコッタ」「SaaS カード群」等。記事の「灰色の Bootstrap 風」ではない</td>
+</tr>
+</tbody>
+</table></div>
+<h4 id="github-2026-10-17-github-api">GitHub の規模（2026-10-17 時点、GitHub API）</h4>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>リポジトリ</th>
+<th>star</th>
+<th>最終 push</th>
+<th>ライセンス</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>anthropics/claude-plugins-official</td>
+<td>41,008</td>
+<td>2026-10-17</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>anthropics/claude-code</td>
+<td>151,310</td>
+<td>2026-10-16</td>
+<td>判定なし</td>
+</tr>
+<tr>
+<td>anthropics/skills</td>
+<td>181,659</td>
+<td>2026-10-09</td>
+<td>判定なし</td>
+</tr>
+<tr>
+<td>upstash/context7</td>
+<td>63,179</td>
+<td>2026-10-17</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>obra/superpowers</td>
+<td>300,891</td>
+<td>2026-10-10</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>ChromeDevTools/chrome-devtools-mcp</td>
+<td>53,698</td>
+<td>2026-10-16</td>
+<td>Apache-2.0</td>
+</tr>
+<tr>
+<td>thedotmack/claude-mem</td>
+<td>101,279</td>
+<td>2026-10-17</td>
+<td>Apache-2.0</td>
+</tr>
+</tbody>
+</table></div>
+<p>いずれも活発に更新され、アーカイブ済みのものはない。</p>
+<h3 id="22">2.2 誤り・誇張・注意点</h3>
+<p><strong>① 「5月にプラグインマーケットプレイスが出た」は裏が取れない（事実と食い違う）</strong></p>
+<ul>
+<li>Claude Code の CHANGELOG では、プラグイン機構（<code>/plugin install</code>、<code>/plugin marketplace</code>）は <strong>v2.0.12 で公開</strong>。Anthropic のお知らせ記事「Customize Claude Code with plugins」の日付は <strong>2025年10月9日</strong>（public beta）。</li>
+<li>公式マーケットプレイスのリポジトリ <code>claude-plugins-official</code> の作成日は 2025-11-20。</li>
+<li>「2026年5月」に何らかの出来事があったかどうかは、確認した範囲では見つからなかった。記事の時期の記述は鵜呑みにしない。</li>
+</ul>
+<p><strong>② 「公式マーケットプレイス」の範囲が曖昧：記事の 9 本のうち claude-mem は公式ではない</strong></p>
+<ul>
+<li>公式・コミュニティ・デモの3種類があり、名前は <code>claude-plugins-official</code>／<code>claude-community</code>／<code>claude-code-plugins</code>（公式ドキュメント）。</li>
+<li>記事は「公式マーケットが 200 超」と書いたうえで 9 本を並べるが、<strong>claude-mem は公式マーケットに無い</strong>（個人マーケット <code>thedotmack</code>）。Context7 と Superpowers も Anthropic 製ではなく、公式マーケットが取り込んだ外部／コミュニティ管理のプラグイン。「Anthropic が選んだ」という印象で読むと誤る。</li>
+<li>Superpowers は記事では「マーケットを追加してから」とあるが、現在は公式マーケットで <code>superpowers@claude-plugins-official</code> として直接入る。追加手順は不要（記事の方が古い）。</li>
+</ul>
+<p><strong>③ インストールコマンドの書式が現行ドキュメントと違う</strong></p>
+<ul>
+<li>公式ドキュメントの書式は <code>/plugin install &lt;plugin&gt;@&lt;marketplace&gt;</code>（例 <code>commit-commands@claude-plugins-official</code>）。記事は <code>@marketplace</code> を付けない。</li>
+<li>公式ドキュメントでは、セッション内の <code>/plugin install</code> はその場でインストールせず、<strong>詳細画面を開いてレビューとスコープ選択を促す</strong>挙動。記事の「10秒、これで終わり」とは使用感が違う。</li>
+<li><code>@marketplace</code> を省いた書式がそのまま通るかは、ドキュメントの範囲では確認できなかった（取れなかった）。デモマーケット <code>anthropics/claude-code</code> を追加した古い手順も存在し、同名プラグインが両方にあるため、公式ドキュメントは公式側からの導入を勧めている。</li>
+</ul>
+<p><strong>④ security-guidance：「編集の直前に読む」は不正確。実体は3層で、LLM 呼び出しとファイル内容の送信を伴う</strong></p>
+<ul>
+<li>hooks.json では <code>PostToolUse</code>（<code>Edit|Write|MultiEdit|NotebookEdit</code>）が<strong>編集後</strong>に走る正規表現警告（約25パターン）。<code>PreToolUse</code> は定義されていない。「着地する前に読む」ではない。</li>
+<li>追加で (a) 各ターン終了時（<code>Stop</code>）に差分を LLM（既定は最新の Opus）へ送る diff レビュー、(b) <code>git commit</code>／<code>git push</code> 時に SDK 駆動のエージェント型レビュアーがコードを <code>Read</code>／<code>Grep</code>／<code>Glob</code> で辿る、の2層がある。いずれも既定で有効。</li>
+<li>記事は「無料」「軽い」印象だが、<strong>README 自身が API 経路（サブスク枠）の追加消費を明記</strong>。ログ例は 1 回のレビューで in=31,994／out=3,250 トークン、推定 0.193 ドル（あくまで README の記載例で、自分の環境での測定ではない）。<code>SG_DUAL_OR=on</code> で約 2 倍。</li>
+<li>送信内容: 変更ファイルのパス・差分・関連ファイル内容。エージェント型は追加で辿ったファイルも送る（既定では <code>api.anthropic.com</code>、ゲートウェイ設定ならそちら）。</li>
+<li>記事の「API キーの貼り付けを検出した」という体験談は、パターン層の「hardcoded secrets」と整合するが、再現はしていない。</li>
+</ul>
+<p><strong>⑤ code-review：「作業中に自動チェック」「手元の変更をレビュー」は当てはまらない</strong></p>
+<ul>
+<li>実体は <code>commands/code-review.md</code> のスラッシュコマンド <code>/code-review</code> 1つ。<strong>GitHub のプルリクエストを対象</strong>とし、<code>gh pr view</code>／<code>gh pr diff</code>／<code>gh pr comment</code> 等を許可して、最終的に <strong>PR へコメントを投稿</strong>する。hooks は無く、自動実行の仕組みは確認できなかった。</li>
+<li>複数の並列エージェント（README は4、コマンド本文は5と記載が食い違う）が CLAUDE.md 準拠・バグ・git blame・過去 PR のコメント・コード内コメントの観点で見て、信頼度 80 未満を捨てる。「ロジック・命名の細かい指摘」より「大きなバグ中心、細かい指摘は避ける」設計。</li>
+<li>記事の「命名を見る」「チェックしながら進む」はコマンド本文の指示と合わない。PR を作らない個人作業では使いにくい。投稿先が PR コメントである点も記事は触れていない。</li>
+</ul>
+<p><strong>⑥ Chrome DevTools MCP：「既存のログイン済み Chrome セッションを使う」は既定動作ではない</strong></p>
+<ul>
+<li>公式マーケット経由の <code>.mcp.json</code> は <code>npx chrome-devtools-mcp@1.11.0</code> を起動するだけ。設定ドキュメントでは、既定のユーザーデータディレクトリは <code>$HOME/.cache/chrome-devtools-mcp/chrome-profile</code>（専用プロファイル、既定で永続）。<strong>普段使いの Chrome のログイン状態は既定では引き継がない</strong>。既存のブラウザへ繋ぐには <code>--autoConnect</code>／<code>--browserUrl</code> 等の追加設定が要る。</li>
+<li>README の免責: ブラウザ内の内容（データ全般）が MCP クライアントに公開され、検査・変更が可能。<strong>Google が使用統計を既定で収集</strong>（<code>--no-usage-statistics</code> で停止）。パフォーマンス系ツールは <strong>トレース URL を Google CrUX API に送ることがある</strong>（<code>--no-performance-crux</code> で停止）。npm レジストリへの更新確認も既定で行う。記事は一切触れていない。</li>
+<li>「ログイン済みセッションに繋ぐ」使い方を選ぶと、認証済みの内部サイトや個人情報を AI に見せることになる。後述の運用で避ける。</li>
+</ul>
+<p><strong>⑦ LSP は「パック」ではなく、言語サーバー本体を別途インストールする前提</strong></p>
+<ul>
+<li>公式ドキュメント: プラグインは「どのコマンドで言語サーバーを起動するか」を定義するだけで、<strong>言語サーバー本体を含まない</strong>。TypeScript なら <code>npm install -g typescript-language-server typescript</code> が先に必要。記事は欠落。</li>
+<li>端末セッションでのみ動作し、クラウドセッションでは言語サーバーが起動しない。</li>
+<li>「診断や型情報で幻覚が減る」は、公式ドキュメントの「編集後に型エラーを検知する」趣旨と整合するが、減少量の測定値はどこにもない。</li>
+</ul>
+<p><strong>⑧ claude-mem：「21,000 star 超」は古い数字。それより、導入物と外部サービスが重い</strong></p>
+<ul>
+<li>現在の star は 101,279。記事の数字は少なくとも現在とは大きく違う（記事執筆時点の数字かどうかは確認できなかった）。</li>
+<li>hooks は <code>Setup</code>・<code>SessionStart</code>・<code>UserPromptSubmit</code>・<code>PreToolUse</code>（<code>Read|Bash|Grep|Glob</code> 等）・<code>PostToolUse</code>（matcher <code>*</code>）・<code>Stop</code>・<code>PostToolUseFailure</code>・<code>SessionEnd</code> の <strong>8種</strong>。<strong>全ツール使用を観測として記録</strong>する。</li>
+<li>本体は常駐の <strong>Worker サービス（Bun 管理の HTTP API）＋SQLite＋Chroma ベクトル DB</strong>。要件は Node 20 以上、Bun と uv（無ければ自動導入）。設定は <code>~/.claude-mem/settings.json</code>。</li>
+<li><code>SessionStart</code> の <code>ensure-launcher.cjs</code> は、Bun で<strong>ランチャーを <code>bun build --compile</code> して <code>~/.local/bin/claude-mem</code> に置き、シェルの rc ファイル（zsh なら <code>~/.zshrc</code>）に PATH 追記を行う</strong>コードを含む（閲覧のみ。実行はしていない）。プラグインの導入が「<code>/plugin install</code> だけ」で済まない。</li>
+<li>README が最初に案内するのは <code>npx claude-mem install</code> で、<strong>ブラウザでのサインイン（メールのマジックリンク）、30日間の無料トライアル、クラウド同期（cmem.ai）</strong>への導線がある。記憶の要約処理に使うプロバイダは、同社の observer／OpenRouter や Gemini の自前キー／Anthropic のプランから選ぶ。サインインしない場合は <code>--provider</code> 指定または <code>CLAUDE_MEM_ONLINE_OPTIN=false</code>。どのプロバイダでも、<strong>ツール出力の内容が外部の要約モデルに渡る経路がある</strong>と読める（実際の送信内容は未確認）。</li>
+<li>README の末尾に、第三者が作成した暗号資産トークン「CMEM」を作者が公認している旨の記載がある。記事の「無料」の前提と合わない。商用との接点が最も強いプラグインである。</li>
+<li>記事の「前日の判断を覚えている」という効能は、仕組み（セッション圧縮→次回注入）と整合する。ただし毎回の注入分のトークン消費や、誤った記憶が混入する失敗モードの測定値は見つからなかった。</li>
+</ul>
+<p><strong>⑨ Superpowers：「スキルを使えるようにする」ではなく、全セッションの冒頭に強い指示を注入する</strong></p>
+<ul>
+<li><code>SessionStart</code>（<code>startup|clear|compact</code>）フックが <code>using-superpowers</code> スキル全文（約 3.2KB）を <code>&lt;EXTREMELY_IMPORTANT&gt;</code> で包んでコンテキストに注入する。内容は「1% でも該当し得るならスキルを必ず呼べ」という強制調。つまり<strong>毎セッション、軽い質問でもスキル呼び出しを促す</strong>設計。</li>
+<li>README の説明: 要件確認→設計の分割提示→実装計画→サブエージェント駆動の実装。「数時間自律で動くこともある」とある。小さな修正には過剰になりやすく、トークンと時間のコストが上がる方向。測定値は見つからなかった。</li>
+<li>README に<strong>テレメトリの注記</strong>: brainstorming の任意機能「visual companion」のロゴ読み込みで Superpowers のバージョンが送信される（無効化は <code>SUPERPOWERS_DISABLE_TELEMETRY</code> 等。Claude Code の <code>DISABLE_TELEMETRY</code> も尊重）。プロジェクト情報は含まないと明記。</li>
+<li>記事の「マーケット追加が要る」は古い（②）。</li>
+</ul>
+<p><strong>⑩ Context7：クエリはホスト型の外部サーバーに送られる。「Anthropic 製」ではない</strong></p>
+<ul>
+<li>公式マーケット版は <code>type: http</code> の MCP で <code>https://mcp.context7.com/mcp?client=claude-code-plugin</code> に接続。ライブラリ名と質問文が <strong>Context7（Upstash）のサーバー</strong>に送られる。API キー無しの匿名利用は共有レート制限。サーバー側（API バックエンド・解析・クロール）は非公開（リポジトリの README に明記）。</li>
+<li>マニフェストの説明に「Authenticate with Context7 when prompted」とあり、README／marketplace.json の「Works anonymously」と文言が食い違う（実際の挙動は未確認）。</li>
+<li>「幻覚がほぼ消える」は著者の体感で、測定値は無い。取得したドキュメントがそのまま文脈に入るため、質問のたびにトークンが増える。</li>
+</ul>
+<p><strong>⑪ frontend-design の効果の根拠は薄く、これは「スキル」である</strong></p>
+<ul>
+<li>実体は SKILL.md 1 本（約 9.4KB）で、自動発動を想定（README「Claude automatically uses this skill for frontend work」）。作者名・Cookbook への参照あり。</li>
+<li>記事の「灰色の Bootstrap 風」は SKILL.md の記述と違う（上記）。Anthropic 自身の既定の配色（アクセント <code>#D97757</code> 付近）を「生成物の目印」として避けさせる記述がある。品質向上の定量根拠は無い。</li>
+</ul>
+<p><strong>⑫ 記事全体に欠けている観点: セキュリティ、コスト、失敗モード</strong></p>
+<ul>
+<li>9 本のうち、<strong>hooks を持つ</strong>のは security-guidance、Superpowers、claude-mem の少なくとも3本。<strong>MCP サーバーを起動／接続する</strong>のは Context7（リモート）、Chrome DevTools MCP（ローカル <code>npx</code>）、claude-mem（ローカル stdio）。公式ドキュメント自身が「プラグインは hooks と MCP サーバーを実行し得るので、導入前に画面を読め」と注意している。記事はこれに触れない。</li>
+<li>同ドキュメントの詳細画面には、公式マーケットのプラグインについて「Context cost」（毎ターン追加分と呼び出し時の追加分のトークン推定）が出るとある。<strong>導入前にこの数値を見る</strong>のが、記事に欠けた最大の実務手順。</li>
+<li>「全部入れず、必要になってから」という著者の助言は妥当。ただし根拠が「遅く散らかる」という感覚のみで、トークンや待ち時間の具体的な負担は示していない。</li>
+</ul>
+<h3 id="23">2.3 各プラグインのセキュリティ・コスト整理</h3>
+<div class="tablewrap"><table>
+<thead>
+<tr>
+<th>プラグイン</th>
+<th>hooks</th>
+<th>MCP／常駐</th>
+<th>ネットワーク送信</th>
+<th>必要な権限・前提</th>
+<th>コスト・失敗モード（確認できたもの）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>security-guidance</td>
+<td>あり：SessionStart／UserPromptSubmit／PostToolUse／Stop（Bash の commit・push 時も）</td>
+<td>なし（Python フックが SDK を呼ぶ）</td>
+<td>差分・ファイル内容を LLM エンドポイントへ（既定 <code>api.anthropic.com</code>）</td>
+<td>Claude Code 2.1.144 以上、Python 3.8 以上、API 経路。SessionStart で <code>~/.claude/security/agent-sdk-venv</code> に venv を作り <strong>pip で Agent SDK を導入</strong>（最大 180 秒の SessionStart フック）</td>
+<td>レビュー1回の推定 0.19 ドル程度（README の例）。Opus が既定。venv／pip の失敗で縮退あり。誤検知。ログ <code>~/.claude/security/log.txt</code></td>
+</tr>
+<tr>
+<td>code-review</td>
+<td>なし</td>
+<td>なし</td>
+<td>GitHub（<code>gh</code> 経由）。PR にコメントを書き込む</td>
+<td><code>gh</code> の認証、対象は PR</td>
+<td>並列4〜5エージェント分のトークン。PR が無いと使えない。コメント投稿という副作用がある</td>
+</tr>
+<tr>
+<td>Context7</td>
+<td>なし</td>
+<td>リモート MCP（HTTP）</td>
+<td>ライブラリ名・質問を <code>mcp.context7.com</code> へ</td>
+<td>任意の <code>CONTEXT7_API_KEY</code></td>
+<td>取得ドキュメント分のトークン、匿名のレート制限、外部障害時の欠落</td>
+</tr>
+<tr>
+<td>Superpowers</td>
+<td>あり：SessionStart のみ</td>
+<td>なし</td>
+<td>通常は無し。任意機能のロゴ読み込みでバージョン送信（無効化可）</td>
+<td>特になし</td>
+<td>毎セッション約 3.2KB の指示注入＋重いワークフロー。小タスクで過剰</td>
+</tr>
+<tr>
+<td>Chrome DevTools MCP</td>
+<td>なし</td>
+<td>ローカル MCP（<code>npx chrome-devtools-mcp@1.11.0</code>、Node と Chrome 必須）</td>
+<td>使用統計（Google、既定オン）、CrUX への URL 送信、npm 更新確認</td>
+<td>Chrome（公式対応は Chrome／Chrome for Testing のみ）</td>
+<td>ブラウザ内容の全面公開。実行時に npm から取得。ログイン情報のあるプロファイルを渡すと危険</td>
+</tr>
+<tr>
+<td>LSP（言語別 13 本）</td>
+<td>なし</td>
+<td>言語サーバーを起動（LSP）</td>
+<td>無し（言語サーバー次第）</td>
+<td>言語サーバー本体の事前導入</td>
+<td>導入漏れで動かない。端末セッションのみ</td>
+</tr>
+<tr>
+<td>claude-mem</td>
+<td>あり：8 種（全ツール使用を観測）</td>
+<td>常駐 Worker＋MCP（stdio）。SQLite・Chroma</td>
+<td>要約プロバイダ／クラウド同期の設定次第で外部へ</td>
+<td>Node 20 以上、Bun・uv、シェル rc の PATH 追記、サインイン導線</td>
+<td>全ツール出力の記録（機微情報の混入、<code>&lt;private&gt;</code> タグで除外可）。常駐プロセス。注入トークン</td>
+</tr>
+<tr>
+<td>frontend-design</td>
+<td>なし</td>
+<td>なし</td>
+<td>なし</td>
+<td>なし</td>
+<td>スキル本文のコンテキスト消費（約 9.4KB 規模）。効果は主観</td>
+</tr>
+<tr>
+<td>skill-creator</td>
+<td>なし</td>
+<td>なし</td>
+<td>評価スクリプトが <code>claude -p</code> を子プロセスで起動しトークンを消費。ブラウザでレポートを開くスクリプトあり</td>
+<td>Python 等</td>
+<td>33KB 級の SKILL.md。評価ループは API／枠を消費</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="3">3. 総合評価</h2>
+<ul>
+<li><strong>プラグインの実在・提供元の大半: 概ね正しい。</strong> 9 本とも実在し、いずれも更新が活発で、公式マーケットに 8 本が登録されている（claude-mem のみ個人マーケット）。</li>
+<li><strong>導入手順の書式: 古い／省略されている。</strong> <code>@marketplace</code> の欠落、Superpowers の不要なマーケット追加、「約10秒」という描写（実際はレビュー画面とスコープ選択がある）が現行ドキュメントと合わない。</li>
+<li><strong>事実の主張: 弱い。</strong> 「5月」の時期は誤り、claude-mem の star は古い、code-review の動作と Chrome DevTools の「既存ログイン」は記述が実態と違う。</li>
+<li><strong>欠落: コスト・セキュリティ・外部送信。</strong> security-guidance の Opus 呼び出し、claude-mem の常駐と外部連携、Chrome DevTools の統計収集と CrUX 送信、Context7 の外部送信はいずれも記事に無い。効能は全て体験談で、測定値はゼロ。</li>
+</ul>
+<h3 id="_2">採用するなら</h3>
+<ol>
+<li>まず <strong>LSP（使う言語1つ）</strong> と <strong>skill-creator</strong> のような、副作用が小さく仕様が明確なもの。LSP は先に言語サーバー本体を入れる。</li>
+<li><strong>security-guidance</strong> は「追加のトークン費用がかかる Opus 呼び出し」と理解した上で、まず個人環境で試す。社内コードの送信が許されない案件では <code>SECURITY_GUIDANCE_DISABLE=1</code> か <code>ENABLE_CODE_SECURITY_REVIEW=0</code> を前提にし、案件のデータ取扱い規程と照らす。層ごとに無効化できるので、まず正規表現層だけ有効にする運用も取れる。</li>
+<li><strong>code-review</strong> は GitHub の PR を使うチームだけに。投稿先が PR コメントである点を理解して使う。</li>
+<li><strong>Context7</strong> は外部にクエリが出る前提で、社内の機密を質問に書かない。フレームワークのバージョン差で困る場面に限定する。</li>
+<li><strong>Chrome DevTools MCP</strong> は専用プロファイル（既定）で、ログイン済みの本番・個人アカウントを渡さない。<code>--no-usage-statistics</code>／<code>--no-performance-crux</code> の採否を決める。</li>
+<li><strong>Superpowers</strong> は、重い開発プロセスを採用したい新規開発に限定。小さな修正が多い保守案件では過剰になりうる。</li>
+<li><strong>claude-mem</strong> は最後。全ツール使用の記録、常駐プロセス、シェル設定の変更、外部要約・クラウド連携があるため、機密を扱う案件では導入しない。使うなら先に README と <code>~/.claude-mem/settings.json</code> で送信先を確認する。</li>
+<li>どのプラグインも、導入前に詳細画面の「Will install」（hooks・MCP・LSP の一覧）と「Context cost」を確認し、入れたら <code>/plugin</code> と実測（トークン・待ち時間）で効果を測る。効かなければ外す。</li>
+</ol>
+<h3 id="_3">本ノートで裏が取れなかった点</h3>
+<ul>
+<li>記事の URL、および「5月」に何があったかの根拠。</li>
+<li><code>@marketplace</code> を省略した <code>/plugin install &lt;name&gt;</code> が通るか。</li>
+<li>各プラグインの実測のトークン消費・応答時間の増加（ドキュメント上の「Context cost」表示は未確認）。</li>
+<li>claude-mem が外部サービスへ送る具体的な内容と、プロバイダ別のデータ経路。</li>
+<li>Context7 の匿名利用とマニフェストの「Authenticate」表記の食い違いの実挙動。</li>
+<li>security-guidance のパターン層が「API キー貼り付け」を実際に検出する再現（コードは精読していない）。</li>
+<li>記事中の「21,000 star」がいつの時点の数字か。</li>
+</ul>
+<hr />
+<h2 id="_4">参考リンク</h2>
+<ul>
+<li><a href="https://code.claude.com/docs/en/discover-plugins">Claude Code: Discover and install plugins</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/anthropic-marketplaces">Claude Code: Anthropic's marketplaces</a></li>
+<li><a href="https://code.claude.com/docs/en/plugins/code-intelligence">Claude Code: Code intelligence plugins</a></li>
+<li><a href="https://www.anthropic.com/news/claude-code-plugins">Customize Claude Code with plugins（Anthropic、2025-10-09）</a></li>
+<li><a href="https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md">Claude Code CHANGELOG（v2.0.12）</a></li>
+<li><a href="https://github.com/anthropics/claude-plugins-official">anthropics/claude-plugins-official</a>（<code>plugins/security-guidance</code>、<code>plugins/code-review</code>、<code>plugins/frontend-design</code>、<code>plugins/skill-creator</code>、<code>external_plugins/context7</code>）</li>
+<li><a href="https://github.com/anthropics/claude-code">anthropics/claude-code（demo マーケット）</a></li>
+<li><a href="https://github.com/obra/superpowers">obra/superpowers</a></li>
+<li><a href="https://github.com/upstash/context7">upstash/context7</a></li>
+<li><a href="https://github.com/ChromeDevTools/chrome-devtools-mcp">ChromeDevTools/chrome-devtools-mcp</a></li>
+<li><a href="https://github.com/thedotmack/claude-mem">thedotmack/claude-mem</a></li>
+</ul>
+</main>
+</div>
+</body>
+</html>
