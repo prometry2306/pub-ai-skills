@@ -17,6 +17,7 @@ Claude Code で使うスキルです。**分類のフォルダは作らず、`sk
 | 資料 | [slide-html](slide-html/README.md) | md → 1 ファイル完結の slide html | `check.py`、`embed_image.py` | 通しの例の資料で確認 |
 | 資料 | [pptx-build](pptx-build/README.md) | md → pptx（会社のテンプレート上に） | `check.py` | 実物で確認。PowerPoint 本体での表示は未確認 |
 | 資料 | [deck-review](deck-review/README.md) | 既存の資料 → 縦読みと点検 | `check.py` | 通しの例と実物で確認。提案までの手順全体は未確認 |
+| 運用 | [appsec-checklist](appsec-checklist/README.md) | コード、設計、API、LLM アプリ → 年版つきの観点 ID と根拠つきの指摘表（公式の OWASP のものではない） | `check.py`（`scan`、`report`） | 小さな架空のサンプル 1 つで確認（1 回）。実際のアプリでは未確認 |
 | 運用 | [safe-aws-operation](safe-aws-operation/README.md) | AWS の操作 → アカウントの確認、区分ごとの確認、秘密を出さない | `check_account.py` | 偽の `aws` と、実際の AWS（読み取りのみ、アクセスキー 1 種類）で動作確認。**書き込みの区分、SSO は未確認** |
 | メタ | [skill-eval](skill-eval/README.md) | スキル → N 回の実行の通過率、時間、費用、件数のぶれ | `run_eval.py` | 通しの例で 3 回。傾向と言える数ではない |
 | メタ | [instruction-md-review](instruction-md-review/README.md) | 指示用 md → 判定表（削る、具体化する） | `check.py` | 静的な検査は確認。手順全体は未実行 |
